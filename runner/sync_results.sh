@@ -19,7 +19,7 @@ for f in "$RUNNER_DIR"/state/*.done; do
   [ -d "$src" ] || continue
   [ -f "$DEST/$id/.synced" ] && continue
   mkdir -p "$DEST/$id"
-  (cd "$src" && find . -path ./conversations -prune -o -type f -print | cpio -pdm --quiet "$DEST/$id")
+  tar -C "$src" --exclude=./conversations -cf - . | tar -C "$DEST/$id" -xf -
   [ -d "$src/conversations" ] && tar -czf "$DEST/$id/conversations.tar.gz" -C "$src" conversations
   cp "$f" "$DEST/$id/exit_code"
   touch "$DEST/$id/.synced"

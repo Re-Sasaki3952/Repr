@@ -1,0 +1,10 @@
+{
+  "instance_id": "psf__requests-3362",
+  "test_case_index": 0,
+  "test_result_before_patch": "Test Failed - Other Issues",
+  "test_result_after_patch": "Issue Reproduced",
+  "fail_to_pass": false,
+  "fail_to_fail": false,
+  "pass_to_pass": false,
+  "test_case": "diff --git a/test_repro_agent_psf__requests-3362.py b/test_repro_agent_psf__requests-3362.py\nnew file mode 100644\nindex 0000000..e69de29\n--- /dev/null\n+++ b/test_repro_agent_psf__requests-3362.py\n@@ -0,0 +1,40 @@\n+#!/usr/bin/env python\n+# -*- coding: utf-8 -*-\n+\n+import io\n+\n+import requests\n+\n+\n+class FakeRaw(object):\n+    def __init__(self, body):\n+        self._io = io.BytesIO(body)\n+        self.reason = 'OK'\n+        self.headers = {'content-type': 'application/json'}\n+\n+    def stream(self, chunk_size, decode_content=True):\n+        while True:\n+            chunk = self._io.read(chunk_size)\n+            if not chunk:\n+                break\n+            yield chunk\n+\n+\n+def test_response_iter_content_decode_unicode_json_without_charset():\n+    \"\"\"\n+    Regression test for the reported mismatch between iter_content and text.\n+\n+    A JSON response without a charset should still decode to unicode when\n+    iter_content(..., decode_unicode=True) is used.\n+    \"\"\"\n+    r = requests.Response()\n+    r.raw = FakeRaw(b'{\"message\": \"caf\\xc3\\xa9\"}')\n+    r.encoding = None\n+\n+    text = r.text\n+    assert text == '{\"message\": \"café\"}'\n+\n+    chunks = list(r.iter_content(chunk_size=16 * 1024, decode_unicode=True))\n+    assert chunks\n+    assert all(isinstance(chunk, str) for chunk in chunks)\n+    assert \"\".join(chunks) == text\n"
+}
