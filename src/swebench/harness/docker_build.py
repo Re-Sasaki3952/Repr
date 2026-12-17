@@ -465,7 +465,7 @@ def build_instance_image(
         # FIXME: CP 一份 local repo 到 build_dir 中, 避免使用 git clone
         import os
         import shutil
-        src_folder = os.path.join("/root/zy", test_spec.repo.split("/")[-1])
+        src_folder = os.path.join(os.environ.get("LOCAL_REPOS_DIR", "/root/zy"), test_spec.repo.split("/")[-1])
         dst_folder = os.path.join(build_dir, test_spec.repo.split("/")[-1])
 
         try:

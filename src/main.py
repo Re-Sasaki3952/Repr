@@ -3,6 +3,7 @@ import asyncio
 import csv
 import json
 import logging
+import os
 import traceback
 from pathlib import Path
 from typing import Dict, Any, List
@@ -45,7 +46,7 @@ INSTANCE_TO_SKIP = [
 def get_local_repo_path(repo: str) -> str:
     # build_dir 的相对路径, see docker_build.py
     # 不能够 outside docker context
-    return "/root/zy/" + repo.split("/")[-1]
+    return os.path.join(os.environ.get("LOCAL_REPOS_DIR", "/root/zy"), repo.split("/")[-1])
 
 
 def calculate_transition_metrics(before_result: str, after_result: str) -> Dict[str, bool]:

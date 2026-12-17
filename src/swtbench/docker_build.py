@@ -105,6 +105,44 @@ def docker_build_api(
             )
 
 
+_EXTRA_CA_PATH = "/usr/local/share/extra-ca.crt"
+
+
+def _inject_extra_ca(dockerfile: str, build_dir: Path) -> str:
+    """
+    When EXTRA_CA_BUNDLE points to a CA bundle file (e.g. behind a TLS-intercepting
+    egress proxy), copy it into images built directly from a public base image and
+    point common tools (OpenSSL, pip, conda, git, curl, wget, node) at it.
+    Images built FROM those images inherit the settings. No-op when unset.
+    """
+    ca_bundle = os.environ.get("EXTRA_CA_BUNDLE")
+    if not ca_bundle or not os.path.isfile(ca_bundle):
+        return dockerfile
+    lines = dockerfile.lstrip("\n").split("\n")
+    if not lines or not lines[0].startswith("FROM") or "{" in lines[0]:
+        return dockerfile
+    # Only inject into images whose parent is a public image, not our own base/env images
+    if "sweb." in lines[0] or "exec." in lines[0] or "swt" in lines[0]:
+        return dockerfile
+    build_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ca_bundle, build_dir / "extra-ca.crt")
+    with open(build_dir / "extra-wgetrc", "w") as f:
+        f.write(f"ca_certificate={_EXTRA_CA_PATH}\n")
+    injected = [
+        "COPY ./extra-ca.crt " + _EXTRA_CA_PATH,
+        "COPY ./extra-wgetrc /usr/local/share/extra-wgetrc",
+        "ENV SSL_CERT_FILE=" + _EXTRA_CA_PATH
+        + " REQUESTS_CA_BUNDLE=" + _EXTRA_CA_PATH
+        + " CURL_CA_BUNDLE=" + _EXTRA_CA_PATH
+        + " PIP_CERT=" + _EXTRA_CA_PATH
+        + " CONDA_SSL_VERIFY=" + _EXTRA_CA_PATH
+        + " GIT_SSL_CAINFO=" + _EXTRA_CA_PATH
+        + " NODE_EXTRA_CA_CERTS=" + _EXTRA_CA_PATH
+        + " WGETRC=/usr/local/share/extra-wgetrc",
+    ]
+    return "\n".join([lines[0]] + injected + lines[1:])
+
+
 def build_image(
         image_name: str,
         setup_scripts: dict,
@@ -127,6 +165,7 @@ def build_image(
         build_dir (Path): Directory for the build context (will also contain logs, scripts, and artifacts)
         nocache (bool): Whether to use the cache when building
     """
+    dockerfile = _inject_extra_ca(dockerfile, build_dir)
     # Create a logger for the build process
     logger = setup_logger(image_name, build_dir / "build_image.log", "w")
     logger.info(
