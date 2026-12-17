@@ -12,7 +12,10 @@ from pygments.lexers import guess_lexer_for_filename
 from pygments.token import Token
 from pygments.util import ClassNotFound
 from tqdm import tqdm
-from tree_sitter_languages import get_language, get_parser
+# tree_sitter_languages is incompatible with tree-sitter>=0.22 (pinned 0.25.1 in uv.lock):
+# get_parser() raises "__init__() takes exactly 1 argument". Use the language pack instead.
+from tree_sitter import Query, QueryCursor
+from tree_sitter_language_pack import get_language, get_parser
 
 from .storage_manager import get_storage_manager
 from .utils import create_structure
@@ -236,13 +239,19 @@ class CodeGraph:
         # Capture definitions and references
         # logger.debug(f"Capturing definitions and references: {fname}")
         try:
-            query = get_language(lang).query("""
+            query = Query(get_language(lang), """
                 (class_definition name: (identifier) @name.definition.class)
                 (function_definition name: (identifier) @name.definition.function)
                 (call function: [(identifier) @name.reference.call
                                   (attribute attribute: (identifier) @name.reference.call)])
             """)
-            captures = query.captures(tree.root_node)
+            # tree-sitter>=0.23 returns {capture_name: [nodes]}; flatten to the old
+            # [(node, capture_name)] form in source order
+            captures = sorted(
+                ((node, tag) for tag, nodes in QueryCursor(query).captures(tree.root_node).items()
+                 for node in nodes),
+                key=lambda nt: (nt[0].start_byte, nt[1]),
+            )
         except Exception as e:
             logger.error(f"Failed to create query for {fname}: {e}")
             return
