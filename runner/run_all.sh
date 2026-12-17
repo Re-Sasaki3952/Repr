@@ -14,6 +14,7 @@ export LOCAL_REPOS_DIR=${LOCAL_REPOS_DIR:-/home/user/repos}
 export EXTRA_CA_BUNDLE=${EXTRA_CA_BUNDLE:-/root/.ccr/ca-bundle.crt}
 export OPENAI_API_KEY=${OPENAI_API_KEY:-sk-dummy}   # real key is injected by the egress proxy
 export HF_HUB_DISABLE_XET=1
+export NODE_EXTRA_CA_CERTS=${NODE_EXTRA_CA_CERTS:-$EXTRA_CA_BUNDLE}   # lets npx fetch the MCP server through the proxy
 
 worker() {
   local w=$1
@@ -30,6 +31,8 @@ worker() {
             > "$LOGDIR/$id.log" 2>&1
         rc=$?
         echo "$rc" > "$RUNNER_DIR/state/$id.done"
+        # Flag runs where the SequentialThinking MCP tool failed to load
+        grep -q 'Error getting MCP tools' "$LOGDIR/$id.log" && echo "mcp_error" >> "$RUNNER_DIR/state/$id.done"
         echo "$(date -Is) end $id rc=$rc" >> "$LOGDIR/worker$w.log"
       fi
     fi

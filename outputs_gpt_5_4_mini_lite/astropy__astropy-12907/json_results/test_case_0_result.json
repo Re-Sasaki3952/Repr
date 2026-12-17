@@ -1,0 +1,10 @@
+{
+  "instance_id": "astropy__astropy-12907",
+  "test_case_index": 0,
+  "test_result_before_patch": "Issue Reproduced",
+  "test_result_after_patch": "Issue Resolved",
+  "fail_to_pass": true,
+  "fail_to_fail": false,
+  "pass_to_pass": false,
+  "test_case": "diff --git a/astropy/tests/test_repro_agent_astropy__astropy-12907.py b/astropy/tests/test_repro_agent_astropy__astropy-12907.py\nnew file mode 100644\nindex 0000000..e69de29\n--- /dev/null\n+++ b/astropy/tests/test_repro_agent_astropy__astropy-12907.py\n@@ -0,0 +1,23 @@\n+# Licensed under a 3-clause BSD style license - see LICENSE.rst\n+\n+import numpy as np\n+from numpy.testing import assert_allclose\n+\n+from astropy.modeling import models\n+from astropy.modeling.separable import separability_matrix\n+\n+\n+def test_separability_matrix_nested_compound_and():\n+    cm = models.Linear1D(10) & models.Linear1D(5)\n+    compound = models.Pix2Sky_TAN() & cm\n+\n+    expected = np.array(\n+        [\n+            [True, True, False, False],\n+            [True, True, False, False],\n+            [False, False, True, False],\n+            [False, False, False, True],\n+        ]\n+    )\n+\n+    assert_allclose(separability_matrix(compound), expected)\n"
+}

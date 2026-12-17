@@ -1,0 +1,10 @@
+{
+  "instance_id": "astropy__astropy-14182",
+  "test_case_index": 0,
+  "test_result_before_patch": "Issue Reproduced",
+  "test_result_after_patch": "Issue Resolved",
+  "fail_to_pass": true,
+  "fail_to_fail": false,
+  "pass_to_pass": false,
+  "test_case": "diff --git a/astropy/tests/test_repro_agent_astropy__astropy-14182.py b/astropy/tests/test_repro_agent_astropy__astropy-14182.py\nnew file mode 100644\nindex 0000000..e69de29\n--- /dev/null\n+++ b/astropy/tests/test_repro_agent_astropy__astropy-14182.py\n@@ -0,0 +1,26 @@\n+# Licensed under a 3-clause BSD style license - see LICENSE.rst\n+\n+from io import StringIO\n+\n+from astropy.io import ascii\n+from astropy.table import QTable\n+import astropy.units as u\n+\n+\n+def test_rst_write_supports_header_rows():\n+    tbl = QTable({\"wave\": [350, 950] * u.nm, \"response\": [0.7, 1.2] * u.count})\n+    out = StringIO()\n+\n+    # Use the Writer API that reaches astropy.io.ascii.rst.RST.__init__.\n+    # The bug is that this writer rejects header_rows during construction.\n+    ascii.write(tbl, out, Writer=ascii.RST, header_rows=[\"name\", \"unit\"])\n+\n+    assert out.getvalue().splitlines() == [\n+        \"===== ========\",\n+        \" wave response\",\n+        \"   nm       ct\",\n+        \"===== ========\",\n+        \"350.0      0.7\",\n+        \"950.0      1.2\",\n+        \"===== ========\",\n+    ]\n"
+}
