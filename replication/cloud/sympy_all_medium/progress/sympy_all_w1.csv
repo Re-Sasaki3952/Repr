@@ -300,3 +300,85 @@ index 0000000..e69de29
 +
 +    assert expr.subs({1: 1.0}) == expr
 "
+sympy__sympy-21627,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21627.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21627.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21627.py
+@@ -0,0 +1,6 @@
++from sympy import sympify
++
++
++def test_issue_21627():
++    expr = sympify(""cosh(acos(-i + acosh(-g + i)))"")
++    assert expr.is_zero is None
+"
+sympy__sympy-22714,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-22714.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-22714.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-22714.py
+@@ -0,0 +1,8 @@
++from sympy.core.parameters import evaluate
++from sympy.core.singleton import S
++from sympy.geometry.point import Point2D
++
++
++def test_issue_22714():
++    with evaluate(False):
++        assert S('Point2D(Integer(1),Integer(2))') == Point2D(1, 2)
+"
+sympy__sympy-23191,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-23191.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-23191.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-23191.py
+@@ -0,0 +1,32 @@
++# -*- coding: utf-8 -*-
++
++from sympy import cos, sin, symbols
++from sympy.printing.pretty import pretty as xpretty
++from sympy.vector import CoordSys3D
++
++
++def test_issue_23191_pretty_vector_suffix_layout():
++    def upretty(expr):
++        return xpretty(expr, use_unicode=True, wrap_line=False)
++
++    C = CoordSys3D(""C"")
++    _, y, _ = C.x, C.y, C.z
++    xhat = C.i
++
++    t = symbols(""t"")
++    ten = symbols(""10"", positive=True)
++
++    Bx = 2 * ten**(-4) * cos(ten**5 * t) * sin(ten**(-3) * y)
++    vecB = Bx * xhat
++
++    expected = (
++        ""⎛     ⎛y_C⎞    ⎛  5  ⎞⎞    \n""
++        ""⎜2⋅sin⎜───⎟⋅cos⎝10 ⋅t⎠ i_C⎟\n""
++        ""⎜     ⎜  3⎟           ⎟    \n""
++        ""⎜     ⎝10 ⎠           ⎟    \n""
++        ""⎜─────────────────────⎟    \n""
++        ""⎜           4         ⎟    \n""
++        ""⎝         10          ⎠    ""
++    )
++
++    assert upretty(vecB) == expected
+"
+sympy__sympy-24102,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-24102.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-24102.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-24102.py
+@@ -0,0 +1,8 @@
++# -*- coding: utf-8 -*-
++
++from sympy import symbols
++from sympy.parsing.mathematica import parse_mathematica
++
++
++def test_parse_mathematica_unicode_identifier():
++    assert parse_mathematica(""λ"") == symbols(""λ"")
+"
