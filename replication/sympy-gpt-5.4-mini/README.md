@@ -3,6 +3,7 @@
 ReProAgent（バグ再現テスト生成）を SWT-bench Lite の sympy 71件で追試した結果です。
 論文のバックボーン gpt-5-mini は提供終了のため、gpt-5.4-mini（OpenAI Responses API）で実行しました。
 評価は本リポジトリの公式評価スクリプト（`src.swtbench.main`、grading は論文と同一）で行っています。
+再現手順と実行・集計スクリプトは [`../REPRODUCE.md`](../REPRODUCE.md) を参照してください。
 
 ## 結果
 
@@ -32,8 +33,8 @@ medium で新たに成功した18件の内訳（推論なしでの失敗要因�
 ## 実行設定
 
 - モデル：`gpt-5.4-mini`、Responses API（`store=False`）、`reasoning_effort` = none / medium
-- コード側の変更（本ブランチに含む）：
-  - `src/config.py`：モデルを `gpt-5.4-mini` に変更、`reasoning_effort="medium"`、Responses API 使用、`store=False`（推論なしの実行時は `reasoning_effort` を `"none"` にした）
+- コード側の変更（本リポジトリに反映済み）：
+  - `src/config.py`：モデルを `gpt-5.4-mini` に変更、`reasoning_effort` は既定 `"medium"`（環境変数 `REPRO_REASONING_EFFORT` で変更可。推論なしの実行では `"none"`）、Responses API 使用、`store=False`
   - `src/stream_handler.py`：Responses API が返すリスト形式の content をテキストに変換
   - `src/main.py`：ローカルのリポジトリパス（`/root/zy`）を環境変数 `REPRO_LOCAL_REPO_DIR` で指定する形にし、未指定時は GitHub から clone
   - `pyproject.toml` / `uv.lock`：tree-sitter 0.21.3、grep-ast < 0.4 に固定、gitpython と ruamel-yaml を追加
