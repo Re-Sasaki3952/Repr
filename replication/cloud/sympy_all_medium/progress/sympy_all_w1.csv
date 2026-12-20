@@ -75,3 +75,82 @@ index 0000000..e69de29
 +        r""x, domain=\mathbb{Z}\left[a, b, c\right] \right)}""
 +    )
 "
+sympy__sympy-15345,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15345.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15345.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15345.py
+@@ -0,0 +1,6 @@
++from sympy import Max, symbols, mathematica_code as mcode
++
++
++def test_mathematica_code_max():
++    x = symbols('x')
++    assert mcode(Max(x, 2)) == ""Max[2, x]""
+"
+sympy__sympy-15678,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15678.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15678.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15678.py
+@@ -0,0 +1,13 @@
++from sympy import Eq, Function, exp, symbols
++from sympy.geometry.util import idiff
++
++
++def test_idiff_supports_Eq_and_applied_function():
++    x, y = symbols('x y')
++    f = Function('f')
++
++    expected_y = (x + 1)*exp(x - y)/(y + 1)
++    expected_f = expected_y.subs(y, f(x))
++
++    assert idiff(Eq(y*exp(y), x*exp(x)), y, x) == expected_y
++    assert idiff(Eq(f(x)*exp(f(x)), x*exp(x)), f(x), x) == expected_f
+"
+sympy__sympy-16503,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16503.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16503.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16503.py
+@@ -0,0 +1,20 @@
++# -*- coding: utf-8 -*-
++from sympy import Sum, oo
++from sympy.abc import x
++from sympy.core.compatibility import u_decode as u
++from sympy.printing.pretty import pretty
++
++
++def test_issue_16503():
++    expr = Sum(x, (x, 1, oo)) + 3
++
++    assert pretty(expr, use_unicode=True, wrap_line=False) == u(""""""\
++  ∞        
++ ___       
++ ╲         
++  ╲   x + 3
++  ╱        
++ ╱         
++ ‾‾‾       
++x = 1      
++"""""")
+"
+sympy__sympy-17022,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-17022.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-17022.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-17022.py
+@@ -0,0 +1,12 @@
++from sympy import Identity, Matrix, MatrixSymbol, symbols
++from sympy.utilities.lambdify import lambdify
++
++
++def test_lambdify_identity_matrix_expression():
++    n = symbols('n', integer=True)
++    A = MatrixSymbol('A', n, n)
++    a = Matrix([[1, 2], [3, 4]])
++
++    f = lambdify(A, A + Identity(n), modules='sympy')
++
++    assert f(a) == Matrix([[2, 2], [3, 5]])
+"

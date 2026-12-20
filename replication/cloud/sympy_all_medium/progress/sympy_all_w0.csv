@@ -64,3 +64,83 @@ index 0000000..e69de29
 +    # simplify() should not rewrite this to an inequivalent branch-sensitive form.
 +    assert abs(N(simplify(e).subs(x, a)) - N(e.subs(x, a))) < 1e-12
 "
+sympy__sympy-14308,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14308.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14308.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14308.py
+@@ -0,0 +1,19 @@
++# -*- coding: utf-8 -*-
++
++from sympy import pretty, symbols
++from sympy.vector import CoordSys3D
++
++
++def test_vector_pretty_printing_multiline_basis_is_centered():
++    x, y, t = symbols('x y t')
++    e = CoordSys3D('e')
++
++    got = pretty((x / y) ** t * e.j, use_unicode=True, wrap_line=False)
++    expected = ""\n"".join([
++        ""⎛   t⎞   "",
++        ""⎜⎛x⎞ ⎟   "",
++        ""⎜⎜─⎟ ⎟e_j"",
++        ""⎝⎝y⎠ ⎠   "",
++    ])
++
++    assert got == expected
+"
+sympy__sympy-14774,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14774.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14774.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14774.py
+@@ -0,0 +1,10 @@
++from sympy import acsc, asec, latex, symbols
++
++
++def test_latex_inv_trig_full_style_acsc_asec():
++    x = symbols('x')
++
++    assert latex(acsc(x), inv_trig_style=""full"") == \
++        r""\operatorname{arccsc}{\left (x \right )}""
++    assert latex(asec(x), inv_trig_style=""full"") == \
++        r""\operatorname{arcsec}{\left (x \right )}""
+"
+sympy__sympy-15308,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15308.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15308.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15308.py
+@@ -0,0 +1,14 @@
++from sympy import MatrixSymbol, symbols, trace, latex
++
++
++def test_trace_latex():
++    n = symbols('n')
++    A = MatrixSymbol('A', n, n)
++
++    result = latex(trace(A**2))
++
++    # Regression check: the Trace object should be rendered as LaTeX, and the
++    # inner matrix power should be printed recursively.
++    assert result != 'Trace(A**2)'
++    assert 'A^{2}' in result
++    assert result.startswith('\\')
+"
+sympy__sympy-15609,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15609.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15609.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15609.py
+@@ -0,0 +1,9 @@
++from sympy import MatrixSymbol, latex, symbols
++
++
++def test_latex_matrixmul_indexed_expression_compilable():
++    i, j, k = symbols(""i j k"")
++    M = MatrixSymbol(""M"", k, k)
++    N = MatrixSymbol(""N"", k, k)
++
++    assert latex((M*N)[i, j]) == r""\sum_{i_{1}=0}^{k - 1} M_{i, i_{1}} N_{i_{1}, j}""
+"

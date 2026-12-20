@@ -63,3 +63,74 @@ index 0000000..e69de29
 +
 +    assert pickle.loads(data) == x + Float('1.0')
 "
+sympy__sympy-13773,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13773.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13773.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13773.py
+@@ -0,0 +1,9 @@
++from sympy.matrices import Matrix
++from sympy.utilities.pytest import raises
++
++
++def test_matmul_rejects_non_matrix_operand():
++    B = Matrix([[2, 3], [1, 2]])
++
++    raises(TypeError, lambda: 2 @ B)
++    raises(TypeError, lambda: B @ 2)
+"
+sympy__sympy-14024,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14024.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14024.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14024.py
+@@ -0,0 +1,16 @@
++from sympy import N, Rational, Symbol, simplify
++
++
++def test_issue_14024():
++    x = Symbol('x')
++    e = (-2)**x * 2**(-x)
++    s = simplify(e)
++
++    # simplify() should not collapse this branch-sensitive expression to (-1)**x
++    assert s != (-1)**x
++
++    # The simplified expression must preserve the original numeric value
++    t = Rational(-10, 3)
++    n1 = complex(N(e.subs(x, t)))
++    n2 = complex(N(s.subs(x, t)))
++    assert abs(n1 - n2) < 1e-12
+"
+sympy__sympy-14396,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14396.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14396.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14396.py
+@@ -0,0 +1,9 @@
++""""""Regression test for Poly domain string parsing.""""""
++
++from sympy.abc import y, z
++from sympy.polys.domains import RR
++from sympy.polys.polyoptions import Domain
++
++
++def test_Domain_preprocess_RR_polynomial_domain():
++    assert Domain.preprocess('RR[y,z]') == RR[y, z]
+"
+sympy__sympy-15011,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15011.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15011.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15011.py
+@@ -0,0 +1,9 @@
++import sympy as sy
++
++
++def test_lambdify_matrixsymbol_dummify_invalid_name():
++    curlyv = sy.MatrixSymbol(""{v}"", 2, 1)
++
++    f = sy.lambdify(curlyv, curlyv, modules=""sympy"", dummify=True)
++
++    assert f(sy.Matrix([[1], [2]])) == sy.Matrix([[1], [2]])
+"
