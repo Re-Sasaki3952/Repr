@@ -42,10 +42,16 @@ INSTANCE_TO_SKIP = [
 ]
 
 
-def get_local_repo_path(repo: str) -> str:
+def get_local_repo_path(repo: str) -> str | None:
     # build_dir 的相对路径, see docker_build.py
     # 不能够 outside docker context
-    return "/root/zy/" + repo.split("/")[-1]
+    # Use pre-cloned repos only when REPRO_LOCAL_REPO_DIR is set (the original
+    # setup used /root/zy). Otherwise return None so the image build clones the
+    # repo from GitHub, as the official SWT-bench harness does.
+    local_repo_dir = os.environ.get("REPRO_LOCAL_REPO_DIR")
+    if not local_repo_dir:
+        return None
+    return os.path.join(local_repo_dir, repo.split("/")[-1])
 
 
 def calculate_transition_metrics(before_result: str, after_result: str) -> Dict[str, bool]:

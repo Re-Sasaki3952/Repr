@@ -8,7 +8,17 @@ RECURSION_LIMIT = 1024
 # os.environ["OPENAI_API_BASE"] = ""
 # os.environ["OPENAI_API_KEY"] = ""
 llm = ChatOpenAI(
-    model="gpt-5-mini",
+    # gpt-5-mini (used in the paper) was shut down on 2026-12-11.
+    # model="gpt-5-mini",
+    model="gpt-5.4-mini",
+    # gpt-5-mini defaulted to reasoning effort "medium"; gpt-5.4-mini defaults to "none".
+    # Set it explicitly to match the paper's setting.
+    reasoning_effort="medium",
+    # gpt-5.4-mini rejects function tools with reasoning_effort on /v1/chat/completions,
+    # so use the Responses API (src/stream_handler.py flattens its list content to text).
+    use_responses_api=True,
+    # Don't keep responses on OpenAI's side (Chat Completions' default; Responses defaults to storing).
+    store=False,
     # model="gpt-4o-2024-08-06",
     # max_tokens=32768,
     # temperature=0,

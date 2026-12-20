@@ -264,6 +264,15 @@ async def stream_llm_call(
         if enable_progress:
             progress.finish()
 
+        # The Responses API (needed for reasoning_effort with tools) returns content as a
+        # list of blocks; the agents expect a plain string, so flatten it to its text.
+        if isinstance(result.content, list):
+            result.content = "".join(
+                block if isinstance(block, str) else block.get("text", "")
+                for block in result.content
+                if isinstance(block, str) or block.get("type") in ("text", "output_text")
+            )
+
         return result
 
     except Exception as e:

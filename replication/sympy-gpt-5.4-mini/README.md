@@ -32,7 +32,12 @@ medium で新たに成功した18件の内訳（推論なしでの失敗要因�
 ## 実行設定
 
 - モデル：`gpt-5.4-mini`、Responses API（`store=False`）、`reasoning_effort` = none / medium
-- コード側の変更（本ブランチには含まない）：モデル名・Responses API 対応、tree-sitter 0.21.3 / grep-ast < 0.4 への固定
+- コード側の変更（本ブランチに含む）：
+  - `src/config.py`：モデルを `gpt-5.4-mini` に変更、`reasoning_effort="medium"`、Responses API 使用、`store=False`（推論なしの実行時は `reasoning_effort` を `"none"` にした）
+  - `src/stream_handler.py`：Responses API が返すリスト形式の content をテキストに変換
+  - `src/main.py`：ローカルのリポジトリパス（`/root/zy`）を環境変数 `REPRO_LOCAL_REPO_DIR` で指定する形にし、未指定時は GitHub から clone
+  - `pyproject.toml` / `uv.lock`：tree-sitter 0.21.3、grep-ast < 0.4 に固定、gitpython と ruamel-yaml を追加
+  - 評価（`src/swtbench/`、grading）は変更していない
 - 実行環境：WSL2 Ubuntu 24.04 + Docker、1件ずつ逐次実行
 - medium の最初の5件（11400 を除く 12481, 13031, 14774, 18199, 23191）は「論文のみ成功」から選んで先行実行したもの。最終的に71件すべてを評価しているため、全体の成功率にはこの選び方の偏りは影響しない。
 
