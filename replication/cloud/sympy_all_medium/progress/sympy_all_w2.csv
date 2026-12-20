@@ -134,3 +134,42 @@ index 0000000..e69de29
 +
 +    assert f(sy.Matrix([[1], [2]])) == sy.Matrix([[1], [2]])
 "
+sympy__sympy-15346,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15346.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15346.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15346.py
+@@ -0,0 +1,12 @@
++from sympy import Rational, sin, cos, acos, simplify
++
++
++def test_issue_15346():
++    expr = (
++        sin(Rational(1, 50))*sin(Rational(1, 25))
++        + cos(Rational(1, 50))*cos(Rational(1, 25))
++    )
++
++    simplified = simplify(expr)
++    assert simplified == cos(Rational(1, 50))
++    assert acos(simplified) == Rational(1, 50)
+"
+sympy__sympy-16106,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16106.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16106.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16106.py
+@@ -0,0 +1,13 @@
++import sympy
++from sympy.abc import a, b
++
++
++def test_mathml_indexed_base_regression():
++    expr = sympy.IndexedBase(a)[b]
++
++    # This matches the issue report exactly: printing a bare Indexed object
++    # with the default MathML printer used to raise
++    # TypeError: 'Indexed' object is not iterable
++    assert sympy.printing.mathml(expr) == (
++        '<indexed><indexedbase><ci>a</ci></indexedbase><ci>b</ci></indexed>'
++    )
+"

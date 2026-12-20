@@ -144,3 +144,67 @@ index 0000000..e69de29
 +
 +    assert latex((M*N)[i, j]) == r""\sum_{i_{1}=0}^{k - 1} M_{i, i_{1}} N_{i_{1}, j}""
 "
+sympy__sympy-16281,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16281.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16281.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16281.py
+@@ -0,0 +1,23 @@
++from sympy import Product, Symbol, oo
++from sympy.printing.pretty.pretty import pretty as xpretty
++
++
++def pretty(expr, order=None):
++    return xpretty(expr, order=order, use_unicode=False, wrap_line=False)
++
++
++def upretty(expr, order=None):
++    return xpretty(expr, order=order, use_unicode=True, wrap_line=False)
++
++
++def test_pretty_product_compact_layout():
++    n = Symbol('n')
++    expr = Product(1 / n**2, (n, 1, oo))
++
++    for printer in (pretty, upretty):
++        lines = printer(expr).splitlines()
++
++        # The corrected layout should not have the extra empty bottom row
++        # inside the product sign.
++        assert len(lines) == 7
++        assert lines[-1].strip() == ""n = 1""
+"
+sympy__sympy-17630,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-17630.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-17630.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-17630.py
+@@ -0,0 +1,12 @@
++from sympy import Matrix, MatrixSymbol, ZeroMatrix
++from sympy.matrices.expressions.blockmatrix import BlockMatrix, block_collapse
++
++
++def test_blockmatrix_zero_blocks_repeated_multiplication():
++    a = MatrixSymbol(""a"", 2, 2)
++    z = ZeroMatrix(2, 2)
++    b = BlockMatrix([[a, z], [z, z]])
++
++    expected = Matrix([[a**3, 0], [0, 0]])
++
++    assert block_collapse(b * b * b) == expected
+"
+sympy__sympy-18087,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-18087.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-18087.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-18087.py
+@@ -0,0 +1,8 @@
++from sympy import Symbol, cos, sin, sqrt, trigsimp
++
++
++def test_trigsimp_cos_plus_sqrt_of_sin_squared_regression():
++    x = Symbol('x')
++    expr = cos(x) + sqrt(sin(x)**2)
++
++    assert trigsimp(expr) == expr
+"
