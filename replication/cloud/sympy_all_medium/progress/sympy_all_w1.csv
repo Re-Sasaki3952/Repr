@@ -1,0 +1,77 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-12171,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-12171.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-12171.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-12171.py
+@@ -0,0 +1,9 @@
++from sympy import Derivative, Float, Function, mathematica_code as mcode, symbols
++
++
++def test_mathematica_code_derivative_and_float_scientific_notation():
++    t = symbols('t')
++    f = Function('f')
++
++    assert mcode(Derivative(f(t), t)) == ""D[f[t], t]""
++    assert mcode(Float('1.0e-4')) == ""1.0*^-4""
+"
+sympy__sympy-12481,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-12481.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-12481.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-12481.py
+@@ -0,0 +1,7 @@
++from sympy.combinatorics.permutations import Permutation
++
++
++def test_permutation_constructor_allows_non_disjoint_cycles():
++    # Regression test for issue where overlapping cycles were rejected.
++    # The cycles are applied left-to-right, so the result is the identity.
++    assert Permutation([[0, 1], [0, 1]]) == Permutation([0, 1])
+"
+sympy__sympy-13647,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13647.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13647.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13647.py
+@@ -0,0 +1,20 @@
++from sympy import Matrix, eye, ones
++
++
++def test_matrix_col_insert_dense_interior_position_regression():
++    # Dense-matrix regression test for Matrix.col_insert()
++    # Inserting two columns in the middle of a 6x6 identity matrix should
++    # preserve the original columns to the right of the insertion point.
++    M = eye(6)
++    V = 2 * ones(6, 2)
++
++    expected = Matrix([
++        [1, 0, 0, 2, 2, 0, 0, 0],
++        [0, 1, 0, 2, 2, 0, 0, 0],
++        [0, 0, 1, 2, 2, 0, 0, 0],
++        [0, 0, 0, 2, 2, 1, 0, 0],
++        [0, 0, 0, 2, 2, 0, 1, 0],
++        [0, 0, 0, 2, 2, 0, 0, 1],
++    ])
++
++    assert M.col_insert(3, V) == expected
+"
+sympy__sympy-14317,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14317.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14317.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14317.py
+@@ -0,0 +1,12 @@
++from sympy import Poly, symbols
++from sympy.printing.latex import latex
++
++
++def test_latex_Poly_monomial_order_regression():
++    a, b, c, x = symbols(""a b c x"")
++    p = Poly([a, 1, b, 2, c, 3], x)
++
++    assert latex(p) == (
++        r""\operatorname{Poly}{\left( a x^{5} + x^{4} + b x^{3} + 2 x^{2} + c x + 3, ""
++        r""x, domain=\mathbb{Z}\left[a, b, c\right] \right)}""
++    )
+"

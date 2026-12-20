@@ -1,0 +1,66 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-12419,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-12419.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-12419.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-12419.py
+@@ -0,0 +1,11 @@
++from sympy import Identity, Sum, symbols
++
++
++def test_identity_total_sum():
++    i, j = symbols('i j', integer=True)
++
++    # Use a concrete identity matrix size to avoid unrelated symbolic-index
++    # validation recursion and exercise the identity-entry summation path.
++    I = Identity(3)
++
++    assert Sum(Sum(I[i, j], (i, 0, 2)), (j, 0, 2)).doit() == 3
+"
+sympy__sympy-13043,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13043.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13043.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13043.py
+@@ -0,0 +1,8 @@
++from sympy import Add
++from sympy.abc import x, y
++from sympy.integrals.intpoly import decompose
++
++
++def test_decompose_separate_returns_deterministic_order():
++    expr = Add(x**2, x*y, x, y, x**3*y**2, y**5, evaluate=False)
++    assert decompose(expr, True) == [x, y, x**2, y**5, x*y, x**3*y**2]
+"
+sympy__sympy-13480,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13480.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13480.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13480.py
+@@ -0,0 +1,8 @@
++from sympy import Symbol, coth, log, tan
++
++
++def test_coth_subs_on_log_tan_integer():
++    x = Symbol('x')
++    e = coth(log(tan(x)))
++
++    assert e.subs(x, 2) == coth(log(-tan(2)))
+"
+sympy__sympy-13895,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13895.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13895.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13895.py
+@@ -0,0 +1,10 @@
++from sympy import N, S, Symbol, simplify
++
++
++def test_simplify_preserves_symbolic_power_equivalence():
++    x = Symbol(""x"")
++    e = (-x / 4 - S(1) / 12) ** x - 1
++    a = S(9) / 5
++
++    # simplify() should not rewrite this to an inequivalent branch-sensitive form.
++    assert abs(N(simplify(e).subs(x, a)) - N(e.subs(x, a))) < 1e-12
+"
