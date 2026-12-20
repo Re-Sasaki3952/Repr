@@ -1,0 +1,21 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-24152,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-24152.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-24152.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-24152.py
+@@ -0,0 +1,13 @@
++from sympy.physics.quantum.operator import Operator
++from sympy.physics.quantum.tensorproduct import TensorProduct as TP
++
++
++def test_tensor_product_expand_with_scalar_prefactors():
++    U = Operator('U')
++    V = Operator('V')
++
++    expr = TP(2*U - V, U + V)
++
++    assert expr.expand(tensorproduct=True) == (
++        TP(2*U, U) + TP(2*U, V) - TP(V, U) - TP(V, V)
++    )
+"

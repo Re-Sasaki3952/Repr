@@ -1,0 +1,249 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-15609,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15609.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15609.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15609.py
+@@ -0,0 +1,10 @@
++from sympy import MatrixSymbol, symbols
++from sympy.printing.latex import latex
++
++
++def test_indexed_matrix_product_latex_is_compilable():
++    i, j, k = symbols(""i j k"")
++    M = MatrixSymbol(""M"", k, k)
++    N = MatrixSymbol(""N"", k, k)
++
++    assert latex((M * N)[i, j]) == r""\sum_{i_{1}=0}^{k - 1} M_{i, i_{1}} N_{i_{1}, j}""
+"
+sympy__sympy-15678,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15678.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15678.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15678.py
+@@ -0,0 +1,18 @@
++from sympy import Eq, Function, Symbol, exp
++from sympy.geometry.util import idiff
++
++
++def test_idiff_eq_and_function_dependent_variable():
++    x = Symbol('x', real=True)
++    y = Symbol('y', real=True)
++
++    # idiff should accept Eq(lhs, rhs) and normalize it to lhs - rhs
++    assert idiff(Eq(y*exp(y), x*exp(x)), y, x).equals(
++        idiff(y*exp(y) - x*exp(x), y, x)
++    )
++
++    # idiff should accept an applied function like f(x) as the dependent variable
++    f = Function('f')
++    assert idiff(f(x)*exp(f(x)) - x*exp(x), f(x), x).equals(
++        (x + 1)*exp(x - f(x))/(f(x) + 1)
++    )
+"
+sympy__sympy-16106,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16106.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16106.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16106.py
+@@ -0,0 +1,30 @@
++import xml.etree.ElementTree as ET
++
++from sympy import IndexedBase
++from sympy.abc import a, b
++from sympy.printing.mathml import mathml
++
++
++def test_mathml_indexedbase():
++    expr = IndexedBase(a)[b]
++
++    xml = mathml(expr, printer='content')
++    if isinstance(xml, (bytes, bytearray)):
++        xml = xml.decode()
++
++    root = ET.fromstring(xml)
++
++    def strip_ns(tag):
++        return tag.rsplit('}', 1)[-1]
++
++    # Allow for an optional <math> wrapper, but the actual indexed expression
++    # must print as a selector application, not as the legacy <indexed> form.
++    if strip_ns(root.tag) == 'math':
++        root = root[0]
++
++    assert strip_ns(root.tag) == 'apply'
++    assert strip_ns(root[0].tag) == 'selector'
++    assert strip_ns(root[1].tag) == 'ci'
++    assert root[1].text == 'a'
++    assert strip_ns(root[2].tag) == 'ci'
++    assert root[2].text == 'b'
+"
+sympy__sympy-16281,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16281.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16281.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16281.py
+@@ -0,0 +1,24 @@
++from sympy import Product, oo, symbols
++from sympy.printing.pretty import pretty as xpretty
++
++
++def test_pretty_product_compact_layout():
++    n = symbols('n')
++    expr = Product(1 / n**2, (n, 1, oo))
++
++    for use_unicode in (False, True):
++        rendered = xpretty(expr, use_unicode=use_unicode, wrap_line=False)
++        lines = rendered.splitlines()
++
++        # The compact layout should not include the extra interior row that the
++        # old Product pretty-printer added below the body of the product sign.
++        assert len(lines) == 7
++
++        # The lower limit should follow immediately after the last visible row
++        # of the product body, so the line before it must contain the body's
++        # final ""n"" row rather than an empty interior line.
++        assert lines[-2].strip() != """"
++        assert ""n"" in lines[-2]
++
++        # The lower limit itself should still be rendered correctly.
++        assert lines[-1].strip() == ""n = 1""
+"
+sympy__sympy-16503,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16503.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16503.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16503.py
+@@ -0,0 +1,20 @@
++from sympy import Sum, oo, symbols
++from sympy.printing.pretty import pretty as xpretty
++
++
++def test_pretty_sum_plus_alignment_regression():
++    x = symbols('x')
++    expr = Sum(x, (x, 1, oo)) + 3
++
++    expected = (
++        ""  ∞        \n""
++        "" ___       \n""
++        "" ╲         \n""
++        ""  ╲   x + 3\n""
++        ""  ╱        \n""
++        "" ╱         \n""
++        "" ‾‾‾       \n""
++        ""x = 1      ""
++    )
++
++    assert xpretty(expr, use_unicode=True, wrap_line=False) == expected
+"
+sympy__sympy-16792,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16792.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16792.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16792.py
+@@ -0,0 +1,19 @@
++from io import StringIO
++
++from sympy import MatrixSymbol
++from sympy.utilities.autowrap import CythonCodeWrapper
++from sympy.utilities.codegen import C99CodeGen, make_routine
++
++
++def test_autowrap_cython_unused_matrix_argument_keeps_dimensions():
++    x = MatrixSymbol('x', 2, 1)
++
++    # The wrapped expression does not depend on x at all.
++    routine = make_routine('autofunc', 1.0, argument_sequence=(x,))
++
++    output = StringIO()
++    CythonCodeWrapper(C99CodeGen()).dump_pyx([routine], output, 'file')
++    source = output.getvalue()
++
++    assert 'np.ndarray[np.double_t, ndim=2] x' in source
++    assert 'return autofunc(<double*> x.data)' in source
+"
+sympy__sympy-16988,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16988.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16988.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16988.py
+@@ -0,0 +1,12 @@
++from sympy import FiniteSet, Intersection, S, symbols
++
++
++def test_issue_16988_intersection_ignores_duplicate_operands():
++    x = symbols('x')
++
++    expected = Intersection(FiniteSet(1), FiniteSet(x))
++    assert expected != S.EmptySet
++
++    duplicated = Intersection(FiniteSet(1), FiniteSet(1), FiniteSet(x))
++    assert duplicated != S.EmptySet
++    assert duplicated == expected
+"
+sympy__sympy-17022,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-17022.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-17022.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-17022.py
+@@ -0,0 +1,21 @@
++""""""Regression test for lambdify misprinting Identity in NumPy code.""""""
++
++from types import SimpleNamespace
++import inspect
++
++from sympy import Identity, MatrixSymbol, symbols
++from sympy.utilities.lambdify import lambdify
++
++
++def test_lambdify_identity_matrix_numpy_regression():
++    n = symbols(""n"", integer=True)
++    A = MatrixSymbol(""A"", n, n)
++
++    # Fake a numpy-like module so lambdify selects NumPyPrinter without
++    # requiring numpy to be installed in the test environment.
++    fake_numpy = SimpleNamespace(__name__=""numpy"", eye=lambda m: m, I=1j)
++
++    f = lambdify(A, A + Identity(n), modules=[fake_numpy])
++    src = inspect.getsource(f)
++
++    assert ""eye("" in src
+"
+sympy__sympy-17139,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-17139.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-17139.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-17139.py
+@@ -0,0 +1,11 @@
++from sympy import I, Symbol, cos, simplify
++
++
++def test_simplify_cos_power_complex_exponent_regression():
++    x = Symbol('x')
++    expr = cos(x)**I
++
++    # The buggy code raises TypeError while attempting invalid ordered
++    # comparisons on the complex exponent during trig simplification.
++    # After the fix, simplify should leave this expression unchanged.
++    assert simplify(expr) == expr
+"
+sympy__sympy-17630,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-17630.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-17630.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-17630.py
+@@ -0,0 +1,13 @@
++from sympy import Matrix, MatrixSymbol, ZeroMatrix
++from sympy.matrices.expressions.blockmatrix import BlockMatrix, block_collapse
++
++
++def test_blockmatrix_zero_blocks_multiply_three_times():
++    a = MatrixSymbol(""a"", 2, 2)
++    z = ZeroMatrix(2, 2)
++    b = BlockMatrix([[a, z], [z, z]])
++
++    assert block_collapse(b * b * b) == Matrix([
++        [a**3, 0],
++        [0, 0],
++    ])
+"

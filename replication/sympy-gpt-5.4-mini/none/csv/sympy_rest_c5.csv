@@ -1,0 +1,196 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-20154,0,Test Failed - Other Issues,Issue Reproduced,False,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20154.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20154.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20154.py
+@@ -0,0 +1,13 @@
++from sympy.utilities.iterables import partitions
++
++
++def test_partitions_returns_independent_snapshots():
++    parts = list(partitions(6, k=2))
++
++    assert parts == [
++        {1: 6},
++        {1: 6},
++        {1: 6},
++        {1: 6},
++    ]
++    assert len({id(p) for p in parts}) == len(parts)
+"
+sympy__sympy-20212,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20212.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20212.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20212.py
+@@ -0,0 +1,5 @@
++from sympy import S, oo, zoo
++
++
++def test_0_power_negative_infinity_is_complex_infinity():
++    assert S.Zero**(-oo) == zoo
+"
+sympy__sympy-20322,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20322.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20322.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20322.py
+@@ -0,0 +1,19 @@
++from sympy import Symbol, sympify, ceiling
++
++x = Symbol('x')
++
++
++def test_ceiling_simplify_consistent_across_sympify_evaluate_modes():
++    expr_false = sympify('4*ceiling(x/4 - 3/4)', evaluate=False)
++    expr_true = sympify('4*ceiling(x/4 - 3/4)', evaluate=True)
++
++    simplified_false = expr_false.simplify()
++    simplified_true = expr_true.simplify()
++
++    # The bug is that these two paths simplify differently.
++    # After the fix, they should be the same.
++    assert simplified_false == simplified_true
++
++    # Keep a direct regression check against the expected normalized form
++    # from the issue description.
++    assert simplified_false == 4*ceiling(x/4 - 3/4)
+"
+sympy__sympy-20442,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20442.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20442.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20442.py
+@@ -0,0 +1,8 @@
++from sympy.physics.units import joule, second
++from sympy.physics.units.util import convert_to
++
++
++def test_convert_to_orthogonal_units_not_partially_converted():
++    # Regression test for a least-squares conversion bug:
++    # converting J*s to J should not invent a fractional power of joule.
++    assert convert_to(joule*second, joule) == joule*second
+"
+sympy__sympy-20590,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20590.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20590.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20590.py
+@@ -0,0 +1,11 @@
++from sympy import Symbol
++from sympy.testing.pytest import raises
++
++
++def test_Symbol_has_no_instance_dict():
++    s = Symbol('s')
++
++    # Symbol instances should remain slot-only and not gain a writable
++    # instance dictionary.
++    assert not hasattr(s, '__dict__')
++    raises(AttributeError, lambda: s.__dict__)
+"
+sympy__sympy-20639,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20639.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20639.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20639.py
+@@ -0,0 +1,17 @@
++from sympy import E, pi
++from sympy.printing.pretty.pretty import pretty
++
++
++def test_pretty_pi_pow_inverse_E():
++    expr = pi**(1/E)
++
++    # The buggy behavior renders this as an nth-root layout:
++    # '-1___\n╲╱ π '
++    #
++    # The correct behavior is to keep the symbolic reciprocal exponent as a
++    # normal power expression, so the pretty-printed form must not contain a
++    # radical/root layout.
++    out = pretty(expr)
++    assert ""╲╱"" not in out
++    assert ""___"" not in out
++    assert ""exp"" in out
+"
+sympy__sympy-21055,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21055.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21055.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21055.py
+@@ -0,0 +1,6 @@
++from sympy import Q, S, Symbol, arg, refine
++
++
++def test_refine_issue_arg_positive():
++    a = Symbol('a')
++    assert refine(arg(a), Q.positive(a)) == S.Zero
+"
+sympy__sympy-21171,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21171.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21171.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21171.py
+@@ -0,0 +1,24 @@
++from sympy import latex, symbols
++from sympy.physics.continuum_mechanics import Beam
++
++
++def test_beam_shear_force_latex_renders_singularity_function():
++    # Reproduce the notebook rendering path from the issue report.
++    E = symbols(""E"")
++    L = symbols(""L"")
++    F = symbols(""F"")
++    B, H = symbols(""B H"")
++    I = B * H**3 / 12
++
++    b2 = Beam(L, E, I)
++    b2.apply_load(-F, L / 2, -1)
++    b2.apply_support(0, ""fixed"")
++    R0, M0 = symbols(""R_0, M_0"")
++    b2.solve_for_reaction_loads(R0, M0)
++
++    sf = b2.shear_force()
++    rendered = latex(sf)
++
++    assert r""\left\langle"" in rendered
++    assert r""\right\rangle"" in rendered
++    assert ""SingularityFunction"" not in rendered
+"
+sympy__sympy-21379,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21379.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21379.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21379.py
+@@ -0,0 +1,13 @@
++""""""Regression test for unexpected PolynomialError during subs().""""""
++
++from sympy import Piecewise, exp, sinh, symbols
++
++
++def test_subs_piecewise_real_hyperbolic_no_polynomialerror():
++    x, y, z = symbols('x y z', real=True)
++    expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
++
++    # This substitution is a no-op for the expression, but it used to
++    # unexpectedly raise PolynomialError(""Piecewise generators do not make sense"")
++    # in the substitution/rebuild path.
++    assert expr.subs({1: 1.0}) == expr
+"
+sympy__sympy-21614,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21614.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21614.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21614.py
+@@ -0,0 +1,9 @@
++from sympy import Derivative, MatrixSymbol
++from sympy.abc import x
++from sympy.core.kind import NumberKind
++from sympy.matrices import MatrixKind
++
++
++def test_Derivative_kind():
++    A = MatrixSymbol('A', 2, 2)
++    assert Derivative(A, x).kind is MatrixKind(NumberKind)
+"

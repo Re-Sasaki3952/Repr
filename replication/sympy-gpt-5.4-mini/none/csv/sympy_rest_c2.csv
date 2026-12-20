@@ -1,0 +1,203 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-13895,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13895.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13895.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13895.py
+@@ -0,0 +1,16 @@
++from sympy import S, Symbol, simplify
++
++
++def test_issue_13895_branch_sensitive_power_simplify():
++    x = Symbol('x')
++    e = (-x/4 - S(1)/12)**x - 1
++    a = S(9)/5
++
++    # The bug is that simplify(e) rewrites the expression into an inequivalent
++    # branch-sensitive form:
++    #   12**(-x)*(-12**x + (-3*x - 1)**x)
++    # For a non-integer exponent, that rewrite changes the principal branch.
++    #
++    # The correct behavior is that simplify should preserve equivalence after
++    # substitution by a non-integer value.
++    assert simplify(e).subs(x, a) == simplify(e.subs(x, a))
+"
+sympy__sympy-13971,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13971.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13971.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13971.py
+@@ -0,0 +1,10 @@
++from sympy import oo, symbols
++from sympy.printing.latex import latex
++from sympy.series.sequences import SeqFormula
++
++
++def test_seqformula_latex_does_not_escape_square_brackets():
++    n = symbols('n', integer=True)
++    expr = SeqFormula(n**2, (n, 0, oo))
++
++    assert latex(expr) == r""\left[0, 1, 4, 9, \ldots\right]""
+"
+sympy__sympy-14024,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14024.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14024.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14024.py
+@@ -0,0 +1,19 @@
++from sympy import Symbol, S, simplify, N
++import warnings
++
++
++def test_issue_14024_mixed_sign_power_branch_cut():
++    x = Symbol('x')
++    t = -S(10) / 3
++
++    with warnings.catch_warnings():
++        warnings.simplefilter(""ignore"", DeprecationWarning)
++
++        a = Symbol('a', integer=True, positive=True)
++        expr = (-a)**x * a**(-x)
++        simplified = simplify(expr)
++        assert N(expr.subs(x, t)) == N(simplified.subs(x, t))
++
++        expr = (-S(2))**x * S(2)**(-x)
++        simplified = simplify(expr)
++        assert N(expr.subs(x, t)) == N(simplified.subs(x, t))
+"
+sympy__sympy-14317,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14317.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14317.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14317.py
+@@ -0,0 +1,8 @@
++from sympy import Poly, latex
++from sympy.abc import a, b, c, x
++
++
++def test_latex_Poly_term_order():
++    p = Poly([a, 1, b, 2, c, 3], x)
++
++    assert latex(p) == r""\operatorname{Poly}{\left( a x^{5} + x^{4} + b x^{3} + 2 x^{2} + c x + 3, x, domain=\mathbb{Z}\left[a, b, c\right] \right)}""
+"
+sympy__sympy-14396,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14396.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14396.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14396.py
+@@ -0,0 +1,9 @@
++from sympy import Poly
++from sympy.abc import x, y, z
++
++
++def test_poly_accepts_real_polynomial_ring_domain_string():
++    p = Poly(1.2*x*y*z, x, domain='RR[y,z]')
++
++    assert p.domain == Poly(1.2*x*y*z, x, domain='RR').domain.poly_ring(y, z)
++    assert p.as_expr() == 1.2*y*z*x
+"
+sympy__sympy-14774,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14774.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14774.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14774.py
+@@ -0,0 +1,12 @@
++from sympy import asin, asec, acsc, symbols
++from sympy.printing.latex import latex
++
++x = symbols('x')
++
++
++def test_inv_trig_full_style_for_acsc_and_asec():
++    # Regression test for inverse trig full-style printing.
++    # asin already prints as \arcsin in full style; acsc/asec should likewise
++    # be rewritten to \arccsc and \arcsec instead of falling back to \operatorname.
++    assert latex(acsc(x), inv_trig_style=""full"") == r""\arccsc{\left (x \right )}""
++    assert latex(asec(x), inv_trig_style=""full"") == r""\arcsec{\left (x \right )}""
+"
+sympy__sympy-14817,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14817.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14817.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14817.py
+@@ -0,0 +1,25 @@
++# -*- coding: utf-8 -*-
++from sympy.matrices import MatrixSymbol
++from sympy.printing.pretty import pretty
++
++
++def test_pretty_matrixsymbol_addition_with_star_in_name():
++    # Regression test for pretty-printing MatAdd.
++    #
++    # The buggy code tried to inspect term negativity via:
++    #     S(item.args[0]).is_negative
++    # For MatrixSymbol('y*', n, n), item.args[0] is the string 'y*',
++    # which triggers sympify parsing and raises SympifyError.
++    #
++    # Correct behavior: pretty-printing should succeed and include both
++    # matrix symbols with a '+' separator.
++    n = 3
++    x = MatrixSymbol('x', n, n)
++    y = MatrixSymbol('y*', n, n)
++
++    expr = x + y
++    s = pretty(expr)
++
++    assert 'x' in s
++    assert 'y*' in s
++    assert '+' in s
+"
+sympy__sympy-15011,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15011.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15011.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15011.py
+@@ -0,0 +1,17 @@
++from sympy import Matrix, MatrixSymbol, lambdify
++
++
++def test_lambdify_matrixsymbol_dummify_curly_name():
++    # Regression test for lambdify failing to dummify MatrixSymbol names that
++    # are not valid Python identifiers (e.g. names with curly braces).
++    curlyv = MatrixSymbol(""{v}"", 2, 1)
++
++    # The generated callable should be created successfully even though the
++    # MatrixSymbol name is not a valid identifier, and it should evaluate back
++    # to the provided 2x1 matrix-like input.
++    f = lambdify(curlyv, curlyv, dummify=True)
++
++    inp = Matrix([[1], [2]])
++    out = f(inp)
++
++    assert out == inp
+"
+sympy__sympy-15308,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15308.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15308.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15308.py
+@@ -0,0 +1,10 @@
++from sympy import MatrixSymbol, Symbol
++from sympy.matrices.expressions.trace import Trace
++from sympy.printing.latex import latex
++
++
++def test_latex_trace_matrix_power():
++    n = Symbol('n', integer=True, positive=True)
++    A = MatrixSymbol(""A"", n, n)
++
++    assert latex(Trace(A**2)) == r""\operatorname{Trace}\left(A^{2}\right)""
+"
+sympy__sympy-15345,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15345.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15345.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15345.py
+@@ -0,0 +1,6 @@
++from sympy import Max, symbols, mathematica_code
++
++
++def test_mathematica_max_printing():
++    x = symbols('x')
++    assert mathematica_code(Max(x, 2)) == 'Max[x, 2]', mathematica_code(Max(x, 2))
+"

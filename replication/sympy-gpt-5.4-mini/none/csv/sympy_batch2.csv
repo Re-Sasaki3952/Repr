@@ -1,0 +1,44 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-11400,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-11400.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-11400.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-11400.py
+@@ -0,0 +1,12 @@
++from sympy import ccode, sinc, symbols
++
++
++x = symbols('x')
++
++
++def test_ccode_sinc_is_printed_as_supported_c_expression():
++    code = ccode(sinc(x))
++
++    assert ""// Not supported in C:"" not in code
++    assert ""sinc"" not in code
++    assert (""sin(x)/x"" in code) or (""?"" in code and "":"" in code)
+"
+sympy__sympy-14308,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14308.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14308.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14308.py
+@@ -0,0 +1,17 @@
++# -*- coding: utf-8 -*-
++from sympy import symbols
++from sympy.vector import CoordSys3D
++from sympy.printing.pretty.tests.test_pretty import upretty
++
++
++def test_vector_basis_dependent_multiline_coefficient_pretty_printing():
++    x, y, t = symbols('x y t')
++    e = CoordSys3D('e')
++    expr = (x / y) ** t * e.j
++
++    assert upretty(expr) == """"""\
++⎛   t⎞ e_j
++⎜⎛x⎞ e_j ⎟
++⎜⎜─⎟ ⎟
++⎝⎝y⎠ ⎠
++""""""
+"

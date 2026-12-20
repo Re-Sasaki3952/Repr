@@ -1,0 +1,226 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-15346,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15346.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15346.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15346.py
+@@ -0,0 +1,19 @@
++from sympy import Matrix, Rational, acos, cos, sin, simplify
++
++
++def test_issue_rational_trig_identity_simplify():
++    # Regression test for issue: simplify() should recognize the trig
++    # identity even when the angles are exact Rational numbers.
++    a = Rational(1, 50)
++    b = Rational(1, 25)
++
++    expr = sin(a) * sin(b) + cos(a) * cos(b)
++    assert simplify(expr) == cos(a - b)
++
++    # Also cover the reported Matrix.dot() path.
++    t1 = Matrix([sin(a), cos(a), 0])
++    t2 = Matrix([sin(b), cos(b), 0])
++    dot_expr = t1.dot(t2)
++
++    assert simplify(dot_expr) == cos(a - b)
++    assert simplify(acos(dot_expr)) == acos(cos(a - b))
+"
+sympy__sympy-15609,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15609.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15609.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15609.py
+@@ -0,0 +1,10 @@
++from sympy import MatrixSymbol, symbols
++from sympy.printing.latex import latex
++
++
++def test_indexed_matrix_expression_latex_regression():
++    i, j, k = symbols(""i j k"")
++    M = MatrixSymbol(""M"", k, k)
++    N = MatrixSymbol(""N"", k, k)
++
++    assert latex((M*N)[i, j]) == r""\sum_{i_1=0}^{k - 1} M_{i, i_1} N_{i_1, j}""
+"
+sympy__sympy-15678,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15678.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15678.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15678.py
+@@ -0,0 +1,18 @@
++from sympy import Eq, Function, Symbol, exp
++from sympy.geometry.util import idiff
++
++
++def test_idiff_accepts_Eq_input():
++    x = Symbol('x', real=True)
++    y = Symbol('y', real=True)
++
++    expected = (x + 1) * exp(x - y) / (y + 1)
++    assert idiff(Eq(y * exp(y), x * exp(x)), y, x).simplify() == expected
++
++
++def test_idiff_accepts_applied_function_dependent_variable():
++    x = Symbol('x', real=True)
++    f = Function('f')
++
++    expected = (x + 1) * exp(x - f(x)) / (f(x) + 1)
++    assert idiff(f(x) * exp(f(x)) - x * exp(x), f(x), x).simplify() == expected
+"
+sympy__sympy-16106,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16106.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16106.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16106.py
+@@ -0,0 +1,16 @@
++from sympy import Symbol, IndexedBase
++from sympy.printing.mathml import mathml
++
++
++def test_mathml_print_indexed_expression():
++    a = Symbol('a')
++    b = Symbol('b')
++
++    expr = IndexedBase(a)[b]
++
++    # Reproduce the exact code path from the issue.
++    # The old bug was a TypeError from the printer's generic Basic handling.
++    result = mathml(expr)
++
++    assert result == '<indexed><indexedbase><ci>a</ci></indexedbase><ci>b</ci></indexed>'
++    assert '<ci>a</ci>' in result and '<ci>b</ci>' in result
+"
+sympy__sympy-16281,0,Test Failed - Other Issues,Issue Reproduced,False,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16281.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16281.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16281.py
+@@ -0,0 +1,31 @@
++from sympy import Product, oo, symbols
++from sympy.printing.pretty.tests.test_pretty import pretty, upretty
++
++
++def test_pretty_product_infinite_limit_compact_layout():
++    n = symbols('n')
++    expr = Product(1 / n**2, (n, 1, oo))
++
++    # The bug is in the visual layout of Product: current rendering is too tall
++    # and has an extra blank row at the bottom. The expected post-fix layout is
++    # the compact form shown in the issue discussion.
++    ascii_expected = """"""\
++    oo       
++__________   
++|        | 1 
++|        | --
++|        |  2
++|        | n 
++  n = 1      """"""
++
++    unicode_expected = """"""\
++    ∞        
++┬────────┬   
++│        │ 1 
++│        │ ──
++│        │  2
++│        │ n 
++  n = 1      """"""
++
++    assert pretty(expr) == ascii_expected
++    assert upretty(expr) == unicode_expected
+"
+sympy__sympy-16503,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16503.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16503.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16503.py
+@@ -0,0 +1,23 @@
++from sympy import Sum, oo
++from sympy.abc import x
++from sympy.core.compatibility import u_decode as u
++from sympy.printing.pretty.tests.test_pretty import upretty
++
++
++def test_pretty_sum_add_alignment_regression():
++    expr = Sum(x, (x, 1, oo)) + 3
++
++    expected = u(
++        """"""\
++  ∞
++ ___
++ ╲
++  ╲   x
++  ╱     + 3
++ ╱
++ ‾‾‾
++x = 1
++""""""
++    )
++
++    assert upretty(expr) == expected
+"
+sympy__sympy-16988,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16988.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16988.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16988.py
+@@ -0,0 +1,6 @@
++from sympy import S, Eq, Piecewise, Intersection
++from sympy.abc import x
++
++
++def test_intersection_removes_duplicate_operands():
++    assert Intersection({1}, {1}, {x}) == Piecewise(({1}, Eq(x, 1)), (S.EmptySet, True))
+"
+sympy__sympy-17139,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-17139.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-17139.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-17139.py
+@@ -0,0 +1,6 @@
++from sympy import I, cos, simplify, symbols
++
++
++def test_simplify_trig_power_with_complex_exponent():
++    x = symbols('x')
++    assert simplify(cos(x)**I) == cos(x)**I
+"
+sympy__sympy-17630,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-17630.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-17630.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-17630.py
+@@ -0,0 +1,14 @@
++from sympy import Matrix, MatrixSymbol, ZeroMatrix
++from sympy.matrices.expressions.blockmatrix import BlockMatrix, block_collapse
++
++
++def test_block_collapse_nested_zero_blocks():
++    a = MatrixSymbol('a', 2, 2)
++    z = ZeroMatrix(2, 2)
++    b = BlockMatrix([[a, z], [z, z]])
++
++    # Regression target: nested block multiplication with zero blocks should
++    # not raise, and should collapse to the explicit matrix below.
++    expected = Matrix([[a**3, 0], [0, 0]])
++
++    assert block_collapse(b * b * b) == expected
+"
+sympy__sympy-17655,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-17655.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-17655.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-17655.py
+@@ -0,0 +1,12 @@
++from sympy import sympify
++from sympy.geometry import Point
++
++
++def test_scalar_point_multiplication_is_symmetric_in_addition():
++    point1 = Point(0, 0)
++    point2 = Point(1, 1)
++
++    expected = Point(2, 2)
++
++    assert point1 + point2 * sympify(2.0) == expected
++    assert point1 + sympify(2.0) * point2 == expected
+"

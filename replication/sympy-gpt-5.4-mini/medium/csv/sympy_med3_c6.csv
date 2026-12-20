@@ -1,0 +1,99 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-24066,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-24066.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-24066.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-24066.py
+@@ -0,0 +1,13 @@
++from sympy import E, exp
++from sympy.physics.units import Dimension, farad, ohm, second
++from sympy.physics.units.systems.si import SI
++
++
++def test_issue_sympy_24066_dimensionless_exp_in_add():
++    expr = second / (ohm * farad)
++
++    dim = SI._collect_factor_and_dimension(expr)[1]
++    assert SI.get_dimension_system().is_dimensionless(dim)
++
++    buggy_expr = 100 + exp(expr)
++    assert SI._collect_factor_and_dimension(buggy_expr) == (100 + E, Dimension(1))
+"
+sympy__sympy-24102,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-24102.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-24102.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-24102.py
+@@ -0,0 +1,6 @@
++from sympy import Symbol
++from sympy.parsing.mathematica import parse_mathematica
++
++
++def test_parse_mathematica_unicode_symbol():
++    assert parse_mathematica(""\u03bb"") == Symbol(""\u03bb"")
+"
+sympy__sympy-24152,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-24152.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-24152.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-24152.py
+@@ -0,0 +1,17 @@
++from sympy.physics.quantum import Operator, TensorProduct
++
++
++def test_tensor_product_expand_with_commutative_factors():
++    U = Operator('U')
++    V = Operator('V')
++
++    expr = TensorProduct(2 * U - V, U + V)
++
++    expected = (
++        2 * TensorProduct(U, U)
++        + 2 * TensorProduct(U, V)
++        - TensorProduct(V, U)
++        - TensorProduct(V, V)
++    )
++
++    assert expr.expand(tensorproduct=True) == expected
+"
+sympy__sympy-24213,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-24213.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-24213.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-24213.py
+@@ -0,0 +1,22 @@
++from sympy.physics import units
++from sympy.physics.units.systems.si import SI
++
++
++def test_issue_24213():
++    v1 = units.Quantity(""v1"")
++    SI.set_quantity_dimension(v1, units.velocity)
++    SI.set_quantity_scale_factor(v1, 2 * units.meter / units.second)
++
++    a1 = units.Quantity(""a1"")
++    SI.set_quantity_dimension(a1, units.acceleration)
++    SI.set_quantity_scale_factor(a1, -9.8 * units.meter / units.second**2)
++
++    t1 = units.Quantity(""t1"")
++    SI.set_quantity_dimension(t1, units.time)
++    SI.set_quantity_scale_factor(t1, 5 * units.second)
++
++    expr = a1 * t1 + v1
++    factor, dim = SI._collect_factor_and_dimension(expr)
++
++    assert factor == -47
++    assert SI.get_dimension_system().equivalent_dims(dim, units.velocity)
+"
+sympy__sympy-24909,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-24909.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-24909.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-24909.py
+@@ -0,0 +1,5 @@
++from sympy.physics.units import W, milli
++
++
++def test_milli_prefix_times_watt():
++    assert milli * W == W / 1000
+"

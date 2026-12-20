@@ -1,0 +1,116 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-12481,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-12481.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-12481.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-12481.py
+@@ -0,0 +1,5 @@
++from sympy.combinatorics.permutations import Permutation
++
++
++def test_permutation_non_disjoint_cycles_are_composed_left_to_right():
++    assert Permutation([[0, 1], [0, 1]]) == Permutation([0, 1])
+"
+sympy__sympy-14774,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14774.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14774.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14774.py
+@@ -0,0 +1,10 @@
++from sympy import acsc, asec, symbols
++from sympy.printing.latex import latex
++
++
++x = symbols('x')
++
++
++def test_latex_inv_trig_full_supports_acsc_and_asec():
++    assert latex(acsc(x), inv_trig_style=""full"") == r""\operatorname{arccsc}{\left (x \right )}""
++    assert latex(asec(x), inv_trig_style=""full"") == r""\operatorname{arcsec}{\left (x \right )}""
+"
+sympy__sympy-13031,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13031.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13031.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13031.py
+@@ -0,0 +1,17 @@
++from sympy import SparseMatrix
++
++
++def test_sparse_hstack_vstack_zero_dim_matrices_preserve_total_size():
++    # Horizontal stacking: zero-row sparse matrices with increasing widths
++    m1 = SparseMatrix.zeros(0, 0)
++    m2 = SparseMatrix.zeros(0, 1)
++    m3 = SparseMatrix.zeros(0, 2)
++    m4 = SparseMatrix.zeros(0, 3)
++    assert SparseMatrix.hstack(m1, m2, m3, m4).shape == (0, 6)
++
++    # Vertical stacking: zero-column sparse matrices with increasing heights
++    n1 = SparseMatrix.zeros(0, 0)
++    n2 = SparseMatrix.zeros(1, 0)
++    n3 = SparseMatrix.zeros(2, 0)
++    n4 = SparseMatrix.zeros(3, 0)
++    assert SparseMatrix.vstack(n1, n2, n3, n4).shape == (6, 0)
+"
+sympy__sympy-18199,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-18199.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-18199.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-18199.py
+@@ -0,0 +1,15 @@
++from sympy.ntheory.residue_ntheory import nthroot_mod
++
++
++def test_nthroot_mod_zero_residue_boundary_case():
++    # For x**n = a mod p, when a % p == 0 the only root modulo prime p
++    # should be x = 0.
++    #
++    # This reproduces the bug in nthroot_mod where the solver searches only
++    # in the multiplicative group and omits the zero root.
++    a = 3
++    n = 4
++    p = 3
++
++    assert nthroot_mod(a, n, p) == 0
++    assert nthroot_mod(a, n, p, True) == [0]
+"
+sympy__sympy-23191,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-23191.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-23191.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-23191.py
+@@ -0,0 +1,33 @@
++from sympy import Integral, cos, pi, sin, symbols
++from sympy.printing.pretty.pretty import pretty
++from sympy.vector import CoordSys3D, Del
++
++
++def test_issue_23191_pretty_vector_integral_multiline():
++    C = CoordSys3D(""C"")
++    delop = Del()
++
++    y = C.y
++    t = symbols(""t"")
++    ten = symbols(""10"", positive=True)
++    eps, mu = 4 * pi * ten ** (-11), ten ** (-5)
++
++    Bx = 2 * ten ** (-4) * cos(ten ** 5 * t) * sin(ten ** (-3) * y)
++    vecB = Bx * C.i
++    vecE = (1 / eps) * Integral(delop.cross(vecB / mu).doit(), t)
++
++    expected = (
++        ""     ⌠                               \n""
++        ""     ⎮       y_C    ⎛  5  ⎞        \n""
++        ""     ⎮ -2⋅cos⎜───⎟⋅cos⎝10 ⋅t⎠        \n""
++        ""     ⎮       ⎜  3⎟                   \n""
++        ""  11 ⎮       ⎝10 ⎠                   \n""
++        ""10  ⋅⎮ ───────────────────── dt    \n""
++        ""     ⎮             2                 \n""
++        ""     ⎮           10                  \n""
++        ""     ⌡                           ⎟    \n""
++        ""───────────────────────────────── k_C\n""
++        ""               4⋅π                   ""
++    )
++
++    assert pretty(vecE, use_unicode=True, wrap_line=False) == expected
+"
