@@ -173,3 +173,84 @@ index 0000000..e69de29
 +        '<indexed><indexedbase><ci>a</ci></indexedbase><ci>b</ci></indexed>'
 +    )
 "
+sympy__sympy-16792,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16792.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16792.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16792.py
+@@ -0,0 +1,21 @@
++from sympy import MatrixSymbol
++from sympy.utilities.codegen import codegen
++
++
++def test_autowrap_cython_unused_matrix_argument_signature():
++    x = MatrixSymbol('x', 2, 1)
++
++    # Reproducer for issue sympy/sympy#16792:
++    # when an explicit MatrixSymbol argument is unused in the expression,
++    # code generation must still preserve its array/pointer signature.
++    result = codegen(
++        ('autofunc', 1.0),
++        'c',
++        'autofunc',
++        header=False,
++        empty=False,
++        argument_sequence=(x,),
++    )
++
++    source = result[0][1]
++    assert 'double autofunc(double *x)' in source
+"
+sympy__sympy-17139,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-17139.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-17139.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-17139.py
+@@ -0,0 +1,7 @@
++from sympy import I, Symbol, cos, simplify
++
++
++def test_repro_sympy_issue_17139():
++    x = Symbol('x')
++    expr = cos(x)**I
++    assert simplify(expr) == expr
+"
+sympy__sympy-18057,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-18057.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-18057.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-18057.py
+@@ -0,0 +1,18 @@
++""""""Regression test for SymPy equality against arbitrary objects.
++
++This reproduces an issue where Expr.__eq__ calls sympify(other), which
++incorrectly interprets an unknown object's __repr__ as SymPy code.
++""""""
++
++
++from sympy import Symbol
++
++
++def test_symbol_equality_does_not_eval_unknown_object_repr():
++    class C:
++        def __repr__(self):
++            return ""x.y""
++
++    obj = C()
++
++    assert Symbol(""x"") != obj
+"
+sympy__sympy-18199,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-18199.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-18199.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-18199.py
+@@ -0,0 +1,7 @@
++from sympy.ntheory import nthroot_mod
++
++
++def test_nthroot_mod_zero_residue_root_included():
++    # Regression test for the zero-residue case in nthroot_mod.
++    # For prime p and a % p == 0, x = 0 must be reported as a root.
++    assert nthroot_mod(0, 5, 11, True) == [0]
+"

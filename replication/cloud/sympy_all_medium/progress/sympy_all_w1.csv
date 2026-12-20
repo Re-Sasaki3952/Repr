@@ -229,3 +229,74 @@ index 0000000..e69de29
 +
 +    assert C[i, 0] == MatrixElement(C, i, 0)
 "
+sympy__sympy-20049,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20049.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20049.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20049.py
+@@ -0,0 +1,13 @@
++from sympy.physics.vector import Point, ReferenceFrame, dynamicsymbols
++
++
++def test_point_vel_infers_from_position_relation():
++    N = ReferenceFrame(""N"")
++    q = dynamicsymbols(""q"")
++
++    O = Point(""O"")
++    O.set_vel(N, 0)
++
++    P = O.locatenew(""P"", q * N.x + 2 * q * N.y)
++
++    assert P.vel(N) == q.diff() * N.x + 2 * q.diff() * N.y
+"
+sympy__sympy-20322,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20322.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20322.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20322.py
+@@ -0,0 +1,9 @@
++from sympy import Rational, Symbol, ceiling, sympify
++
++
++def test_sympify_simplify_ceiling_consistent_evaluate_flag():
++    x = Symbol('x')
++    expected = 4*ceiling(x/4 - Rational(3, 4))
++
++    assert sympify('4*ceiling(x/4 - 3/4)', evaluate=False).simplify() == expected
++    assert sympify('4*ceiling(x/4 - 3/4)', evaluate=True).simplify() == expected
+"
+sympy__sympy-20639,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20639.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20639.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20639.py
+@@ -0,0 +1,8 @@
++from sympy import E, pi
++from sympy.printing.pretty.pretty import pretty
++
++
++def test_pretty_pi_pow_inv_e_not_root_notation():
++    expr = pi**(1 / E)
++
++    assert pretty(expr) == pretty(expr, root_notation=False)
+"
+sympy__sympy-21379,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21379.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21379.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21379.py
+@@ -0,0 +1,13 @@
++from sympy import Piecewise, cosh, exp, symbols
++from sympy.core.cache import clear_cache
++
++
++def test_issue_21379():
++    clear_cache()
++
++    x, y = symbols(""x y"", real=True)
++    z = symbols(""z"")
++
++    expr = exp(cosh(Piecewise((x, y > x), (y, True)) / z))
++
++    assert expr.subs({1: 1.0}) == expr
+"
