@@ -12,8 +12,9 @@ llm = ChatOpenAI(
     # model="gpt-5-mini",
     model="gpt-5.4-mini",
     # gpt-5-mini defaulted to reasoning effort "medium"; gpt-5.4-mini defaults to "none".
-    # Set it explicitly to match the paper's setting.
-    reasoning_effort="medium",
+    # Set it explicitly to match the paper's setting. REPRO_REASONING_EFFORT overrides it
+    # (the replication also ran with "none"; see replication/REPRODUCE.md).
+    reasoning_effort=os.environ.get("REPRO_REASONING_EFFORT") or "medium",
     # gpt-5.4-mini rejects function tools with reasoning_effort on /v1/chat/completions,
     # so use the Responses API (src/stream_handler.py flattens its list content to text).
     use_responses_api=True,
