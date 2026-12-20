@@ -323,3 +323,94 @@ index 0000000..e69de29
 +
 +    assert str(expr) == ""((a**3 + b)/c)/(1/(c**2))""
 "
+sympy__sympy-21847,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21847.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21847.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21847.py
+@@ -0,0 +1,19 @@
++from sympy import S
++from sympy.abc import x, y, z
++from sympy.polys.monomials import itermonomials
++
++
++def test_itermonomials_min_degrees_total_degree_regression():
++    expected = {
++        x**3,
++        y**3,
++        z**3,
++        x**2*y,
++        x**2*z,
++        x*y**2,
++        x*y*z,
++        x*z**2,
++        y**2*z,
++        y*z**2,
++    }
++    assert set(itermonomials([x, y, z], 3, 3)) == expected
+"
+sympy__sympy-22840,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-22840.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-22840.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-22840.py
+@@ -0,0 +1,16 @@
++import sympy as sp
++
++
++def test_cse_does_not_extract_matrixsymbol_parents_from_indexed_scalars():
++    # Regression test for cse() incorrectly treating MatrixSymbol parents
++    # as common subexpressions when the actual expressions are scalar
++    # MatrixElement accesses.
++    A = sp.MatrixSymbol(""A"", 2, 2)
++    B = sp.MatrixSymbol(""B"", 2, 2)
++
++    exprs = [A[0, 0] + B[0, 0], A[1, 1] + B[1, 1]]
++
++    replacements, reduced = sp.cse(exprs)
++
++    assert replacements == []
++    assert reduced == exprs
+"
+sympy__sympy-23262,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-23262.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-23262.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-23262.py
+@@ -0,0 +1,9 @@
++import inspect
++
++from sympy import lambdify
++
++
++def test_lambdify_singleton_tuple_preserves_trailing_comma_in_source():
++    source = inspect.getsource(lambdify([], tuple([1])))
++
++    assert ""return(1,)"" in source.replace("" "", """")
+"
+sympy__sympy-24152,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-24152.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-24152.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-24152.py
+@@ -0,0 +1,19 @@
++from sympy.physics.quantum.operator import Operator
++from sympy.physics.quantum.tensorproduct import TensorProduct
++
++
++def test_issue_tensorproduct_expand_with_scalar_coefficients():
++    # Regression test for incomplete expansion of TensorProduct when a summed
++    # factor contains scalar coefficients.
++    U = Operator('U')
++    V = Operator('V')
++
++    expr = TensorProduct(2*U - V, U + V)
++    expected = (
++        2*TensorProduct(U, U)
++        + 2*TensorProduct(U, V)
++        - TensorProduct(V, U)
++        - TensorProduct(V, V)
++    )
++
++    assert expr.expand(tensorproduct=True) == expected
+"

@@ -382,3 +382,15 @@ index 0000000..e69de29
 +def test_parse_mathematica_unicode_identifier():
 +    assert parse_mathematica(""λ"") == symbols(""λ"")
 "
+sympy__sympy-24909,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-24909.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-24909.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-24909.py
+@@ -0,0 +1,5 @@
++from sympy.physics.units import W, milli
++
++
++def test_milli_times_watt_commutes():
++    assert milli * W == W * milli
+"
