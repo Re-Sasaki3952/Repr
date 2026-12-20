@@ -32,6 +32,16 @@ clean_old_eval_images() {
     created=$(date -d "$(docker image inspect -f '{{.Created}}' "$img")" +%s 2>/dev/null) || continue
     [ $((now - created)) -gt 1800 ] && docker rmi "$img" >/dev/null 2>&1
   done
+  # Env images (one per repo version, ~4GB each) are reused across instances; drop the
+  # unused ones only when free disk gets low (they are rebuilt if needed again).
+  if [ "$(df -BG --output=avail / | tail -1 | tr -dc '0-9')" -lt "${MIN_FREE_GB:-15}" ]; then
+    for img in $(docker images --format '{{.Repository}}' | grep '^exec\.env\.'); do
+      docker ps --format '{{.Image}}' | grep -q "^exec\.eval\.${img#exec.env.}\." && continue
+      created=$(date -d "$(docker image inspect -f '{{.Created}}' "$img")" +%s 2>/dev/null) || continue
+      [ $((now - created)) -gt 1800 ] && docker rmi "$img" >/dev/null 2>&1
+    done
+    echo "$(date -Is) low disk: pruned unused env images, free=$(df -BG --output=avail / | tail -1)" >> "$LOGDIR/all.log"
+  fi
 }
 
 worker() {
