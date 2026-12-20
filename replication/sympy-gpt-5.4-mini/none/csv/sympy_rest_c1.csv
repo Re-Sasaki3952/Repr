@@ -1,0 +1,312 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-12171,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-12171.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-12171.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-12171.py
+@@ -0,0 +1,11 @@
++from sympy import Function, Float, Derivative, symbols
++from sympy import mathematica_code as mcode
++
++
++t = symbols('t')
++f = Function('f')
++
++
++def test_Derivative_and_scientific_float():
++    expr = Derivative(f(t), t) + Float('1.0e-4')
++    assert mcode(expr) == ""D[f[t], t] + 1.0*^-4""
+"
+sympy__sympy-12236,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-12236.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-12236.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-12236.py
+@@ -0,0 +1,11 @@
++from sympy import S, symbols
++from sympy.polys.partfrac import apart
++
++
++def test_issue_sympy__sympy_12236():
++    a = symbols('a', real=True)
++    t = symbols('t', real=True, negative=False)
++
++    bug = a * (-t + (-t + 1) * (2*t - 1)) / (2*t - 1)
++
++    assert apart(bug, t) == -a*t + a/S(2) - a/(2*(2*t - 1))
+"
+sympy__sympy-12419,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-12419.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-12419.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-12419.py
+@@ -0,0 +1,9 @@
++from sympy import Identity, Sum, symbols
++
++
++def test_issue_12419():
++    n = symbols('n', integer=True, positive=True)
++    i, j = symbols('i j', integer=True)
++    e = Identity(n)
++
++    assert Sum(Sum(e._entry(i, j), (i, 0, n - 1)), (j, 0, n - 1)).doit() == n
+"
+sympy__sympy-12481,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-12481.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-12481.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-12481.py
+@@ -0,0 +1,11 @@
++from sympy.combinatorics.permutations import Permutation
++
++
++def test_permutation_allows_non_disjoint_cycles():
++    # Non-disjoint cycles should be composed left-to-right.
++    # (0 1)(0 1) = identity
++    p = Permutation([[0, 1], [0, 1]])
++
++    assert p == Permutation()
++    assert p.array_form == []
++    assert p.cyclic_form == []
+"
+sympy__sympy-13031,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13031.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13031.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13031.py
+@@ -0,0 +1,15 @@
++from sympy import Matrix
++from sympy.matrices.common import _MinimalMatrix, MatrixShaping
++
++
++class ShapingOnlyMatrix(_MinimalMatrix, MatrixShaping):
++    pass
++
++
++def test_hstack_zero_row_mixed_width_regression():
++    M1 = Matrix.zeros(0, 0)
++    M2 = Matrix.zeros(0, 1)
++    M3 = Matrix.zeros(0, 2)
++    M4 = Matrix.zeros(0, 3)
++
++    assert ShapingOnlyMatrix.hstack(M1, M2, M3, M4).shape == (0, 6)
+"
+sympy__sympy-13043,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13043.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13043.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13043.py
+@@ -0,0 +1,7 @@
++from sympy.abc import x, y
++from sympy.integrals.intpoly import decompose
++
++
++def test_decompose_separate_returns_terms_in_canonical_degree_order():
++    expr = 9*x**2 + y + 4*x + x**3 + y**2*x + 3
++    assert decompose(expr, True) == [3, y, 4*x, 9*x**2, x**3, x*y**2]
+"
+sympy__sympy-13437,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13437.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13437.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13437.py
+@@ -0,0 +1,126 @@
++import string
++
++from sympy import (
++    Symbol, symbols, Dummy, S, Sum, Rational, oo, pi, I,
++    expand_func, diff, EulerGamma, cancel, re, im, Product)
++from sympy.functions import (
++    bernoulli, harmonic, bell, fibonacci, lucas, euler, catalan, genocchi,
++    binomial, gamma, sqrt, hyper, log, digamma, trigamma, polygamma, factorial,
++    sin, cos, cot, zeta)
++
++from sympy.core.compatibility import range
++from sympy.utilities.pytest import XFAIL, raises
++
++from sympy.core.numbers import GoldenRatio
++
++x = Symbol('x')
++
++
++def test_bernoulli():
++    assert bernoulli(0) == 1
++    assert bernoulli(1) == Rational(-1, 2)
++    assert bernoulli(2) == Rational(1, 6)
++    assert bernoulli(3) == 0
++    assert bernoulli(4) == Rational(-1, 30)
++    assert bernoulli(5) == 0
++    assert bernoulli(6) == Rational(1, 42)
++    assert bernoulli(7) == 0
++    assert bernoulli(8) == Rational(-1, 30)
++    assert bernoulli(10) == Rational(5, 66)
++    assert bernoulli(1000001) == 0
++
++    assert bernoulli(0, x) == 1
++    assert bernoulli(1, x) == x - Rational(1, 2)
++    assert bernoulli(2, x) == x**2 - x + Rational(1, 6)
++    assert bernoulli(3, x) == x**3 - (3*x**2)/2 + x/2
++
++    # Should be fast; computed with mpmath
++    b = bernoulli(1000)
++    assert b.p % 10**10 == 7950421099
++    assert b.q == 342999030
++
++    b = bernoulli(10**6, evaluate=False).evalf()
++    assert str(b) == '-2.23799235765713e+4767529'
++
++    # Issue #8527
++    l = Symbol('l', integer=True)
++    m = Symbol('m', integer=True, nonnegative=True)
++    n = Symbol('n', integer=True, positive=True)
++    assert isinstance(bernoulli(2 * l + 1), bernoulli)
++    assert isinstance(bernoulli(2 * m + 1), bernoulli)
++    assert bernoulli(2 * n + 1) == 0
++
++
++def test_fibonacci():
++    assert [fibonacci(n) for n in range(-3, 5)] == [2, -1, 1, 0, 1, 1, 2, 3]
++    assert fibonacci(100) == 354224848179261915075
++    assert [lucas(n) for n in range(-3, 5)] == [-4, 3, -1, 2, 1, 3, 4, 7]
++    assert lucas(100) == 792070839848372253127
++
++    assert fibonacci(1, x) == 1
++    assert fibonacci(2, x) == x
++    assert fibonacci(3, x) == x**2 + 1
++    assert fibonacci(4, x) == x**3 + 2*x
++
++    # issue #8800
++    n = Dummy('n')
++    assert fibonacci(n).limit(n, S.Infinity) == S.Infinity
++    assert lucas(n).limit(n, S.Infinity) == S.Infinity
++
++    assert fibonacci(n).rewrite(sqrt) == \
++        2**(-n)*sqrt(5)*((1 + sqrt(5))**n - (-sqrt(5) + 1)**n) / 5
++    assert fibonacci(n).rewrite(sqrt).subs(n, 10).expand() == fibonacci(10)
++    assert fibonacci(n).rewrite(GoldenRatio).subs(n,10).evalf() == \
++        fibonacci(10)
++    assert lucas(n).rewrite(sqrt) == \
++        (fibonacci(n-1).rewrite(sqrt) + fibonacci(n+1).rewrite(sqrt)).simplify()
++    assert lucas(n).rewrite(sqrt).subs(n, 10).expand() == lucas(10)
++
++
++def test_bell():
++    assert [bell(n) for n in range(8)] == [1, 1, 2, 5, 15, 52, 203, 877]
++
++    assert bell(0, x) == 1
++    assert bell(1, x) == x
++    assert bell(2, x) == x**2 + x
++    assert bell(5, x) == x**5 + 10*x**4 + 25*x**3 + 15*x**2 + x
++
++    X = symbols('x:6')
++    # X = (x0, x1, .. x5)
++    # at the same time: X[1] = x1, X[2] = x2 for standard readablity.
++    # but we must supply zero-based indexed object X[1:] = (x1, .. x5)
++
++    assert bell(6, 2, X[1:]) == 6*X[5]*X[1] + 15*X[4]*X[2] + 10*X[3]**2
++    assert bell(
++        6, 3, X[1:]) == 15*X[4]*X[1]**2 + 60*X[3]*X[2]*X[1] + 15*X[2]**3
++
++    X = (1, 10, 100, 1000, 10000)
++    assert bell(6, 2, X) == (6 + 15 + 10)*10000
++
++    X = (1, 2, 3, 3, 5)
++    assert bell(6, 2, X) == 6*5 + 15*3*2 + 10*3**2
++
++    X = (1, 2, 3, 5)
++    assert bell(6, 3, X) == 15*5 + 60*3*2 + 15*2**3
++
++    # Dobinski's formula
++    n = Symbol('n', integer=True, nonnegative=True)
++    # For large numbers, this is too slow
++    # For nonintegers, there are significant precision errors
++    for i in [0, 2, 3, 7, 13, 42, 55]:
++        assert bell(i).evalf() == bell(n).rewrite(Sum).evalf(subs={n: i})
++
++    # Bell numbers diverge to infinity as n -> oo.
++    n = Symbol('n', integer=True)
++    assert bell(n).limit(n, oo) == oo
++
++    # For negative numbers, the formula does not hold
++    m = Symbol('m', integer=True)
++    assert bell(-1).evalf() == bell(m).rewrite(Sum).evalf(subs={m: -1})
++
++
++def test_harmonic():
++    n = Symbol(""n"")
++
++    assert harmonic(n, 0) == n
++    assert harmonic(n).evalf() == harmonic(n)
+"
+sympy__sympy-13471,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13471.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13471.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13471.py
+@@ -0,0 +1,17 @@
++import pickle
++
++from sympy import symbols
++
++
++def test_pickle_float_containing_expression_roundtrip():
++    x = symbols('x')
++    expr = x + 1.0
++
++    # Regression test for the Python 2 -> Python 3 pickle compatibility
++    # issue in Float unpickling. The expected behavior is that a symbolic
++    # expression containing a Float can be serialized with protocol 2 and
++    # deserialized back to the same object without errors.
++    loaded = pickle.loads(pickle.dumps(expr, protocol=2))
++
++    assert loaded == expr
++    assert loaded.args == expr.args
+"
+sympy__sympy-13647,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13647.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13647.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13647.py
+@@ -0,0 +1,19 @@
++from sympy import Matrix, eye, ones
++
++
++def test_col_insert_interior_dense_matrix_preserves_trailing_columns():
++    M = eye(6)
++    V = 2 * ones(6, 2)
++
++    result = M.col_insert(3, V)
++
++    expected = Matrix([
++        [1, 0, 0, 2, 2, 0, 0, 0],
++        [0, 1, 0, 2, 2, 0, 0, 0],
++        [0, 0, 1, 2, 2, 0, 0, 0],
++        [0, 0, 0, 2, 2, 1, 0, 0],
++        [0, 0, 0, 2, 2, 0, 1, 0],
++        [0, 0, 0, 2, 2, 0, 0, 1],
++    ])
++
++    assert result == expected
+"
+sympy__sympy-13773,0,Test Failed - Other Issues,Issue Resolved,False,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13773.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13773.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13773.py
+@@ -0,0 +1,15 @@
++from sympy import Matrix
++from sympy.utilities.pytest import raises
++
++
++def test_matmul_rejects_non_matrix_operands():
++    A = Matrix([[1, 2], [3, 4]])
++    B = Matrix([[2, 3], [1, 2]])
++
++    assert A @ B == Matrix([[4, 7], [10, 17]])
++
++    with raises(TypeError):
++        2 @ B
++
++    with raises(TypeError):
++        A @ 2
+"

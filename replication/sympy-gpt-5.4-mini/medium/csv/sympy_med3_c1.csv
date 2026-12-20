@@ -1,0 +1,179 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-13971,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-13971.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-13971.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-13971.py
+@@ -0,0 +1,8 @@
++from sympy import SeqFormula, latex, oo, symbols
++
++
++def test_seqformula_latex_uses_unescaped_square_brackets():
++    n = symbols('n', integer=True)
++    seq = SeqFormula(n**2, (n, 0, oo))
++
++    assert latex(seq) == r'\left[0, 1, 4, 9, \ldots\right]'
+"
+sympy__sympy-14024,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14024.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14024.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14024.py
+@@ -0,0 +1,12 @@
++from sympy import N, S, Symbol, simplify
++
++
++def test_issue_14024():
++    x = Symbol('x')
++    a = S(2)
++    e = (-a)**x * a**(-x)
++    t = -S(10) / 3
++
++    # Simplification must not change the principal-branch value for a concrete
++    # positive integer base.
++    assert N(simplify(e).subs(x, t)) == N(e.subs(x, t))
+"
+sympy__sympy-14308,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14308.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14308.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14308.py
+@@ -0,0 +1,22 @@
++# -*- coding: utf-8 -*-
++
++from sympy import pretty, symbols
++from sympy.vector import CoordSys3D
++
++
++def upretty(expr):
++    return pretty(expr, use_unicode=True, wrap_line=False)
++
++
++def test_vector_pretty_printing_multiline_coefficient_baseline():
++    x, y, t = symbols('x y t')
++    e = CoordSys3D('e')
++
++    expected = [
++        ""⎛   t⎞"",
++        ""⎜⎛x⎞ ⎟"",
++        ""⎜⎜─⎟ ⎟ e_j"",
++        ""⎝⎝y⎠ ⎠"",
++    ]
++
++    assert [line.rstrip() for line in upretty((x / y) ** t * e.j).splitlines()] == expected
+"
+sympy__sympy-14317,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14317.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14317.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14317.py
+@@ -0,0 +1,9 @@
++from sympy import Poly, symbols
++from sympy.printing.latex import latex
++
++
++def test_latex_Poly_monomial_order():
++    a, b, c, x = symbols('a b c x')
++    p = Poly([a, 1, b, 2, c, 3], x)
++
++    assert latex(p) == r""\operatorname{Poly}{\left( a x^{5} + x^{4} + b x^{3} + 2 x^{2} + c x + 3, x, domain=\mathbb{Z}\left[a, b, c\right] \right)}""
+"
+sympy__sympy-14396,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14396.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14396.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14396.py
+@@ -0,0 +1,12 @@
++from sympy import symbols
++from sympy.polys.domains import RR
++from sympy.polys.polytools import Poly
++
++
++def test_RR_composite_domain_string():
++    x, y, z = symbols(""x y z"")
++
++    expected_domain = RR[y, z]
++    poly = Poly(1.2*x*y*z, x, domain=""RR[y,z]"")
++
++    assert poly.domain == expected_domain
+"
+sympy__sympy-14817,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-14817.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-14817.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-14817.py
+@@ -0,0 +1,10 @@
++from sympy import symbols
++from sympy.matrices import MatrixSymbol
++from sympy.printing.pretty import pretty
++
++
++def test_pretty_matadd_with_opaque_matrixsymbol_name():
++    n = symbols('n')
++    expr = MatrixSymbol('x', n, n) + MatrixSymbol('y*', n, n)
++
++    assert pretty(expr) == 'x + y*'
+"
+sympy__sympy-15011,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15011.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15011.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15011.py
+@@ -0,0 +1,9 @@
++from sympy import Matrix, MatrixSymbol, lambdify
++
++
++def test_lambdify_matrixsymbol_invalid_name_dummify():
++    curlyv = MatrixSymbol('{v}', 2, 1)
++
++    f = lambdify(curlyv, curlyv, dummify=True)
++
++    assert f(Matrix([[1], [2]])) == Matrix([[1], [2]])
+"
+sympy__sympy-15308,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15308.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15308.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15308.py
+@@ -0,0 +1,13 @@
++from sympy import MatrixSymbol
++from sympy.matrices.expressions.trace import Trace
++from sympy.printing.latex import latex
++
++
++def test_latex_trace_matrix_expression_recurses():
++    A = MatrixSymbol(""A"", 2, 2)
++
++    rendered = latex(Trace(A**2))
++
++    assert rendered.startswith(r""\operatorname{Trace}"")
++    assert r""A^{2}"" in rendered
++    assert rendered != r""Trace(A**2)""
+"
+sympy__sympy-15345,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15345.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15345.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15345.py
+@@ -0,0 +1,6 @@
++from sympy import Max, symbols, mathematica_code as mcode
++
++
++def test_mathematica_code_max():
++    x = symbols('x')
++    assert mcode(Max(x, 2)) == ""Max[x, 2]""
+"
+sympy__sympy-15346,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-15346.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-15346.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-15346.py
+@@ -0,0 +1,7 @@
++from sympy import Rational, cos, sin
++
++
++def test_issue_15346_trigsimp_rational_arguments():
++    expr = sin(Rational(1, 50)) * sin(Rational(1, 25)) + cos(Rational(1, 50)) * cos(Rational(1, 25))
++
++    assert expr.simplify() == cos(Rational(1, 50))
+"

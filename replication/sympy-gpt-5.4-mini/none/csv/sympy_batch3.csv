@@ -1,0 +1,77 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-16792,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-16792.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-16792.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-16792.py
+@@ -0,0 +1,15 @@
++from sympy import MatrixSymbol, Float
++from sympy.utilities.autowrap import autowrap
++from sympy.utilities.pytest import skip
++
++
++def test_autowrap_cython_unused_matrix_argument_preserves_signature():
++    try:
++        import Cython  # noqa: F401
++    except ImportError:
++        skip(""Cython is required for this test"")
++
++    x = MatrixSymbol('x', 2, 1)
++    f = autowrap(Float(1.0), args=(x,), backend='cython')
++
++    assert f([[1.0], [2.0]]) == 1.0
+"
+sympy__sympy-17022,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-17022.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-17022.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-17022.py
+@@ -0,0 +1,17 @@
++from sympy import symbols, lambdify, MatrixSymbol, Identity
++from sympy.external import import_module
++from sympy.utilities.pytest import skip
++
++numpy = import_module('numpy')
++
++
++def test_lambdify_identity_matrix_addition():
++    if numpy is None:
++        skip(""numpy not installed"")
++
++    n = symbols('n', integer=True)
++    A = MatrixSymbol('A', n, n)
++    f = lambdify(A, A + Identity(n), modules='numpy')
++
++    result = f(numpy.array([[1, 2], [3, 4]]))
++    assert numpy.array_equal(result, numpy.array([[2, 2], [3, 5]]))
+"
+sympy__sympy-21612,0,Test Failed - Other Issues,Issue Reproduced,False,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21612.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21612.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21612.py
+@@ -0,0 +1,8 @@
++from sympy import Symbol
++from sympy.parsing.latex import parse_latex
++
++
++def test_nested_fraction_denominator_preserves_grouping():
++    expr = parse_latex(r""\frac{\frac{a^3+b}{c}}{\frac{1}{c^2}}"")
++    expected = ((Symbol(""a"")**3 + Symbol(""b"")) / Symbol(""c"")) / (1 / (Symbol(""c"")**2))
++    assert expr == expected
+"
+sympy__sympy-23117,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-23117.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-23117.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-23117.py
+@@ -0,0 +1,8 @@
++from sympy.tensor.array.dense_ndim_array import ImmutableDenseNDimArray
++
++
++def test_issue_repro_empty_array_without_shape():
++    a = ImmutableDenseNDimArray([])
++    assert a.shape == (0,)
++    assert a.rank() == 1
++    assert len(a) == 0
+"

@@ -1,0 +1,519 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-21379,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21379.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21379.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21379.py
+@@ -0,0 +1,10 @@
++from sympy import Piecewise, exp, sinh, symbols
++from sympy.core.cache import clear_cache
++
++
++def test_issue_21379():
++    clear_cache()
++    x, y, z = symbols('x y z', real=True)
++    expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
++
++    assert expr.subs({1: 1.0}) == expr
+"
+sympy__sympy-21612,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21612.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21612.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21612.py
+@@ -0,0 +1,350 @@
++def test_issue_21612_nested_fraction_preserves_grouping():
++    import sympy.parsing.latex._parse_latex_antlr as latex_antlr
++    from sympy import Add, Mul, Pow
++    from sympy.abc import a, b, c
++
++    class DummyErrorListener:
++        def __init__(self, src):
++            self.src = src
++
++    class FakeAntlr4:
++        @staticmethod
++        def InputStream(s):
++            return s
++
++        @staticmethod
++        def CommonTokenStream(lex):
++            return lex
++
++    class Token:
++        def __init__(self, typ=0, text=""""):
++            self.type = typ
++            self.text = text
++
++    class AtomNode:
++        def __init__(self, text, kind):
++            self._text = text
++            self._kind = kind
++
++        def LETTER(self):
++            return self if self._kind == ""LETTER"" else None
++
++        def SYMBOL(self):
++            return self if self._kind == ""SYMBOL"" else None
++
++        def NUMBER(self):
++            return self if self._kind == ""NUMBER"" else None
++
++        def getText(self):
++            return self._text
++
++        def subexpr(self):
++            return None
++
++    class CompNode:
++        def __init__(self, atom=None, frac=None):
++            self._atom = atom
++            self._frac = frac
++
++        def group(self):
++            return None
++
++        def abs_group(self):
++            return None
++
++        def atom(self):
++            return self._atom
++
++        def frac(self):
++            return self._frac
++
++        def binom(self):
++            return None
++
++        def floor(self):
++            return None
++
++        def ceil(self):
++            return None
++
++        def func(self):
++            return None
++
++    class ExpNode:
++        def __init__(self, base=None, atom=None, comp=None):
++            self._base = base
++            self._atom = atom
++            self._comp = comp
++
++        def exp(self):
++            return self._base
++
++        def exp_nofunc(self):
++            return self._base
++
++        def atom(self):
++            return self._atom
++
++        def expr(self):
++            return None
++
++        def comp(self):
++            return self._comp
++
++        def comp_nofunc(self):
++            return self._comp
++
++    class PostfixNode:
++        def __init__(self, exp):
++            self._exp = exp
++
++        def exp(self):
++            return self._exp
++
++        def exp_nofunc(self):
++            return self._exp
++
++        def postfix_op(self):
++            return []
++
++    class UnaryNode:
++        def __init__(self, postfix):
++            self._postfix = postfix
++
++        def unary(self):
++            return self
++
++        def unary_nofunc(self):
++            return self
++
++        def ADD(self):
++            return False
++
++        def SUB(self):
++            return False
++
++        def postfix(self):
++            return self._postfix
++
++    class MpNode:
++        def __init__(self, unary):
++            self._unary = unary
++
++        def mp(self, i=None):
++            return self
++
++        def mp_nofunc(self, i=None):
++            return self
++
++        def MUL(self):
++            return False
++
++        def CMD_TIMES(self):
++            return False
++
++        def CMD_CDOT(self):
++            return False
++
++        def DIV(self):
++            return False
++
++        def CMD_DIV(self):
++            return False
++
++        def COLON(self):
++            return False
++
++        def unary(self):
++            return self._unary
++
++        def unary_nofunc(self):
++            return self._unary
++
++    class AddNode:
++        def __init__(self, mp=None, left=None, right=None, op=None):
++            self._mp = mp
++            self._left = left
++            self._right = right
++            self._op = op
++            self.start = Token()
++            self.stop = Token()
++
++        def ADD(self):
++            return self._op == ""ADD""
++
++        def SUB(self):
++            return False
++
++        def additive(self, i=None):
++            return self._left if i == 0 else self._right
++
++        def mp(self):
++            return self._mp
++
++    class ExprNode:
++        def __init__(self, add, interval=(0, 0)):
++            self._add = add
++            self._interval = interval
++            self.start = Token()
++            self.stop = Token()
++
++        def additive(self):
++            return self._add
++
++        def getSourceInterval(self):
++            return self._interval
++
++    class FracNode:
++        def __init__(self, upper, lower):
++            self.upper = upper
++            self.lower = lower
++            self.start = Token()
++            self.stop = Token()
++
++    class RelationNode:
++        def __init__(self, expr):
++            self._expr = expr
++
++        def expr(self):
++            return self._expr
++
++        def relation(self, i=None):
++            return None
++
++    class MathNode:
++        def __init__(self, rel):
++            self._rel = rel
++
++        def relation(self):
++            return self._rel
++
++    class FakeLexer:
++        DIFFERENTIAL = 1
++        SYMBOL = 2
++        LETTER = 3
++
++        def __init__(self, stream):
++            self.stream = stream
++
++        def removeErrorListeners(self):
++            pass
++
++        def addErrorListener(self, listener):
++            pass
++
++    class FakeParser:
++        def __init__(self, tokens):
++            self.tokens = tokens
++
++        def removeErrorListeners(self):
++            pass
++
++        def addErrorListener(self, listener):
++            pass
++
++        def math(self):
++            def sym(name):
++                return AddNode(
++                    mp=MpNode(
++                        UnaryNode(
++                            [PostfixNode(
++                                ExpNode(comp=CompNode(atom=AtomNode(name, ""LETTER"")))
++                            )]
++                        )
++                    )
++                )
++
++            def num(text):
++                return AddNode(
++                    mp=MpNode(
++                        UnaryNode(
++                            [PostfixNode(
++                                ExpNode(comp=CompNode(atom=AtomNode(text, ""NUMBER"")))
++                            )]
++                        )
++                    )
++                )
++
++            def power(base_name, exp_text):
++                return AddNode(
++                    mp=MpNode(
++                        UnaryNode(
++                            [PostfixNode(
++                                ExpNode(
++                                    base=ExpNode(comp=CompNode(atom=AtomNode(base_name, ""LETTER""))),
++                                    atom=AtomNode(exp_text, ""NUMBER""),
++                                )
++                            )]
++                        )
++                    )
++                )
++
++            a3 = power(""a"", ""3"")
++            b_ = sym(""b"")
++            c_ = sym(""c"")
++            one = num(""1"")
++            c2 = power(""c"", ""2"")
++
++            inner_sum = AddNode(left=a3, right=b_, op=""ADD"")
++            inner_frac = FracNode(ExprNode(inner_sum), ExprNode(c_))
++
++            outer_num = ExprNode(
++                AddNode(
++                    mp=MpNode(
++                        UnaryNode(
++                            [PostfixNode(ExpNode(comp=CompNode(frac=inner_frac)))]
++                        )
++                    )
++                )
++            )
++
++            denom_frac = FracNode(ExprNode(one), ExprNode(c2))
++            outer_den = ExprNode(
++                AddNode(
++                    mp=MpNode(
++                        UnaryNode(
++                            [PostfixNode(ExpNode(comp=CompNode(frac=denom_frac)))]
++                        )
++                    )
++                )
++            )
++
++            outer_frac = FracNode(outer_num, outer_den)
++            top = ExprNode(
++                AddNode(
++                    mp=MpNode(
++                        UnaryNode(
++                            [PostfixNode(ExpNode(comp=CompNode(frac=outer_frac)))]
++                        )
++                    )
++                )
++            )
++            return MathNode(RelationNode(top))
++
++    old_import_module = latex_antlr.import_module
++    old_latex_parser = latex_antlr.LaTeXParser
++    old_latex_lexer = latex_antlr.LaTeXLexer
++    old_math_error_listener = latex_antlr.MathErrorListener
++
++    try:
++        def fake_import_module(name, warn_not_installed=False, import_kwargs=None):
++            if name == ""antlr4"":
++                return FakeAntlr4
++            return old_import_module(
++                name,
++                warn_not_installed=warn_not_installed,
++                import_kwargs=import_kwargs,
++            )
++
++        latex_antlr.import_module = fake_import_module
++        latex_antlr.LaTeXParser = FakeParser
++        latex_antlr.LaTeXLexer = FakeLexer
++        latex_antlr.MathErrorListener = DummyErrorListener
++
++        expr = latex_antlr.parse_latex(r""\frac{\frac{a^3+b}{c}}{\frac{1}{c^2}}"")
++        assert str(expr) == ""((a**3 + b)/c)/(1/(c**2))""
++    finally:
++        latex_antlr.import_module = old_import_module
++        latex_antlr.LaTeXParser = old_latex_parser
++        latex_antlr.LaTeXLexer = old_latex_lexer
++        latex_antlr.MathErrorListener = old_math_error_listener
+"
+sympy__sympy-21614,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21614.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21614.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21614.py
+@@ -0,0 +1,8 @@
++from sympy import Derivative, MatrixSymbol
++from sympy.abc import x
++
++
++def test_derivative_kind_preserves_matrix_kind():
++    A = MatrixSymbol(""A"", 2, 2)
++    d = Derivative(A, x)
++    assert d.kind == A.kind
+"
+sympy__sympy-21627,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21627.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21627.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21627.py
+@@ -0,0 +1,6 @@
++from sympy import sympify
++
++
++def test_repro_21627():
++    expr = sympify(""cosh(acos(-i + acosh(-g + i)))"")
++    assert expr.is_zero is None
+"
+sympy__sympy-21847,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21847.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21847.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21847.py
+@@ -0,0 +1,24 @@
++""""""Regression tests for sympy.polys.monomials.itermonomials.""""""
++
++from sympy import symbols
++from sympy.polys.monomials import itermonomials
++
++
++def test_itermonomials_min_degrees_total_degree_regression():
++    x1, x2, x3 = symbols('x1 x2 x3')
++
++    result = set(itermonomials([x1, x2, x3], 3, min_degrees=3))
++    expected = {
++        x1**3,
++        x2**3,
++        x3**3,
++        x1**2*x2,
++        x1**2*x3,
++        x1*x2**2,
++        x1*x2*x3,
++        x1*x3**2,
++        x2**2*x3,
++        x2*x3**2,
++    }
++
++    assert result == expected
+"
+sympy__sympy-22005,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-22005.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-22005.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-22005.py
+@@ -0,0 +1,10 @@
++from sympy import symbols
++from sympy.solvers.polysys import solve_poly_system
++from sympy.testing.pytest import raises
++
++
++x, y = symbols('x y')
++
++
++def test_solve_poly_system_infinite_solution_request():
++    raises(NotImplementedError, lambda: solve_poly_system((y - 1,), x, y))
+"
+sympy__sympy-22714,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-22714.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-22714.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-22714.py
+@@ -0,0 +1,8 @@
++from sympy import S
++from sympy.core.parameters import evaluate
++from sympy.geometry import Point2D
++
++
++def test_issue_22714():
++    with evaluate(False):
++        assert S('Point2D(Integer(1),Integer(2))') == Point2D(1, 2)
+"
+sympy__sympy-22840,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-22840.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-22840.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-22840.py
+@@ -0,0 +1,11 @@
++from sympy import MatrixSymbol, cse
++
++
++def test_issue_22840_matrixsymbol_indexing_cse():
++    # CSE should not hoist the base MatrixSymbol out of indexed accesses.
++    # The expression has no repeated scalar subexpression, so no replacements
++    # should be introduced.
++    A = MatrixSymbol(""A"", 2, 2)
++    expr = A[0, 0] + A[0, 1]
++
++    assert cse(expr) == ([], [expr])
+"
+sympy__sympy-23117,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-23117.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-23117.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-23117.py
+@@ -0,0 +1,10 @@
++from sympy import Array
++
++
++def test_array_empty_list_without_explicit_shape():
++    a = Array([])
++
++    assert a.shape == (0,)
++    assert len(a) == 0
++    assert a.rank() == 1
++    assert a.tolist() == []
+"
+sympy__sympy-23262,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-23262.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-23262.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-23262.py
+@@ -0,0 +1,11 @@
++import inspect
++
++from sympy import lambdify
++
++
++def test_lambdify_singleton_tuple_regression():
++    f = lambdify([], tuple([1]))
++    source = inspect.getsource(f)
++
++    assert ""return (1,)"" in source
++    assert f() == (1,)
+"

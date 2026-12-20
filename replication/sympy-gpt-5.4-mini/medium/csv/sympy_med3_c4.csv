@@ -1,0 +1,177 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-19487,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-19487.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-19487.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-19487.py
+@@ -0,0 +1,8 @@
++""""""Regression test for sign rewrite to Abs.""""""
++
++from sympy import Abs, sign, symbols
++
++
++def test_sign_rewrite_as_abs():
++    x = symbols('x')
++    assert sign(x).rewrite(Abs) == x / Abs(x)
+"
+sympy__sympy-20049,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20049.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20049.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20049.py
+@@ -0,0 +1,12 @@
++from sympy.physics.vector import dynamicsymbols, Point, ReferenceFrame
++
++
++def test_point_vel_infers_from_position():
++    q = dynamicsymbols('q')
++    A = ReferenceFrame('A')
++    P = Point('P')
++    Q = Point('Q')
++
++    Q.set_pos(P, q * A.x + 2 * q * A.y)
++
++    assert Q.vel(A) == (q * A.x + 2 * q * A.y).dt(A)
+"
+sympy__sympy-20154,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20154.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20154.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20154.py
+@@ -0,0 +1,10 @@
++from sympy.utilities.iterables import partitions
++
++
++def test_partitions_materialized_list_has_independent_dicts():
++    assert list(partitions(6, k=2)) == [
++        {2: 3},
++        {1: 2, 2: 2},
++        {1: 4, 2: 1},
++        {1: 6},
++    ]
+"
+sympy__sympy-20212,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20212.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20212.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20212.py
+@@ -0,0 +1,7 @@
++from sympy import oo, zoo
++
++
++def test_issue_20212_zero_to_negative_infinity():
++    # Regression test for 0**-oo.
++    # The correct result is ComplexInfinity (zoo), not 0.
++    assert 0**(-oo) is zoo
+"
+sympy__sympy-20322,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20322.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20322.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20322.py
+@@ -0,0 +1,8 @@
++from sympy import ceiling, sympify, symbols
++
++
++def test_issue_20322_ceiling_simplify_preserves_parse_structure():
++    x = symbols('x')
++    expr = sympify('4*ceiling(x/4 - 3/4)', evaluate=False)
++
++    assert expr.simplify() == 4*ceiling(x/4 - 3/4)
+"
+sympy__sympy-20442,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20442.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20442.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20442.py
+@@ -0,0 +1,6 @@
++from sympy.physics.units import joule, second
++from sympy.physics.units.util import convert_to
++
++
++def test_convert_to_incompatible_orthogonal_units_keeps_expression_unchanged():
++    assert convert_to(joule * second, joule) == joule * second
+"
+sympy__sympy-20590,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20590.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20590.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20590.py
+@@ -0,0 +1,12 @@
++from sympy import Symbol
++from sympy.testing.pytest import raises
++
++
++def test_symbol_has_no_dict():
++    s = Symbol('s')
++
++    # Symbol should remain slot-only.
++    assert s.__slots__ == ('name',)
++
++    # Regression check: Symbol instances should not expose __dict__.
++    raises(AttributeError, lambda: s.__dict__)
+"
+sympy__sympy-20639,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-20639.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-20639.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-20639.py
+@@ -0,0 +1,20 @@
++from sympy import E, pi
++from sympy.printing.pretty import pretty as xpretty
++
++
++def pretty(expr, order=None, **settings):
++    return xpretty(expr, order=order, use_unicode=False, wrap_line=False, **settings)
++
++
++def upretty(expr, order=None, **settings):
++    return xpretty(expr, order=order, use_unicode=True, wrap_line=False, **settings)
++
++
++def test_pretty_pi_pow_one_over_E_no_root_notation():
++    expr = pi**(1/E)
++
++    # Regression test for pretty-printer root-notation handling:
++    # pi**(1/E) is not a rational nth root and should not be rendered
++    # differently from the same expression with root_notation disabled.
++    assert pretty(expr) == pretty(expr, root_notation=False)
++    assert upretty(expr) == upretty(expr, root_notation=False)
+"
+sympy__sympy-21055,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21055.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21055.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21055.py
+@@ -0,0 +1,8 @@
++from sympy import Abs, Q, arg, refine, symbols
++
++
++def test_refine_arg_positive():
++    a = symbols('a')
++
++    assert refine(arg(a), Q.positive(a)) == 0
++    assert refine(Abs(arg(a)), Q.positive(a)) == 0
+"
+sympy__sympy-21171,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21171.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21171.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21171.py
+@@ -0,0 +1,15 @@
++from sympy import latex, symbols
++from sympy.functions.special.singularity_functions import SingularityFunction
++
++
++def test_latex_powered_singularity_function():
++    x = symbols(""x"")
++
++    # This used to raise:
++    # TypeError: _print_SingularityFunction() got an unexpected keyword argument 'exp'
++    #
++    # The correct behavior is that the LaTeX printer handles a SingularityFunction
++    # appearing as the base of a Pow, and renders the powered expression normally.
++    expr = SingularityFunction(x, 4, 5) ** 2
++
++    assert latex(expr) == r""\left({\left\langle x - 4 \right\rangle}^{5}\right)^{2}""
+"

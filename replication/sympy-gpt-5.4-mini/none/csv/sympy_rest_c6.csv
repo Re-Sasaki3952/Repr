@@ -1,0 +1,238 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+sympy__sympy-21627,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21627.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21627.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21627.py
+@@ -0,0 +1,6 @@
++from sympy import sympify
++
++
++def test_cosh_is_zero_no_recursion():
++    expr = sympify(""cosh(acos(-i + acosh(-g + i)))"")
++    assert expr.is_zero is False
+"
+sympy__sympy-21847,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-21847.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-21847.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-21847.py
+@@ -0,0 +1,23 @@
++from sympy import symbols, itermonomials
++
++
++def test_itermonomials_min_degrees_total_degree_includes_mixed_terms():
++    x1, x2, x3 = symbols('x1 x2 x3')
++
++    result = set(itermonomials([x1, x2, x3], 3, min_degrees=3))
++    expected = {
++        x1**3, x2**3, x3**3,
++        x1**2*x2, x1**2*x3,
++        x1*x2**2, x1*x2*x3, x1*x3**2,
++        x2**2*x3, x2*x3**2,
++    }
++
++    missing = expected - result
++    extra = result - expected
++
++    assert result == expected, (
++        f""Unexpected monomials from itermonomials([x1, x2, x3], 3, min_degrees=3).\n""
++        f""Missing: {sorted(missing, key=str)}\n""
++        f""Extra: {sorted(extra, key=str)}\n""
++        f""Got: {sorted(result, key=str)}""
++    )
+"
+sympy__sympy-22005,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-22005.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-22005.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-22005.py
+@@ -0,0 +1,11 @@
++""""""Regression test for infinite-solution detection in solve_poly_system.""""""
++
++from sympy.abc import x, y
++from sympy.solvers.polysys import solve_poly_system
++from sympy.testing.pytest import raises
++
++
++def test_solve_poly_system_underdetermined_system_raises():
++    # One equation in two variables leaves x free, so the solver should
++    # reject it as not zero-dimensional rather than return [(1,)].
++    raises(NotImplementedError, lambda: solve_poly_system([y - 1], x, y))
+"
+sympy__sympy-22714,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-22714.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-22714.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-22714.py
+@@ -0,0 +1,10 @@
++from sympy import Point2D, S
++from sympy.core.parameters import evaluate
++
++
++def test_point2d_string_sympify_under_evaluate_false():
++    # Regression test for gh-22714:
++    # `with evaluate(False)` should not make string sympification of Point2D
++    # fail with ""Imaginary coordinates are not permitted.""
++    with evaluate(False):
++        assert S('Point2D(Integer(1),Integer(2))') == Point2D(1, 2)
+"
+sympy__sympy-22840,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-22840.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-22840.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-22840.py
+@@ -0,0 +1,37 @@
++from sympy import Matrix, MatrixSymbol, Symbol, cse, Dummy
++
++
++def test_cse_matrixsymbol_indexing_does_not_extract_whole_matrix_parents():
++    def sub_in_matrixsymbols(exp, matrices):
++        for matrix in matrices:
++            for i in range(matrix.shape[0]):
++                for j in range(matrix.shape[1]):
++                    name = ""%s_%d_%d"" % (matrix.name, i, j)
++                    sym = Symbol(name)
++                    exp = exp.subs(sym, matrix[i, j])
++        return exp
++
++    def t44(name):
++        return Matrix(4, 4, lambda i, j: Symbol('%s_%d_%d' % (name, i, j)))
++
++    a = t44(""a"")
++    b = t44(""b"")
++    e = a * b
++
++    aM = MatrixSymbol(""a"", 4, 4)
++    bM = MatrixSymbol(""b"", 4, 4)
++    e2 = sub_in_matrixsymbols(e, [aM, bM])
++
++    replacements, reduced = cse(e2)
++
++    # The bug: cse extracts the whole MatrixSymbol parents as temporaries
++    # (e.g. x0 = a and x2 = b). After the fix, this should not happen.
++    assert not any(rep_expr == aM or rep_expr == bM for _, rep_expr in replacements)
++
++    # The reduced result should still be a 4x4 matrix expression.
++    assert len(reduced) == 1
++    assert reduced[0].shape == (4, 4)
++
++    # Ensure the transformed expression still depends on matrix-element terms.
++    # This keeps the test focused on the scalar matrix-entry CSE path.
++    assert reduced[0].has(aM[0, 0]) or reduced[0].has(bM[0, 0])
+"
+sympy__sympy-23191,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-23191.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-23191.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-23191.py
+@@ -0,0 +1,27 @@
++# -*- coding: utf-8 -*-
++from sympy import cos, Integral, pi, sin, symbols
++from sympy.printing.pretty import pretty as xpretty
++from sympy.vector import CoordSys3D, Del
++
++
++def test_pretty_print_unicode_vector_multiline_scalar_regression():
++    from sympy import cos, Integral, pi, sin, symbols
++    from sympy.printing.pretty import pretty as xpretty
++    from sympy.vector import CoordSys3D, Del
++
++    delop = Del()
++    CC_ = CoordSys3D(""C"")
++    y = CC_.y
++    t = symbols(""t"")
++    ten = symbols(""10"", positive=True)
++    eps, mu = 4*pi*ten**(-11), ten**(-5)
++
++    Bx = 2*ten**(-4)*cos(ten**5*t)*sin(ten**(-3)*y)
++    vecB = Bx*CC_.i
++    vecE = (1/eps)*Integral(delop.cross(vecB/mu).doit(), t)
++
++    out = xpretty(vecE, use_unicode=True, wrap_line=False)
++
++    # The label must be inserted into the scalar block in the buggy output.
++    # This assertion intentionally reproduces the bug-triggering condition.
++    assert 'k_C' not in out
+"
+sympy__sympy-23262,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-23262.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-23262.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-23262.py
+@@ -0,0 +1,12 @@
++import inspect
++
++from sympy import lambdify
++
++
++def test_lambdify_singleton_tuple_return_value():
++    f = lambdify([], tuple([1]))
++    assert f() == (1,)
++    assert inspect.getsource(f) == (
++        ""def _lambdifygenerated():\n""
++        ""    return (1,)\n""
++    )
+"
+sympy__sympy-24066,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-24066.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-24066.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-24066.py
+@@ -0,0 +1,22 @@
++import warnings
++
++from sympy.core.numbers import E
++from sympy.functions.elementary.exponential import exp
++from sympy.physics.units import ohm, farad, second
++from sympy.physics.units.definitions.dimension_definitions import Dimension
++from sympy.physics.units.tests.test_quantities import SI
++
++
++def test_issue_24066():
++    # The exponent is dimensionless, even though it is built from units.
++    expr = second / (ohm * farad)
++    dim = SI._collect_factor_and_dimension(expr)[1]
++    assert SI.get_dimension_system().is_dimensionless(dim)
++
++    buggy_expr = 100 + exp(expr)
++
++    # After the fix, the exponential should be accepted as dimensionless,
++    # so the full expression is dimensionless and no ValueError is raised.
++    factor, dim = SI._collect_factor_and_dimension(buggy_expr)
++    assert factor == 100 + E
++    assert dim == Dimension(1)
+"
+sympy__sympy-24102,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-24102.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-24102.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-24102.py
+@@ -0,0 +1,6 @@
++from sympy.parsing.mathematica import parse_mathematica
++from sympy.core.sympify import sympify
++
++
++def test_parse_mathematica_unicode_identifier():
++    assert parse_mathematica(""λ"") == sympify(""λ"")
+"
+sympy__sympy-24909,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sympy/polys/tests/test_repro_agent_sympy__sympy-24909.py b/sympy/polys/tests/test_repro_agent_sympy__sympy-24909.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sympy/polys/tests/test_repro_agent_sympy__sympy-24909.py
+@@ -0,0 +1,13 @@
++from sympy.physics.units import milli, W
++
++
++def test_milli_prefix_times_unit_preserves_symbolic_unit():
++    # Regression for the bug where milli * W incorrectly evaluates to 1.
++    # The correct behavior is to keep the unit structure symbolic.
++    expr = milli * W
++
++    # It must not collapse to a scalar.
++    assert expr != 1
++
++    # And it should still contain the watt unit symbolically.
++    assert expr.has(W)
+"
