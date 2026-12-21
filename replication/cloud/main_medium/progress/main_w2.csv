@@ -743,3 +743,162 @@ index 0000000..e69de29
 +            with connection.schema_editor() as editor:
 +                editor.delete_model(Company)
 "
+django__django-13757,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-13757.py b/tests/test_repro_agent_django__django-13757.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13757.py
+@@ -0,0 +1,57 @@
++from django.db import connection, models
++from django.test import TransactionTestCase, skipUnlessDBFeature
++
++
++@skipUnlessDBFeature(""supports_json_field"")
++class ReproKeyTransformIsNullRegression(TransactionTestCase):
++    available_apps = []
++
++    def test_key_transform_isnull_true_does_not_match_json_null(self):
++        class NullableJSONModel(models.Model):
++            value = models.JSONField(blank=True, null=True)
++
++            class Meta:
++                app_label = ""repro""
++                db_table = ""test_repro_nullable_jsonfield_13757""
++
++        with connection.schema_editor() as editor:
++            editor.create_model(NullableJSONModel)
++
++        try:
++            objs = [
++                NullableJSONModel.objects.create(value=value)
++                for value in [
++                    None,
++                    [],
++                    {},
++                    {""a"": ""b"", ""c"": 14},
++                    {
++                        ""a"": ""b"",
++                        ""c"": 14,
++                        ""d"": [""e"", {""f"": ""g""}],
++                        ""h"": True,
++                        ""i"": False,
++                        ""j"": None,
++                        ""k"": {""l"": ""m""},
++                        ""n"": [None],
++                        ""o"": '""quoted""',
++                        ""p"": 4.2,
++                    },
++                    [1, [2]],
++                    {""k"": True, ""l"": False, ""foo"": ""bax""},
++                    {
++                        ""foo"": ""bar"",
++                        ""baz"": {""a"": ""b"", ""c"": ""d""},
++                        ""bar"": [""foo"", ""bar""],
++                        ""bax"": {""foo"": ""bar""},
++                    },
++                ]
++            ]
++
++            self.assertSequenceEqual(
++                NullableJSONModel.objects.filter(value__j__isnull=True),
++                objs[:4] + objs[5:],
++            )
++        finally:
++            with connection.schema_editor() as editor:
++                editor.delete_model(NullableJSONModel)
+"
+django__django-13933,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-13933.py b/tests/test_repro_agent_django__django-13933.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13933.py
+@@ -0,0 +1,22 @@
++from django.contrib.contenttypes.models import ContentType
++from django.core.exceptions import ValidationError
++from django.forms import ModelChoiceField
++from django.test import TestCase
++
++
++class ModelChoiceFieldInvalidChoiceMessageTests(TestCase):
++    def test_invalid_choice_message_includes_value(self):
++        # Create a few valid choices for the field's queryset.
++        ContentType.objects.create(app_label='repro_app', model='alpha')
++        ContentType.objects.create(app_label='repro_app', model='beta')
++        ContentType.objects.create(app_label='repro_app', model='gamma')
++
++        field = ModelChoiceField(
++            queryset=ContentType.objects.filter(app_label='repro_app'),
++        )
++
++        with self.assertRaisesMessage(
++            ValidationError,
++            ""['Select a valid choice. 999 is not one of the available choices.']"",
++        ):
++            field.clean('999')
+"
+django__django-14017,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-14017.py b/tests/test_repro_agent_django__django-14017.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-14017.py
+@@ -0,0 +1,18 @@
++from django.contrib.auth.models import User
++from django.db.models import Exists, OuterRef, Q
++from django.test import TestCase
++
++
++class QExistsCommutativityTests(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        User.objects.create_user(username=""alice"")
++        User.objects.create_user(username=""bob"")
++
++    def test_q_and_exists_boolean_combination_is_commutative(self):
++        is_self = User.objects.filter(pk=OuterRef(""pk""))
++
++        self.assertCountEqual(
++            User.objects.filter(Q() & Exists(is_self)),
++            User.objects.filter(Exists(is_self)),
++        )
+"
+django__django-14382,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-14382.py b/tests/test_repro_agent_django__django-14382.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-14382.py
+@@ -0,0 +1,34 @@
++import os
++import shutil
++import tempfile
++from io import StringIO
++
++from django.core.management import call_command
++from django.test import SimpleTestCase
++
++
++class StartAppTrailingSlashTargetTests(SimpleTestCase):
++    def setUp(self):
++        super().setUp()
++        self._tmpdir = tempfile.TemporaryDirectory()
++        self.addCleanup(self._tmpdir.cleanup)
++        self.test_dir = self._tmpdir.name
++
++    def test_startapp_with_trailing_slash_target_directory(self):
++        # Create the destination directory first, then pass it with a trailing
++        # slash to exercise the basename() edge case.
++        target_dir = os.path.join(self.test_dir, 'apps', 'app1')
++        os.makedirs(target_dir)
++
++        cwd = os.getcwd()
++        try:
++            os.chdir(self.test_dir)
++            stdout = StringIO()
++            stderr = StringIO()
++            call_command('startapp', 'app1', 'apps/app1/', stdout=stdout, stderr=stderr)
++        finally:
++            os.chdir(cwd)
++
++        self.assertEqual(stdout.getvalue(), '')
++        self.assertEqual(stderr.getvalue(), '')
++        self.assertTrue(os.path.exists(os.path.join(target_dir, 'apps.py')))
+"

@@ -877,3 +877,155 @@ index 0000000..e69de29
 +        self.assertContains(response, 'Add another Custom name')
 +        self.assertNotContains(response, '<h2>Model with verbose name onlys</h2>')
 "
+django__django-13925,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-13925.py b/tests/test_repro_agent_django__django-13925.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13925.py
+@@ -0,0 +1,40 @@
++import sys
++from unittest import mock
++
++from django.apps import AppConfig
++from django.core import checks
++from django.db import models
++from django.test import SimpleTestCase
++from django.test.utils import isolate_apps, override_settings, override_system_checks
++
++
++def mocked_is_overridden(self, setting):
++    # Force treating DEFAULT_AUTO_FIELD='django.db.models.AutoField' as not
++    # overridden so the default primary-key system check runs.
++    return (
++        setting != 'DEFAULT_AUTO_FIELD' or
++        self.DEFAULT_AUTO_FIELD != 'django.db.models.AutoField'
++    )
++
++
++@mock.patch('django.conf.UserSettingsHolder.is_overridden', mocked_is_overridden)
++@override_settings(DEFAULT_AUTO_FIELD='django.db.models.AutoField')
++@isolate_apps(AppConfig('repro_app', sys.modules[__name__]), attr_name='apps')
++@override_system_checks([checks.model_checks.check_all_models])
++class InheritedExplicitPrimaryKeyTests(SimpleTestCase):
++    def test_inherited_explicit_primary_key_does_not_raise_w042(self):
++        class Parent(models.Model):
++            id = models.BigAutoField(primary_key=True)
++
++            class Meta:
++                app_label = 'repro_app'
++
++        class Child(Parent):
++            class Meta:
++                app_label = 'repro_app'
++
++        errors = checks.run_checks(app_configs=self.apps.get_app_configs())
++        self.assertFalse(
++            any(error.id == 'models.W042' for error in errors),
++            errors,
++        )
+"
+django__django-14016,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-14016.py b/tests/test_repro_agent_django__django-14016.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-14016.py
+@@ -0,0 +1,8 @@
++from django.db.models import Q
++from django.test import SimpleTestCase
++
++
++class QCombineTests(SimpleTestCase):
++    def test_or_with_empty_q_and_non_picklable_child(self):
++        q = Q(x__in={}.keys())
++        self.assertEqual(Q() | q, q)
+"
+django__django-14238,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-14238.py b/tests/test_repro_agent_django__django-14238.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-14238.py
+@@ -0,0 +1,25 @@
++import sys
++import types
++
++from django.db import models
++from django.test import SimpleTestCase, override_settings
++from django.test.utils import isolate_apps
++
++
++@isolate_apps(""model_options"")
++class TestDefaultPK(SimpleTestCase):
++    @override_settings(DEFAULT_AUTO_FIELD=""repro_default_auto_field.MyBigAutoField"")
++    def test_default_auto_field_accepts_big_auto_field_subclass(self):
++        class MyBigAutoField(models.BigAutoField):
++            pass
++
++        module_name = ""repro_default_auto_field""
++        module = types.ModuleType(module_name)
++        module.MyBigAutoField = MyBigAutoField
++        sys.modules[module_name] = module
++
++        class Model(models.Model):
++            class Meta:
++                app_label = ""model_options""
++
++        self.assertIsInstance(Model._meta.pk, MyBigAutoField)
+"
+django__django-14534,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-14534.py b/tests/test_repro_agent_django__django-14534.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-14534.py
+@@ -0,0 +1,18 @@
++from django import forms
++from django.forms import CheckboxSelectMultiple
++from django.test import SimpleTestCase
++
++
++class CheckboxSelectMultipleTest(SimpleTestCase):
++    def test_bound_widget_id_for_label_uses_option_id(self):
++        class TestForm(forms.Form):
++            f = forms.MultipleChoiceField(
++                choices=[('a', 'A')],
++                widget=CheckboxSelectMultiple,
++            )
++
++        bound_field = TestForm(auto_id='custom_%s')['f']
++        subwidget = bound_field.subwidgets[0]
++
++        self.assertEqual(subwidget.data['attrs']['id'], 'custom_f_0')
++        self.assertEqual(subwidget.id_for_label, 'custom_f_0')
+"
+django__django-14667,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-14667.py b/tests/test_repro_agent_django__django-14667.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-14667.py
+@@ -0,0 +1,26 @@
++from django.contrib.auth.models import Permission
++from django.contrib.contenttypes.models import ContentType
++from django.test import TestCase
++
++
++class OnlyDeferChainingRegressionTest(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        content_type = ContentType.objects.create(app_label=""repro"", model=""thing"")
++        Permission.objects.create(
++            name=""Can test deferred loading"",
++            content_type=content_type,
++            codename=""can_test_deferred_loading"",
++        )
++
++    def test_only_then_defer_last_field_behaves_like_pk_only_loading(self):
++        qs = Permission.objects.only(""name"").defer(""name"")
++        obj = qs[0]
++
++        # After the fix, removing the last immediate field should fall back to
++        # primary-key-only loading, so all non-PK fields remain deferred.
++        self.assertEqual(len(obj.get_deferred_fields()), 3)
++
++        # ""name"" should still be deferred, so accessing it must hit the DB.
++        with self.assertNumQueries(1):
++            self.assertEqual(obj.name, ""Can test deferred loading"")
+"

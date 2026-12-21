@@ -669,3 +669,219 @@ index 0000000..e69de29
 +            with connection.schema_editor() as editor:
 +                editor.delete_model(EmptyModel)
 "
+django__django-12915,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-12915.py b/tests/test_repro_agent_django__django-12915.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12915.py
+@@ -0,0 +1,43 @@
++from pathlib import Path
++
++from asgiref.testing import ApplicationCommunicator
++
++from django.contrib.staticfiles.handlers import ASGIStaticFilesHandler
++from django.core.asgi import get_asgi_application
++from django.test import AsyncRequestFactory, SimpleTestCase, override_settings
++
++from staticfiles_tests.settings import TEST_SETTINGS
++
++
++@override_settings(
++    ROOT_URLCONF='asgi.urls',
++    INSTALLED_APPS=TEST_SETTINGS['INSTALLED_APPS'],
++    STATIC_URL=TEST_SETTINGS['STATIC_URL'],
++    STATICFILES_DIRS=TEST_SETTINGS['STATICFILES_DIRS'],
++)
++class ASGIStaticFilesHandlerTests(SimpleTestCase):
++    async_request_factory = AsyncRequestFactory()
++
++    async def test_static_asset_is_served(self):
++        application = ASGIStaticFilesHandler(get_asgi_application())
++        scope = self.async_request_factory._base_scope(path='/static/test.txt')
++        communicator = ApplicationCommunicator(application, scope)
++
++        await communicator.send_input({'type': 'http.request'})
++
++        response_start = await communicator.receive_output()
++        self.assertEqual(response_start['type'], 'http.response.start')
++        self.assertEqual(response_start['status'], 200)
++
++        body = b''
++        while True:
++            message = await communicator.receive_output()
++            self.assertEqual(message['type'], 'http.response.body')
++            body += message.get('body', b'')
++            if not message.get('more_body', False):
++                break
++
++        expected = Path(TEST_SETTINGS['STATICFILES_DIRS'][0]) / 'test.txt'
++        self.assertEqual(body, expected.read_bytes())
++
++        await communicator.wait()
+"
+django__django-13033,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-13033.py b/tests/test_repro_agent_django__django-13033.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13033.py
+@@ -0,0 +1,64 @@
++from django.db import connection, models
++from django.test import TransactionTestCase
++from django.test.utils import isolate_apps
++
++
++class OrderingRegressionTests(TransactionTestCase):
++    available_apps = []
++
++    @isolate_apps()
++    def test_order_by_self_referential_fk_attname_uses_direct_column(self):
++        class OneModel(models.Model):
++            id = models.BigAutoField(primary_key=True)
++            root = models.ForeignKey(""self"", on_delete=models.CASCADE, null=True)
++            oneval = models.BigIntegerField(null=True)
++
++            class Meta:
++                app_label = ""repro_django_13033""
++                ordering = (""-id"",)
++
++        class TwoModel(models.Model):
++            id = models.BigAutoField(primary_key=True)
++            record = models.ForeignKey(OneModel, on_delete=models.CASCADE)
++            twoval = models.BigIntegerField(null=True)
++
++            class Meta:
++                app_label = ""repro_django_13033""
++
++        with connection.schema_editor(atomic=False) as editor:
++            editor.create_model(OneModel)
++            editor.create_model(TwoModel)
++
++        try:
++            root1 = OneModel.objects.create(oneval=10)
++            root2 = OneModel.objects.create(oneval=20)
++            root3 = OneModel.objects.create(oneval=30)
++
++            child1 = OneModel.objects.create(root=root1, oneval=1)
++            child2 = OneModel.objects.create(root=root2, oneval=2)
++            child3 = OneModel.objects.create(root=root3, oneval=3)
++
++            TwoModel.objects.create(record=child2, twoval=2)
++            TwoModel.objects.create(record=child3, twoval=3)
++            TwoModel.objects.create(record=child1, twoval=1)
++
++            for ordering, expected_twovals, direction in (
++                (""record__root_id"", [1, 2, 3], ""ASC""),
++                (""-record__root_id"", [3, 2, 1], ""DESC""),
++            ):
++                with self.subTest(ordering=ordering):
++                    qs = TwoModel.objects.filter(record__oneval__in=[1, 2, 3]).order_by(ordering)
++
++                    self.assertSequenceEqual(list(qs.values_list(""twoval"", flat=True)), expected_twovals)
++
++                    sql = str(qs.query)
++                    self.assertEqual(sql.count(""JOIN""), 1)
++                    self.assertNotIn(""LEFT OUTER JOIN"", sql)
++                    self.assertIn(
++                        f'ORDER BY ""{OneModel._meta.db_table}"".""root_id"" {direction}',
++                        sql,
++                    )
++        finally:
++            with connection.schema_editor(atomic=False) as editor:
++                editor.delete_model(TwoModel)
++                editor.delete_model(OneModel)
+"
+django__django-13230,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-13230.py b/tests/test_repro_agent_django__django-13230.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13230.py
+@@ -0,0 +1,54 @@
++import sys
++import types
++from xml.dom import minidom
++
++from django.contrib.syndication import views
++from django.test import TestCase, override_settings
++from django.urls import path
++
++
++class SimpleItem:
++    def __str__(self):
++        return ""Test item""
++
++
++class ItemCommentsFeed(views.Feed):
++    title = ""Test feed""
++    link = ""/feed/""
++    description = ""A feed used to test item_comments support.""
++
++    def items(self):
++        return [SimpleItem()]
++
++    def item_link(self, item):
++        return ""/items/1/""
++
++    def item_comments(self, item):
++        return ""http://example.com/comments/1/""
++
++
++# Create a synthetic URLconf module so the test is self-contained.
++URLCONF_MODULE_NAME = ""repro_item_comments_urlconf""
++urlconf_module = types.ModuleType(URLCONF_MODULE_NAME)
++urlconf_module.urlpatterns = [
++    path(""feed/"", ItemCommentsFeed()),
++]
++sys.modules[URLCONF_MODULE_NAME] = urlconf_module
++
++
++@override_settings(ROOT_URLCONF=URLCONF_MODULE_NAME)
++class SyndicationItemCommentsTests(TestCase):
++    def test_item_comments_are_forwarded_to_rss_feed(self):
++        response = self.client.get(""/feed/"")
++        self.assertEqual(response.status_code, 200)
++
++        doc = minidom.parseString(response.content)
++        items = doc.getElementsByTagName(""item"")
++        self.assertEqual(len(items), 1)
++
++        comments = items[0].getElementsByTagName(""comments"")
++        self.assertEqual(len(comments), 1)
++        self.assertEqual(
++            comments[0].firstChild.wholeText,
++            ""http://example.com/comments/1/"",
++        )
+"
+django__django-13321,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-13321.py b/tests/test_repro_agent_django__django-13321.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13321.py
+@@ -0,0 +1,27 @@
++from datetime import timedelta
++
++from django.contrib.auth.middleware import AuthenticationMiddleware
++from django.contrib.sessions.backends.db import SessionStore
++from django.contrib.sessions.models import Session
++from django.http import HttpResponse
++from django.test import RequestFactory, TestCase
++from django.utils import timezone
++
++
++class MalformedSessionDataTests(TestCase):
++    def test_malformed_db_session_data_does_not_crash_authentication_middleware(self):
++        session = SessionStore()
++        session.create()
++
++        Session.objects.filter(session_key=session.session_key).update(
++            session_data=""invalid"",
++            expire_date=timezone.now() + timedelta(days=1),
++        )
++
++        request = RequestFactory().get(""/"")
++        request.session = SessionStore(session_key=session.session_key)
++
++        middleware = AuthenticationMiddleware(lambda request: HttpResponse())
++        middleware(request)
++
++        self.assertTrue(request.user.is_anonymous)
+"
