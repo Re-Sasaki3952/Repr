@@ -1029,3 +1029,98 @@ index 0000000..e69de29
 +        with self.assertNumQueries(1):
 +            self.assertEqual(obj.name, ""Can test deferred loading"")
 "
+django__django-14752,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-14752.py b/tests/test_repro_agent_django__django-14752.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-14752.py
+@@ -0,0 +1,88 @@
++import json
++
++from django.contrib import admin
++from django.contrib.admin.views.autocomplete import AutocompleteJsonView
++from django.contrib.auth.models import User
++from django.db import models
++from django.test import RequestFactory, TestCase
++
++
++class ReproQuestion(models.Model):
++    question = models.CharField(max_length=20)
++
++    class Meta:
++        app_label = 'auth'
++        ordering = ['question']
++
++    def __str__(self):
++        return self.question
++
++
++class ReproAnswer(models.Model):
++    question = models.ForeignKey(ReproQuestion, models.PROTECT)
++
++    class Meta:
++        app_label = 'auth'
++
++
++class ReproQuestionAdmin(admin.ModelAdmin):
++    search_fields = ['question']
++
++
++class ReproAnswerAdmin(admin.ModelAdmin):
++    autocomplete_fields = ['question']
++
++
++site = admin.AdminSite(name='autocomplete_admin_repro')
++site.register(ReproQuestion, ReproQuestionAdmin)
++site.register(ReproAnswer, ReproAnswerAdmin)
++
++
++class AutocompleteJsonViewSerializeResultTests(TestCase):
++    factory = RequestFactory()
++
++    @classmethod
++    def setUpTestData(cls):
++        cls.superuser = User.objects.create_superuser(
++            username='superuser',
++            email='superuser@example.com',
++            password='password',
++        )
++
++    def test_serialize_result_can_add_extra_fields(self):
++        question = ReproQuestion.objects.create(question='What is your question?')
++
++        class CustomAutocompleteJsonView(AutocompleteJsonView):
++            def serialize_result(self, obj, to_field_name):
++                return {
++                    **super().serialize_result(obj, to_field_name),
++                    'notes': obj.question,
++                }
++
++        request = self.factory.get(
++            '/admin/autocomplete/',
++            {
++                'term': 'question',
++                'app_label': ReproAnswer._meta.app_label,
++                'model_name': ReproAnswer._meta.model_name,
++                'field_name': 'question',
++            },
++        )
++        request.user = self.superuser
++
++        response = CustomAutocompleteJsonView.as_view(admin_site=site)(request)
++
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(
++            json.loads(response.content.decode('utf-8')),
++            {
++                'results': [
++                    {
++                        'id': str(question.pk),
++                        'text': str(question),
++                        'notes': question.question,
++                    }
++                ],
++                'pagination': {'more': False},
++            },
++        )
+"

@@ -885,3 +885,48 @@ index 0000000..e69de29
 +
 +        self.assertTrue(request.user.is_anonymous)
 "
+django__django-13448,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-13448.py b/tests/test_repro_agent_django__django-13448.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13448.py
+@@ -0,0 +1,38 @@
++from unittest import mock
++
++from django.db.backends.base.creation import BaseDatabaseCreation
++from django.db.utils import ConnectionHandler
++from django.test import SimpleTestCase
++from django.test.runner import DiscoverRunner
++
++
++class SetupDatabasesMigrateFalseTests(SimpleTestCase):
++    def test_setup_databases_disables_serialization_when_migrate_is_false(self):
++        tested_connections = ConnectionHandler({
++            'default': {
++                'ENGINE': 'django.db.backends.sqlite3',
++                'NAME': ':memory:',
++                'TEST': {
++                    'MIGRATE': False,
++                    # SERIALIZE is intentionally left unspecified so it
++                    # defaults to True unless the test runner suppresses it.
++                },
++            },
++        })
++
++        runner = DiscoverRunner(verbosity=0)
++
++        with mock.patch('django.test.utils.connections', new=tested_connections), \
++                mock.patch.object(
++                    BaseDatabaseCreation,
++                    'create_test_db',
++                    return_value='test_db',
++                ) as mocked_create_test_db:
++            runner.setup_databases()
++
++        mocked_create_test_db.assert_called_once_with(
++            verbosity=0,
++            autoclobber=False,
++            serialize=False,
++            keepdb=False,
++        )
+"
