@@ -1428,3 +1428,154 @@ index 0000000..e69de29
 +        self.assertFalse(second_formset.is_valid())
 +        self.assertIn(""whatever"", second_formset.forms[0].errors.as_text())
 "
+django__django-16400,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-16400.py b/tests/test_repro_agent_django__django-16400.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-16400.py
+@@ -0,0 +1,53 @@
++from django.contrib.auth.models import Permission
++from django.core.management import call_command
++from django.test import TransactionTestCase, override_settings
++
++
++class PermissionWriteRouter:
++    """"""
++    Router that fails only if auth.Permission creation asks the router where to
++    write. This keeps the test focused on the post_migrate permission creation
++    path triggered by migrate --database.
++    """"""
++
++    def db_for_read(self, model, **hints):
++        return None
++
++    def db_for_write(self, model, **hints):
++        if model._meta.label == ""auth.Permission"":
++            raise AssertionError(
++                ""Unexpected router db_for_write(auth.Permission) during migrate.""
++            )
++        return None
++
++    def allow_migrate(self, db, app_label, model_name=None, **hints):
++        return None
++
++
++class MigratePermissionRouterTests(TransactionTestCase):
++    available_apps = [
++        ""django.contrib.auth"",
++        ""django.contrib.contenttypes"",
++    ]
++    databases = {""default"", ""other""}
++
++    def test_migrate_other_database_creates_permissions_without_router_write(self):
++        """"""
++        Regression test for migrate --database leaking router usage while auth
++        permissions are created in post_migrate.
++
++        The selected database already has the required tables; we delete the auth
++        permissions on 'other' so post_migrate must recreate them. The operation
++        should stay bound to the explicit database alias and must not consult the
++        router when constructing auth.Permission rows.
++        """"""
++        Permission.objects.using(""other"").filter(content_type__app_label=""auth"").delete()
++
++        with override_settings(DATABASE_ROUTERS=[PermissionWriteRouter()]):
++            call_command(""migrate"", database=""other"", verbosity=0, interactive=False)
++
++        self.assertTrue(
++            Permission.objects.using(""other"")
++            .filter(content_type__app_label=""auth"", codename=""add_user"")
++            .exists()
++        )
+"
+django__django-16595,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-16595.py b/tests/test_repro_agent_django__django-16595.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-16595.py
+@@ -0,0 +1,58 @@
++from django.db import migrations, models
++from django.db.migrations.optimizer import MigrationOptimizer
++from django.db.migrations.serializer import serializer_factory
++from django.test import SimpleTestCase
++
++
++class OptimizerTests(SimpleTestCase):
++    def optimize(self, operations, app_label):
++        optimizer = MigrationOptimizer()
++        return optimizer.optimize(operations, app_label), optimizer._iterations
++
++    def serialize(self, value):
++        return serializer_factory(value).serialize()[0]
++
++    def assertOptimizesTo(self, operations, expected, app_label=""books""):
++        result, _ = self.optimize(operations, app_label)
++        self.assertEqual(
++            [self.serialize(operation) for operation in expected],
++            [self.serialize(operation) for operation in result],
++        )
++
++    def test_consecutive_alter_field_operations_collapse_to_last(self):
++        self.assertOptimizesTo(
++            [
++                migrations.AlterField(
++                    ""Book"",
++                    ""title"",
++                    models.CharField(max_length=256, null=True),
++                ),
++                migrations.AlterField(
++                    ""Book"",
++                    ""title"",
++                    models.CharField(max_length=128, null=True),
++                ),
++                migrations.AlterField(
++                    ""Book"",
++                    ""title"",
++                    models.CharField(
++                        max_length=128,
++                        null=True,
++                        help_text=""help"",
++                        default=None,
++                    ),
++                ),
++            ],
++            [
++                migrations.AlterField(
++                    ""Book"",
++                    ""title"",
++                    models.CharField(
++                        max_length=128,
++                        null=True,
++                        help_text=""help"",
++                        default=None,
++                    ),
++                ),
++            ],
++        )
+"
+django__django-16873,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-16873.py b/tests/test_repro_agent_django__django-16873.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-16873.py
+@@ -0,0 +1,19 @@
++from template_tests.utils import setup
++
++from django.test import SimpleTestCase
++
++
++class RegressionTests(SimpleTestCase):
++    @setup({""join_regression"": '{% autoescape off %}{{ some_list|join:some_var }}{% endautoescape %}'})
++    def test_join_does_not_escape_separator_when_autoescape_off(self):
++        some_list = [
++            ""<p>Hello World!</p>"",
++            ""beta & me"",
++            ""<script>Hi!</script>"",
++        ]
++        some_var = ""<br/>""
++        output = self.engine.render_to_string(
++            ""join_regression"",
++            {""some_list"": some_list, ""some_var"": some_var},
++        )
++        self.assertEqual(output, some_var.join(some_list))
+"
