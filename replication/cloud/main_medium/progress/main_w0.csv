@@ -2490,3 +2490,41 @@ index 0000000..e69de29
 +    assert '   .. py:method:: Derived.base_one_method()' not in actual
 +    assert '   .. py:method:: Derived.base_two_method()' not in actual
 "
+sphinx-doc__sphinx-8435,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/tests/test_repro_agent_sphinx-doc__sphinx-8435.py b/tests/test_repro_agent_sphinx-doc__sphinx-8435.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_sphinx-doc__sphinx-8435.py
+@@ -0,0 +1,31 @@
++import pytest
++
++
++@pytest.mark.sphinx('text', testroot='ext-autodoc')
++def test_autodoc_type_aliases_for_data_and_attributes(app):
++    app.config.autodoc_type_aliases = {'String': 'example.MyString'}
++
++    (app.srcdir / 'example.py').write_text(
++        'from __future__ import annotations\n\n'
++        '#: module-level variable\n'
++        'var: String\n\n'
++        'class MyString:\n'
++        '    """"""mystring""""""\n\n'
++        '    #: class attribute\n'
++        '    var: String\n'
++    )
++
++    (app.srcdir / 'index.rst').write_text(
++        '.. automodule:: example\n'
++        '   :members:\n'
++        '   :undoc-members:\n'
++    )
++
++    app.build()
++
++    output = (app.outdir / 'index.txt').read_text()
++
++    assert '.. py:data:: var' in output
++    assert '.. py:attribute:: MyString.var' in output
++    assert output.count(':type: example.MyString') == 2
++    assert ':type: String' not in output
+"

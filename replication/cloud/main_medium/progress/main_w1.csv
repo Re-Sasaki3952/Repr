@@ -2622,3 +2622,103 @@ index 0000000..e69de29
 +
 +    assert_almost_equal(score, np.log(2.0))
 "
+sphinx-doc__sphinx-10451,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_sphinx-doc__sphinx-10451.py b/tests/test_repro_agent_sphinx-doc__sphinx-10451.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_sphinx-doc__sphinx-10451.py
+@@ -0,0 +1,68 @@
++import pytest
++from textwrap import dedent
++
++
++@pytest.mark.sphinx(
++    'text',
++    testroot='ext-autodoc',
++    confoverrides={'autodoc_typehints': 'description'},
++)
++def test_autodoc_typehints_description_with_documented_init_star_args(app):
++    (app.srcdir / 'target' / 'repro_typehints.py').write_text(
++        'class _ClassWithDocumentedInitAndStarArgs:\n'
++        '    """"""Class docstring.""""""\n'
++        '\n'
++        '    def __init__(self, x: int, *args: int, **kwargs: int) -> None:\n'
++        '        """"""Init docstring.\n'
++        '\n'
++        '        :param x: Some integer\n'
++        '        :param *args: Some integer\n'
++        '        :param **kwargs: Some integer\n'
++        '        """"""\n',
++        encoding='utf8',
++    )
++
++    (app.srcdir / 'index.rst').write_text(
++        '.. autoclass:: target.repro_typehints._ClassWithDocumentedInitAndStarArgs\n'
++        '   :special-members: __init__\n',
++        encoding='utf8',
++    )
++
++    app.build()
++    context = (app.outdir / 'index.txt').read_text(encoding='utf8')
++
++    expected = dedent(""""""\
++    class target.repro_typehints._ClassWithDocumentedInitAndStarArgs(x, *args, **kwargs)
++
++       Class docstring.
++
++       Parameters:
++          * **x** (*int*) --
++
++          * ***args** (*int*) --
++
++          * ****kwargs** (*int*) --
++
++       Return type:
++          None
++
++       __init__(x, *args, **kwargs)
++
++          Init docstring.
++
++          Parameters:
++             * **x** (*int*) -- Some integer
++
++             * ***args** --
++
++               Some integer
++
++             * ****kwargs** --
++
++               Some integer
++
++          Return type:
++             None
++    """""")
++
++    assert context == expected
+"
+sphinx-doc__sphinx-8474,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/tests/test_repro_agent_sphinx-doc__sphinx-8474.py b/tests/test_repro_agent_sphinx-doc__sphinx-8474.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_sphinx-doc__sphinx-8474.py
+@@ -0,0 +1,18 @@
++import pytest
++
++
++@pytest.mark.sphinx(
++    'singlehtml',
++    testroot='numfig',
++    confoverrides={'numfig': True},
++)
++def test_numref_table_does_not_warn_in_singlehtml(app, warning):
++    app.build()
++
++    warnings = warning.getvalue()
++    assert 'WARNING: no number is assigned for table:' not in warnings
++
++    # The singlehtml build should still render the numbered table references.
++    html = (app.outdir / 'index.html').read_text(encoding='utf-8')
++    assert 'Table 1' in html
++    assert 'Table 2.2' in html
+"
