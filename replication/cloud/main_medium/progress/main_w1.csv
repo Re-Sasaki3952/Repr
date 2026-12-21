@@ -1909,3 +1909,81 @@ index 0000000..e69de29
 +            with connection.schema_editor() as editor:
 +                editor.delete_model(UpsertConflict)
 "
+matplotlib__matplotlib-22711,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-22711.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-22711.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-22711.py
+@@ -0,0 +1,30 @@
++import matplotlib.pyplot as plt
++import matplotlib.widgets as widgets
++from numpy.testing import assert_allclose
++
++
++def test_range_slider_valinit_horizontal_zero_width_regression():
++    # Reproduces the reported constructor-time failure in RangeSlider.set_val():
++    # initializing a horizontal RangeSlider with a zero-width interval used to
++    # hit `xy[4]` on a 4-vertex polygon and raise IndexError.
++    fig, ax = plt.subplots()
++    try:
++        slider = widgets.RangeSlider(
++            ax=ax,
++            label=""Threshold"",
++            valmin=0.0,
++            valmax=1.0,
++            orientation=""horizontal"",
++            valinit=[0.0, 0.0],
++        )
++
++        # After the fix, construction should succeed and preserve the requested
++        # initial range.
++        assert_allclose(slider.val, (0.0, 0.0))
++
++        # And the slider polygon should reflect the initialized bounds.
++        box = slider.poly.get_extents().transformed(ax.transAxes.inverted())
++        assert_allclose(box.get_points().flatten()[[0, 1, 2, 3]],
++                        [0.0, 0.25, 0.0, 0.75])
++    finally:
++        plt.close(fig)
+"
+matplotlib__matplotlib-23314,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23314.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23314.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23314.py
+@@ -0,0 +1,34 @@
++import matplotlib.pyplot as plt
++from matplotlib.testing.decorators import check_figures_equal
++
++
++@check_figures_equal(extensions=[""png""])
++def test_set_visible_false_hides_3d_axes(fig_test, fig_ref):
++    # Two 3D subplots with simple content so the axes are definitely drawn.
++    ax1_test = fig_test.add_subplot(1, 2, 1, projection=""3d"")
++    ax2_test = fig_test.add_subplot(1, 2, 2, projection=""3d"")
++
++    ax1_test.scatter([1], [1], [1], c=""C0"")
++    ax2_test.scatter([1], [1], [1], c=""C1"")
++    ax1_test.set_visible(False)
++
++    for ax in (ax1_test, ax2_test):
++        ax.set_xlim(0, 2)
++        ax.set_ylim(0, 2)
++        ax.set_zlim(0, 2)
++        ax.view_init(elev=20, azim=30)
++
++    # Reference: the left subplot is completely absent.
++    ax1_ref = fig_ref.add_subplot(1, 2, 1, projection=""3d"")
++    ax2_ref = fig_ref.add_subplot(1, 2, 2, projection=""3d"")
++
++    ax2_ref.scatter([1], [1], [1], c=""C1"")
++    fig_ref.delaxes(ax1_ref)
++
++    ax2_ref.set_xlim(0, 2)
++    ax2_ref.set_ylim(0, 2)
++    ax2_ref.set_zlim(0, 2)
++    ax2_ref.view_init(elev=20, azim=30)
++
++    fig_test.canvas.draw()
++    fig_ref.canvas.draw()
+"
