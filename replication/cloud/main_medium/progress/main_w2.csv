@@ -395,3 +395,169 @@ index 0000000..e69de29
 +            ),
 +        ])
 "
+django__django-12708,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-12708.py b/tests/test_repro_agent_django__django-12708.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12708.py
+@@ -0,0 +1,55 @@
++from django.db import connection
++from django.db.models import CharField, Model
++from django.test import TransactionTestCase, skipUnlessDBFeature
++from django.test.utils import isolate_apps
++
++
++class ReproTests(TransactionTestCase):
++    available_apps = []
++
++    def get_constraints(self, table):
++        with connection.cursor() as cursor:
++            return connection.introspection.get_constraints(cursor, table)
++
++    @skipUnlessDBFeature('allows_multiple_constraints_on_same_fields')
++    @isolate_apps()
++    def test_alter_index_together_same_fields_as_unique_together(self):
++        class ReproModel(Model):
++            field1 = CharField(max_length=10)
++            field2 = CharField(max_length=10)
++
++            class Meta:
++                app_label = 'repro_agent'
++                db_table = 'repro_agent_same_fields'
++                unique_together = (('field1', 'field2'),)
++                index_together = (('field1', 'field2'),)
++
++        with connection.schema_editor() as editor:
++            editor.create_model(ReproModel)
++
++        constraints = self.get_constraints(ReproModel._meta.db_table)
++        unique_constraints = [
++            name for name, details in constraints.items()
++            if details['columns'] == ['field1', 'field2'] and details['unique']
++        ]
++        index_constraints = [
++            name for name, details in constraints.items()
++            if details['columns'] == ['field1', 'field2'] and details['index'] and not details['unique']
++        ]
++        self.assertEqual(len(unique_constraints), 1)
++        self.assertEqual(len(index_constraints), 1)
++
++        with connection.schema_editor() as editor:
++            editor.alter_index_together(ReproModel, [('field1', 'field2')], [])
++
++        constraints = self.get_constraints(ReproModel._meta.db_table)
++        unique_constraints = [
++            name for name, details in constraints.items()
++            if details['columns'] == ['field1', 'field2'] and details['unique']
++        ]
++        index_constraints = [
++            name for name, details in constraints.items()
++            if details['columns'] == ['field1', 'field2'] and details['index'] and not details['unique']
++        ]
++        self.assertEqual(len(unique_constraints), 1)
++        self.assertEqual(len(index_constraints), 0)
+"
+django__django-12908,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-12908.py b/tests/test_repro_agent_django__django-12908.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12908.py
+@@ -0,0 +1,24 @@
++from django.db import NotSupportedError, models
++from django.db.models import IntegerField, Value
++from django.test import TestCase
++
++
++class UnionDistinctTests(TestCase):
++    def test_distinct_after_union_raises_not_supported(self):
++        class Sample(models.Model):
++            name = models.CharField(max_length=20)
++
++            class Meta:
++                app_label = 'test_repro_agent_django_12908'
++
++        qs1 = Sample.objects.filter(name='a').annotate(
++            rank=Value(0, IntegerField())
++        )
++        qs2 = Sample.objects.filter(name='b').annotate(
++            rank=Value(1, IntegerField())
++        )
++
++        qs = qs1.union(qs2).order_by('name')
++        msg = 'Calling QuerySet.distinct() after union() is not supported.'
++        with self.assertRaisesMessage(NotSupportedError, msg):
++            qs.distinct('name')
+"
+django__django-13028,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-13028.py b/tests/test_repro_agent_django__django-13028.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13028.py
+@@ -0,0 +1,40 @@
++from django.db import connection, models
++from django.test import TransactionTestCase
++
++
++class FilterableRhsLookupTests(TransactionTestCase):
++    available_apps = []
++
++    def test_foreign_key_exact_lookup_accepts_model_instance_with_filterable_field(self):
++        class ProductMetaDataType(models.Model):
++            label = models.CharField(max_length=255, unique=True)
++            filterable = models.BooleanField(default=False)
++
++            class Meta:
++                app_label = ""test_repro_agent_django_13028""
++
++        class ProductMetaData(models.Model):
++            value = models.TextField()
++            metadata_type = models.ForeignKey(ProductMetaDataType, on_delete=models.CASCADE)
++
++            class Meta:
++                app_label = ""test_repro_agent_django_13028""
++
++        try:
++            with connection.schema_editor() as editor:
++                editor.create_model(ProductMetaDataType)
++                editor.create_model(ProductMetaData)
++
++            metadata_type = ProductMetaDataType.objects.create(label=""brand"")
++            product_metadata = ProductMetaData.objects.create(
++                value=""Dark Vador"",
++                metadata_type=metadata_type,
++            )
++
++            qs = ProductMetaData.objects.filter(metadata_type=metadata_type)
++
++            self.assertSequenceEqual(qs, [product_metadata])
++        finally:
++            with connection.schema_editor() as editor:
++                editor.delete_model(ProductMetaData)
++                editor.delete_model(ProductMetaDataType)
+"
+django__django-13220,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-13220.py b/tests/test_repro_agent_django__django-13220.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13220.py
+@@ -0,0 +1,19 @@
++import unittest
++
++from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
++
++
++class TestValidationError(unittest.TestCase):
++    def test_validation_error_equality_is_order_insensitive(self):
++        error1_data = {}
++        error1_data[""field""] = [""E1"", ""E2""]
++        error1_data[NON_FIELD_ERRORS] = [""N1"", ""N2""]
++
++        error2_data = {}
++        error2_data[NON_FIELD_ERRORS] = [""N2"", ""N1""]
++        error2_data[""field""] = [""E2"", ""E1""]
++
++        error1 = ValidationError(error1_data)
++        error2 = ValidationError(error2_data)
++
++        self.assertEqual(error1, error2)
+"

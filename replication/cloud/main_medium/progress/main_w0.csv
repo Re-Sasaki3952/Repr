@@ -351,3 +351,103 @@ index 0000000..e69de29
 +        self.assertEqual(migration.operations[0].old_name, ""field_wrong"")
 +        self.assertEqual(migration.operations[0].new_name, ""field_fixed"")
 "
+django__django-12113,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/tests/test_repro_agent_django__django-12113.py b/tests/test_repro_agent_django__django-12113.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12113.py
+@@ -0,0 +1,56 @@
++import os
++import tempfile
++
++from django.conf import settings
++
++# Force file-backed SQLite test databases so the test suite exercises the
++# persistent-db / --keepdb code path that triggers the locking bug.
++settings.DATABASES['default'].setdefault('TEST', {})['NAME'] = os.path.join(
++    tempfile.gettempdir(),
++    'django_repro_default.sqlite3',
++)
++settings.DATABASES['other'].setdefault('TEST', {})['NAME'] = os.path.join(
++    tempfile.gettempdir(),
++    'django_repro_other.sqlite3',
++)
++
++from django.contrib.auth.models import User
++from django.db import connections
++from django.test import TestCase, override_settings
++
++
++class Router:
++    target_db = None
++
++    def db_for_read(self, model, **hints):
++        return self.target_db
++
++    db_for_write = db_for_read
++
++
++@override_settings(DATABASE_ROUTERS=[f'{__name__}.Router'])
++class MultiDatabaseTests(TestCase):
++    databases = {'default', 'other'}
++
++    @classmethod
++    def setUpTestData(cls):
++        cls.superusers = {}
++        for db in connections:
++            Router.target_db = db
++            cls.superusers[db] = User.objects.create_superuser(
++                username='admin_%s' % db,
++                password='something',
++                email='test@test.org',
++            )
++
++    def test_superusers_created_in_each_database(self):
++        for db in connections:
++            with self.subTest(db=db):
++                username = 'admin_%s' % db
++                self.assertTrue(
++                    User.objects.using(db).filter(username=username).exists()
++                )
++                self.assertEqual(
++                    User.objects.using(db).get(username=username).email,
++                    'test@test.org',
++                )
+"
+django__django-12284,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-12284.py b/tests/test_repro_agent_django__django-12284.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12284.py
+@@ -0,0 +1,30 @@
++from django.db import models
++from django.test import SimpleTestCase
++from django.test.utils import isolate_apps
++
++
++@isolate_apps()
++class InheritedChoicesDisplayTests(SimpleTestCase):
++    def test_get_field_display_uses_child_choices(self):
++        base_choices = [
++            (""A"", ""output1""),
++            (""B"", ""output2""),
++        ]
++        child_choices = base_choices + [
++            (""C"", ""output3""),
++        ]
++
++        class AbstractBase(models.Model):
++            field_foo = models.CharField(max_length=254, choices=base_choices)
++
++            class Meta:
++                abstract = True
++                app_label = ""repro""
++
++        class Child(AbstractBase):
++            field_foo = models.CharField(max_length=254, choices=child_choices)
++
++            class Meta:
++                app_label = ""repro""
++
++        self.assertEqual(Child(field_foo=""C"").get_field_foo_display(), ""output3"")
+"

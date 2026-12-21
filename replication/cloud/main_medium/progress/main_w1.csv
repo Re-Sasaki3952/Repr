@@ -578,3 +578,169 @@ index 0000000..e69de29
 +
 +        self.assertEqual(safe_settings[""FOOBAR""], expected)
 "
+django__django-12856,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-12856.py b/tests/test_repro_agent_django__django-12856.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12856.py
+@@ -0,0 +1,29 @@
++from django.core.checks import Error
++from django.db import models
++from django.test import SimpleTestCase
++from django.test.utils import isolate_apps
++
++
++@isolate_apps(""invalid_models_tests"")
++class UniqueConstraintFieldChecksTests(SimpleTestCase):
++    def test_unique_constraint_pointing_to_missing_field(self):
++        class Model(models.Model):
++            class Meta:
++                app_label = ""invalid_models_tests""
++                constraints = [
++                    models.UniqueConstraint(
++                        fields=[""missing_field""],
++                        name=""uniq_missing_field"",
++                    ),
++                ]
++
++        self.assertEqual(
++            Model.check(),
++            [
++                Error(
++                    ""'constraints' refers to the nonexistent field 'missing_field'."",
++                    obj=Model,
++                    id=""models.E012"",
++                ),
++            ],
++        )
+"
+django__django-12983,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-12983.py b/tests/test_repro_agent_django__django-12983.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12983.py
+@@ -0,0 +1,11 @@
++from django.test import SimpleTestCase
++from django.utils import text
++
++
++class SlugifyRegressionTests(SimpleTestCase):
++
++    def test_slugify_strips_leading_underscores_and_trailing_dashes(self):
++        self.assertEqual(
++            text.slugify(""___This is a test ---""),
++            ""this-is-a-test"",
++        )
+"
+django__django-13158,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-13158.py b/tests/test_repro_agent_django__django-13158.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13158.py
+@@ -0,0 +1,37 @@
++from django import forms
++from django.db import connection, models
++from django.test import TransactionTestCase, skipUnlessDBFeature
++
++
++class CombinedQuerysetNoneTests(TransactionTestCase):
++    available_apps = []
++
++    @skipUnlessDBFeature(""supports_select_union"")
++    def test_model_multiple_choice_field_empty_combined_queryset_is_empty(self):
++        class Publication(models.Model):
++            title = models.CharField(max_length=30)
++
++            class Meta:
++                app_label = ""test_repro_agent_django_13158""
++
++        with connection.schema_editor() as editor:
++            editor.create_model(Publication)
++        try:
++            Publication.objects.create(id=1, title=""low"")
++            Publication.objects.create(id=2, title=""middle"")
++            Publication.objects.create(id=6, title=""high"")
++
++            class PublicationForm(forms.Form):
++                publications = forms.ModelMultipleChoiceField(
++                    queryset=Publication.objects.filter(id__lt=2).union(
++                        Publication.objects.filter(id__gt=5),
++                    ),
++                    required=False,
++                )
++
++            form = PublicationForm(data={""publications"": []})
++            self.assertTrue(form.is_valid())
++            self.assertEqual(list(form.cleaned_data[""publications""]), [])
++        finally:
++            with connection.schema_editor() as editor:
++                editor.delete_model(Publication)
+"
+django__django-13265,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-13265.py b/tests/test_repro_agent_django__django-13265.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13265.py
+@@ -0,0 +1,61 @@
++from django.db import models
++from django.db.migrations.autodetector import MigrationAutodetector
++from django.db.migrations.state import ModelState
++from django.test import SimpleTestCase
++
++
++class OrderWithRespectToIndexRegressionTests(SimpleTestCase):
++    def make_project_state(self, model_states):
++        project_state = __import__(""django.db.migrations.state"", fromlist=[""ProjectState""]).ProjectState()
++        for model_state in model_states:
++            project_state.add_model(model_state.clone())
++        return project_state
++
++    def get_changes(self, before_states, after_states):
++        return MigrationAutodetector(
++            self.make_project_state(before_states),
++            self.make_project_state(after_states),
++        )._detect_changes()
++
++    def test_alter_order_with_respect_to_runs_before_index_on__order(self):
++        """"""
++        Regression test for a crash when an index references the synthetic
++        ""_order"" field created by order_with_respect_to.
++
++        The migration autodetector must schedule AlterOrderWithRespectTo before
++        AddIndex, so the index is created only after _order exists.
++        """"""
++        look = ModelState(
++            ""repro"",
++            ""Look"",
++            [
++                (""id"", models.AutoField(primary_key=True)),
++            ],
++        )
++        look_image = ModelState(
++            ""repro"",
++            ""LookImage"",
++            [
++                (""id"", models.AutoField(primary_key=True)),
++                (""look"", models.ForeignKey(""repro.Look"", models.CASCADE)),
++            ],
++            options={
++                ""order_with_respect_to"": ""look"",
++                ""indexes"": [
++                    models.Index(fields=[""look"", ""_order""], name=""lookimg_look_order_idx""),
++                ],
++            },
++        )
++
++        changes = self.get_changes([look], [look, look_image])
++
++        self.assertEqual(set(changes), {""repro""})
++        self.assertEqual(len(changes[""repro""]), 1)
++
++        migration = changes[""repro""][0]
++        self.assertEqual(
++            [operation.__class__.__name__ for operation in migration.operations],
++            [""CreateModel"", ""AlterOrderWithRespectTo"", ""AddIndex""],
++        )
++        self.assertEqual(migration.operations[1].order_with_respect_to, ""look"")
++        self.assertEqual(migration.operations[2].index.fields, [""look"", ""_order""])
+"
