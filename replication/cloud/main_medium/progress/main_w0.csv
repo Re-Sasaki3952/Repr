@@ -1830,3 +1830,22 @@ index 0000000..e69de29
 +            finally:
 +                sys.path.remove(tmpdir)
 "
+matplotlib__matplotlib-18869,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-18869.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-18869.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-18869.py
+@@ -0,0 +1,12 @@
++import matplotlib as mpl
++
++
++def test_version_info_public_and_comparable():
++    version_info = mpl.version_info
++
++    # The public top-level version info should be directly comparable without
++    # reaching into the private matplotlib._version module.
++    if isinstance(version_info, tuple):
++        assert version_info >= (0, 0, 0)
++    else:
++        assert version_info >= ""0.0.0""
+"

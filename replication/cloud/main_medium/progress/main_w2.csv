@@ -1649,3 +1649,89 @@ index 0000000..e69de29
 +
 +    plt.close(fig)
 "
+matplotlib__matplotlib-23476,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23476.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23476.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23476.py
+@@ -0,0 +1,38 @@
++from io import BytesIO
++import pickle
++from types import SimpleNamespace
++
++import matplotlib.pyplot as plt
++from matplotlib.backend_bases import FigureCanvasBase, FigureManagerBase
++
++
++def test_pickle_roundtrip_preserves_dpi_with_high_dpi_backend(monkeypatch):
++    # Start with a normal pyplot figure, then simulate a Retina / HiDPI canvas
++    # by applying a device pixel ratio of 2. This leaves the figure in the
++    # ""already scaled"" state that the bug mishandles during unpickling.
++    fig = plt.figure(dpi=100)
++    fig.canvas._set_device_pixel_ratio(2)
++    original_dpi = fig.dpi
++
++    class FakeHighDpiCanvas(FigureCanvasBase):
++        def __init__(self, figure):
++            super().__init__(figure=figure)
++            # Emulate the backend applying the device pixel ratio again when the
++            # figure is reattached during unpickling.
++            self._set_device_pixel_ratio(2)
++
++    def new_figure_manager_given_figure(num, figure):
++        return FigureManagerBase(FakeHighDpiCanvas(figure), num)
++
++    monkeypatch.setattr(
++        plt,
++        ""_backend_mod"",
++        SimpleNamespace(new_figure_manager_given_figure=new_figure_manager_given_figure),
++    )
++
++    for _ in range(3):
++        buffer = BytesIO()
++        pickle.dump(fig, buffer, protocol=pickle.HIGHEST_PROTOCOL)
++        buffer.seek(0)
++        fig = pickle.load(buffer)
++        assert fig.dpi == original_dpi
+"
+matplotlib__matplotlib-23913,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23913.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23913.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23913.py
+@@ -0,0 +1,14 @@
++import matplotlib
++matplotlib.use(""Agg"")
++
++import matplotlib.pyplot as plt
++
++
++def test_legend_draggable_keyword():
++    fig, ax = plt.subplots()
++    try:
++        ax.plot([0, 1], [0, 1], label=""line"")
++        legend = ax.legend(draggable=True)
++        assert legend.get_draggable() is True
++    finally:
++        plt.close(fig)
+"
+matplotlib__matplotlib-24149,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-24149.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-24149.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-24149.py
+@@ -0,0 +1,13 @@
++import numpy as np
++import matplotlib.pyplot as plt
++
++
++def test_bar_all_nan_x_does_not_raise():
++    fig, ax = plt.subplots()
++
++    bars = ax.bar([np.nan], [np.nan])
++
++    assert len(bars) == 1
++    rect = bars[0]
++    assert np.isnan(rect.get_x())
++    assert np.isnan(rect.get_height())
+"
