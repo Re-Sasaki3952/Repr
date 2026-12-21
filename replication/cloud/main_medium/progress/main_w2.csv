@@ -1579,3 +1579,39 @@ index 0000000..e69de29
 +        )
 +        self.assertEqual(output, some_var.join(some_list))
 "
+django__django-17087,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-17087.py b/tests/test_repro_agent_django__django-17087.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-17087.py
+@@ -0,0 +1,29 @@
++from django.db import models
++from django.db.migrations.writer import MigrationWriter
++from django.test import SimpleTestCase
++
++
++class Profile:
++    class Capability(models.TextChoices):
++        BASIC = ""BASIC"", ""Basic""
++        PROFESSIONAL = ""PROFESSIONAL"", ""Professional""
++
++        @classmethod
++        def default(cls):
++            return cls.BASIC
++
++
++class NestedClassMethodDefaultTests(SimpleTestCase):
++    def test_nested_classmethod_default_serializes_full_qualname(self):
++        field = models.CharField(max_length=30, default=Profile.Capability.default)
++
++        serialized, imports = MigrationWriter.serialize(field)
++
++        self.assertEqual(
++            serialized,
++            f""models.CharField(default={Profile.Capability.__module__}.Profile.Capability.default, max_length=30)"",
++        )
++        self.assertEqual(
++            imports,
++            {""from django.db import models"", f""import {Profile.Capability.__module__}""},
++        )
+"

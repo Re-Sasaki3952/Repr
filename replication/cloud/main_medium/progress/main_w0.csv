@@ -1699,3 +1699,53 @@ index 0000000..e69de29
 +                schema_editor.delete_model(Organiser)
 +                schema_editor.delete_model(Tournament)
 "
+django__django-16816,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-16816.py b/tests/test_repro_agent_django__django-16816.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-16816.py
+@@ -0,0 +1,43 @@
++from django.contrib import admin
++from django.contrib.admin.sites import AdminSite
++from django.core.checks import Error
++from django.db import models
++from django.test import SimpleTestCase
++from django.test.utils import isolate_apps
++
++
++class ListDisplayRegressionTests(SimpleTestCase):
++    @isolate_apps()
++    def test_list_display_reverse_many_to_many_choice_raises_e109(self):
++        class Question(models.Model):
++            question = models.CharField(max_length=200)
++
++            class Meta:
++                app_label = ""repro_admin_check""
++
++        class Choice(models.Model):
++            # Reverse accessor on Question is ""choice"".
++            questions = models.ManyToManyField(
++                Question,
++                related_name=""choice"",
++            )
++
++            class Meta:
++                app_label = ""repro_admin_check""
++
++        class QuestionAdmin(admin.ModelAdmin):
++            list_display = (""choice"",)
++
++        errors = QuestionAdmin(Question, AdminSite()).check()
++
++        self.assertEqual(
++            errors,
++            [
++                Error(
++                    ""The value of 'list_display[0]' must not be a many-to-many ""
++                    ""field or a reverse foreign key."",
++                    obj=QuestionAdmin,
++                    id=""admin.E109"",
++                )
++            ],
++        )
+"
