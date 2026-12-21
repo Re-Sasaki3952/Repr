@@ -2039,3 +2039,32 @@ index 0000000..e69de29
 +    finally:
 +        plt.close(fig)
 "
+matplotlib__matplotlib-25442,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25442.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25442.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25442.py
+@@ -0,0 +1,22 @@
++import matplotlib
++
++matplotlib.use(""Agg"")
++
++import matplotlib.pyplot as plt
++
++
++def test_annotation_draggable_release_after_remove():
++    fig, ax = plt.subplots()
++    ann = ax.annotate(""test"", (0.5, 0.5))
++
++    draggable = ann.draggable(True)
++
++    # Detach the annotation from its figure, leaving the draggable helper stale.
++    ann.remove()
++    assert ann.figure is None
++
++    # The cleanup path should safely no-op even though the artist has been removed.
++    draggable.got_artist = True
++    draggable.on_release(None)
++
++    plt.close(fig)
+"

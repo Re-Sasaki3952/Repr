@@ -1755,3 +1755,37 @@ index 0000000..e69de29
 +    assert caught_warnings == []
 +    assert result.shape == (0, 4)
 "
+matplotlib__matplotlib-25498,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25498.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25498.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25498.py
+@@ -0,0 +1,27 @@
++import numpy as np
++
++import matplotlib.pyplot as plt
++from matplotlib.colors import LogNorm
++
++
++def test_colorbar_updates_after_replacing_norm_with_fresh_lognorm():
++    # Use strictly positive data so LogNorm is valid.
++    img = np.array([[1.0, 10.0],
++                    [100.0, 1000.0]])
++
++    fig, ax = plt.subplots()
++    im = ax.imshow(img, cmap=""gray"")
++    cbar = fig.colorbar(im, ax=ax)
++
++    # Replace the mappable norm with a fresh, unscaled LogNorm.
++    im.set_norm(LogNorm())
++
++    # The colorbar should update cleanly on redraw without any manual
++    # brute-force update call.
++    fig.canvas.draw()
++
++    assert cbar.ax.yaxis.get_scale() == ""log""
++    assert np.isclose(cbar.vmin, img.min())
++    assert np.isclose(cbar.vmax, img.max())
++
++    plt.close(fig)
+"
