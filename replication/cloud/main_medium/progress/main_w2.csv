@@ -1,0 +1,102 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+astropy__astropy-14365,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/astropy/tests/test_repro_agent_astropy__astropy-14365.py b/astropy/tests/test_repro_agent_astropy__astropy-14365.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/astropy/tests/test_repro_agent_astropy__astropy-14365.py
+@@ -0,0 +1,17 @@
++import numpy as np
++
++from astropy.table import Table
++
++
++def test_ascii_qdp_accepts_lowercase_read_serr(tmp_path):
++    qdp_path = tmp_path / ""lowercase_command.qdp""
++    qdp_path.write_text(""read serr 1 2\n1 0.5 1 0.5\n"")
++
++    table = Table.read(str(qdp_path), format=""ascii.qdp"", table_id=0)
++
++    assert table.colnames == [""col1"", ""col1_err"", ""col2"", ""col2_err""]
++    assert len(table) == 1
++    assert np.allclose(table[""col1""], [1])
++    assert np.allclose(table[""col1_err""], [0.5])
++    assert np.allclose(table[""col2""], [1])
++    assert np.allclose(table[""col2_err""], [0.5])
+"
+django__django-10924,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-10924.py b/tests/test_repro_agent_django__django-10924.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-10924.py
+@@ -0,0 +1,23 @@
++import tempfile
++
++from django.db import models
++from django.test import SimpleTestCase
++
++
++class FilePathFieldCallablePathTests(SimpleTestCase):
++    def test_callable_path_is_preserved_in_deconstruct_and_resolved_for_formfield(self):
++        with tempfile.TemporaryDirectory() as temp_dir:
++            def path_callable():
++                return temp_dir
++
++            field = models.FilePathField(path=path_callable)
++
++            name, path, args, kwargs = field.deconstruct()
++            self.assertIsNone(name)
++            self.assertEqual(path, ""django.db.models.FilePathField"")
++            self.assertEqual(args, [])
++            self.assertEqual(kwargs, {""path"": path_callable})
++            self.assertIs(kwargs[""path""], path_callable)
++
++            formfield = field.formfield()
++            self.assertEqual(formfield.path, temp_dir)
+"
+django__django-11039,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-11039.py b/tests/test_repro_agent_django__django-11039.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11039.py
+@@ -0,0 +1,40 @@
++import io
++from unittest import mock
++
++from django.core.management import call_command
++from django.db import connection
++from django.db.migrations.executor import MigrationExecutor
++from django.test import TestCase, override_settings
++
++
++class SqlmigrateTransactionalDDLTests(TestCase):
++    @override_settings(
++        INSTALLED_APPS=[""migrations""],
++        MIGRATION_MODULES={""migrations"": ""migrations.test_migrations""},
++    )
++    def test_sqlmigrate_does_not_wrap_atomic_migration_when_backend_cannot_rollback_ddl(self):
++        """"""
++        sqlmigrate shouldn't emit BEGIN/COMMIT wrappers when the backend
++        cannot rollback DDL, even if the migration itself is atomic.
++        """"""
++        out = io.StringIO()
++
++        # Avoid SQLite schema-editor behavior so the test exercises only the
++        # transaction-wrapper decision made by sqlmigrate.
++        with mock.patch.object(connection.features, ""can_rollback_ddl"", False):
++            with mock.patch.object(
++                MigrationExecutor,
++                ""collect_sql"",
++                return_value=[""SELECT 1;""],
++            ) as mocked_collect_sql:
++                call_command(""sqlmigrate"", ""migrations"", ""0001"", stdout=out)
++
++        output = out.getvalue().lower()
++        queries = [line.strip() for line in output.splitlines()]
++
++        self.assertIn(""select 1;"", output)
++        if connection.ops.start_transaction_sql():
++            self.assertNotIn(connection.ops.start_transaction_sql().lower(), queries)
++        self.assertNotIn(connection.ops.end_transaction_sql().lower(), queries)
++
++        mocked_collect_sql.assert_called_once()
+"

@@ -1,0 +1,136 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+astropy__astropy-14182,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/astropy/tests/test_repro_agent_astropy__astropy-14182.py b/astropy/tests/test_repro_agent_astropy__astropy-14182.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/astropy/tests/test_repro_agent_astropy__astropy-14182.py
+@@ -0,0 +1,25 @@
++from io import StringIO
++
++from astropy.io import ascii
++from astropy.table import QTable
++import astropy.units as u
++
++
++def test_rst_header_rows():
++    tbl = QTable(
++        {""wave"": [350, 950] * u.nm, ""response"": [0.7, 1.2] * u.count}
++    )
++
++    out = StringIO()
++    ascii.write(tbl, out, Writer=ascii.RST, header_rows=[""name"", ""unit""])
++
++    expected = """"""\
++===== ========
++ wave response
++   nm       ct
++===== ========
++350.0      0.7
++950.0      1.2
++===== ========
++""""""
++    assert out.getvalue().splitlines() == expected.splitlines()
+"
+django__django-10914,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-10914.py b/tests/test_repro_agent_django__django-10914.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-10914.py
+@@ -0,0 +1,30 @@
++import os
++import shutil
++import sys
++import tempfile
++import unittest
++
++from django.core.files.storage import FileSystemStorage
++from django.core.files.uploadedfile import TemporaryUploadedFile
++
++
++@unittest.skipIf(sys.platform.startswith(""win""), ""Windows only partially supports umasks and chmod."")
++class FileStoragePermissions(unittest.TestCase):
++    def setUp(self):
++        self.umask = 0o027
++        self.old_umask = os.umask(self.umask)
++        self.storage_dir = tempfile.mkdtemp()
++        self.storage = FileSystemStorage(self.storage_dir)
++
++    def tearDown(self):
++        shutil.rmtree(self.storage_dir)
++        os.umask(self.old_umask)
++
++    def test_file_upload_default_permissions_temporary_uploaded_file(self):
++        with TemporaryUploadedFile(""test.txt"", ""text/plain"", 1, ""utf8"") as upload:
++            upload.write(b""1"")
++            upload.seek(0)
++            name = self.storage.save(""test.txt"", upload)
++
++        actual_mode = os.stat(self.storage.path(name)).st_mode & 0o777
++        self.assertEqual(actual_mode, 0o644)
+"
+django__django-11019,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-11019.py b/tests/test_repro_agent_django__django-11019.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11019.py
+@@ -0,0 +1,37 @@
++import warnings
++
++from django import forms
++from django.test import SimpleTestCase
++
++
++class ColorPicker(forms.Widget):
++    class Media:
++        js = ['color-picker.js']
++
++
++class SimpleTextWidget(forms.Widget):
++    class Media:
++        js = ['text-editor.js']
++
++
++class FancyTextWidget(forms.Widget):
++    class Media:
++        js = ['text-editor.js', 'text-editor-extras.js', 'color-picker.js']
++
++
++class MediaOrderConflictRegressionTests(SimpleTestCase):
++    def test_form_media_merges_three_widgets_without_spurious_warning(self):
++        class MyForm(forms.Form):
++            background_color = forms.CharField(widget=ColorPicker())
++            intro = forms.CharField(widget=SimpleTextWidget())
++            body = forms.CharField(widget=FancyTextWidget())
++
++        with warnings.catch_warnings(record=True) as caught:
++            warnings.simplefilter(""always"")
++            media_js = MyForm().media._js
++
++        self.assertEqual(
++            media_js,
++            ['text-editor.js', 'text-editor-extras.js', 'color-picker.js'],
++        )
++        self.assertEqual(caught, [])
+"
+django__django-11099,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-11099.py b/tests/test_repro_agent_django__django-11099.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11099.py
+@@ -0,0 +1,15 @@
++from django.contrib.auth import validators
++from django.core.exceptions import ValidationError
++from django.test import SimpleTestCase
++
++
++class UsernameValidatorsTests(SimpleTestCase):
++    def test_username_validators_reject_trailing_newline(self):
++        for validator_class in (
++            validators.ASCIIUsernameValidator,
++            validators.UnicodeUsernameValidator,
++        ):
++            with self.subTest(validator=validator_class.__name__):
++                validator = validator_class()
++                with self.assertRaises(ValidationError):
++                    validator('glenn\n')
+"

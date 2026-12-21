@@ -1,0 +1,100 @@
+instance_id,test_case_index,test_result_before_patch,test_result_after_patch,fail_to_pass,fail_to_fail,pass_to_pass,test_case
+astropy__astropy-12907,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/astropy/tests/test_repro_agent_astropy__astropy-12907.py b/astropy/tests/test_repro_agent_astropy__astropy-12907.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/astropy/tests/test_repro_agent_astropy__astropy-12907.py
+@@ -0,0 +1,23 @@
++# Licensed under a 3-clause BSD style license - see LICENSE.rst
++
++import numpy as np
++from numpy.testing import assert_array_equal
++
++from astropy.modeling import models
++from astropy.modeling.separable import separability_matrix
++
++
++def test_separability_matrix_nested_compound_model_and_preserves_right_structure():
++    cm = models.Linear1D(10) & models.Linear1D(5)
++    model = models.Pix2Sky_TAN() & cm
++
++    expected = np.array(
++        [
++            [True, True, False, False],
++            [True, True, False, False],
++            [False, False, True, False],
++            [False, False, False, True],
++        ]
++    )
++
++    assert_array_equal(separability_matrix(model), expected)
+"
+astropy__astropy-14995,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/astropy/tests/test_repro_agent_astropy__astropy-14995.py b/astropy/tests/test_repro_agent_astropy__astropy-14995.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/astropy/tests/test_repro_agent_astropy__astropy-14995.py
+@@ -0,0 +1,17 @@
++# Licensed under a 3-clause BSD style license - see LICENSE.rst
++
++import numpy as np
++from numpy.testing import assert_array_equal
++
++from astropy.nddata import NDDataRef
++
++
++def test_nddataref_mask_propagation_with_missing_operand_mask():
++    array = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]])
++    mask = np.array([[0, 1, 64], [8, 0, 1], [2, 1, 0]])
++
++    nref_mask = NDDataRef(array, mask=mask)
++
++    result = nref_mask.multiply(1.0, handle_mask=np.bitwise_or)
++
++    assert_array_equal(result.mask, mask)
+"
+django__django-11001,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-11001.py b/tests/test_repro_agent_django__django-11001.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11001.py
+@@ -0,0 +1,38 @@
++from django.db import models
++from django.db.models.expressions import RawSQL
++from django.test import TestCase
++
++
++class MultilineRawSQLOrderByRegressionTests(TestCase):
++    def test_multiline_rawsql_order_by_clauses_are_not_deduplicated(self):
++        class ReproModel(models.Model):
++            status = models.CharField(max_length=32)
++
++            class Meta:
++                app_label = ""repro_agent_django__django_11001""
++                managed = False
++
++        qs = ReproModel.objects.order_by(
++            RawSQL(
++                """"""
++                case when status in ('accepted', 'verification')
++                     then accepted_datetime
++                     else null end
++                """""",
++                [],
++            ).desc(),
++            RawSQL(
++                """"""
++                case when status not in ('accepted', 'verification')
++                     then preferred_datetime
++                     else null end
++                """""",
++                [],
++            ).asc(),
++        )
++
++        sql = "" "".join(str(qs.query).split()).lower()
++
++        self.assertEqual(sql.count(""case when""), 2)
++        self.assertIn(""case when status in ('accepted', 'verification')"", sql)
++        self.assertIn(""case when status not in ('accepted', 'verification')"", sql)
+"
