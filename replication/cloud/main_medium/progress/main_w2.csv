@@ -2194,3 +2194,20 @@ index 0000000..e69de29
 +    assert clf.coef_.shape == (1, X.shape[1])
 +    assert clf.intercept_.shape == (1,)
 "
+scikit-learn__scikit-learn-14983,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-14983.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-14983.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-14983.py
+@@ -0,0 +1,10 @@
++from sklearn.model_selection import RepeatedKFold, RepeatedStratifiedKFold
++
++
++def test_repeated_kfold_and_stratified_kfold_repr():
++    assert repr(RepeatedKFold()) == (
++        ""RepeatedKFold(n_splits=5, n_repeats=10, random_state=None)""
++    )
++    assert repr(RepeatedStratifiedKFold()) == (
++        ""RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=None)""
++    )
+"

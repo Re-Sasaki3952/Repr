@@ -2406,3 +2406,87 @@ index 0000000..e69de29
 +
 +    assert gs.best_estimator_ is not None
 "
+scikit-learn__scikit-learn-15512,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-15512.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-15512.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-15512.py
+@@ -0,0 +1,28 @@
++import numpy as np
++
++from sklearn.cluster import AffinityPropagation
++from sklearn.exceptions import ConvergenceWarning
++from sklearn.utils._testing import assert_array_equal, assert_warns
++
++
++def test_affinity_propagation_non_convergence_returns_noise_labels():
++    # Regression test for non-converged affinity propagation.
++    # The documented behavior is to return no cluster centers and -1 labels
++    # when max_iter is reached before convergence.
++    X = np.array([
++        [1, 0, 0, 0, 0, 0],
++        [0, 1, 1, 1, 0, 0],
++        [0, 0, 1, 0, 0, 1],
++    ])
++
++    af = AffinityPropagation(
++        affinity=""euclidean"",
++        copy=False,
++        max_iter=2,
++    )
++
++    assert_warns(ConvergenceWarning, af.fit, X)
++
++    assert_array_equal(np.empty((0, X.shape[1])), af.cluster_centers_)
++    assert_array_equal(np.array([]), af.cluster_centers_indices_)
++    assert_array_equal(np.array([-1, -1, -1]), af.labels_)
+"
+sphinx-doc__sphinx-10325,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_sphinx-doc__sphinx-10325.py b/tests/test_repro_agent_sphinx-doc__sphinx-10325.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_sphinx-doc__sphinx-10325.py
+@@ -0,0 +1,42 @@
++""""""Regression test for autodoc inherited-members filtering.""""""
++
++import textwrap
++
++import pytest
++
++from .test_ext_autodoc import do_autodoc
++
++
++@pytest.mark.sphinx('html', testroot='ext-autodoc')
++def test_autodoc_inherited_members_multiple_base_classes(app, tmp_path, monkeypatch):
++    module_path = tmp_path / 'repro_multi_inherited_members.py'
++    module_path.write_text(textwrap.dedent(
++        '''\
++        class BaseOne:
++            def base_one_method(self):
++                """"""Method defined on BaseOne.""""""
++                return 'base-one'
++
++        class BaseTwo:
++            def base_two_method(self):
++                """"""Method defined on BaseTwo.""""""
++                return 'base-two'
++
++        class Derived(BaseOne, BaseTwo):
++            def own_method(self):
++                """"""Method defined on Derived.""""""
++                return 'derived'
++        '''
++    ))
++    monkeypatch.syspath_prepend(str(tmp_path))
++
++    options = {
++        'members': None,
++        'inherited-members': 'BaseOne, BaseTwo',
++        'special-members': None,
++    }
++    actual = do_autodoc(app, 'class', 'repro_multi_inherited_members.Derived', options)
++
++    assert '   .. py:method:: Derived.own_method()' in actual
++    assert '   .. py:method:: Derived.base_one_method()' not in actual
++    assert '   .. py:method:: Derived.base_two_method()' not in actual
+"

@@ -2551,3 +2551,74 @@ index 0000000..e69de29
 +    assert len(voter.estimators_) == 1
 +    assert voter.predict(X).shape == y.shape
 "
+scikit-learn__scikit-learn-14894,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-14894.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-14894.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-14894.py
+@@ -0,0 +1,43 @@
++import numpy as np
++from scipy import sparse
++
++from sklearn import svm
++from sklearn.utils.testing import assert_no_warnings
++
++
++def test_svr_sparse_empty_support_vectors_regression():
++    """"""Regression test for ZeroDivisionError in sparse SVR fit.
++
++    When fitting a linear SVR on sparse input, some datasets can lead to an
++    empty support_vectors_ array. The sparse fit path used to crash while
++    building dual_coef_ in that case.
++    """"""
++    x_train = np.array([
++        [0, 1, 0, 0],
++        [0, 0, 0, 1],
++        [0, 0, 1, 0],
++        [0, 0, 0, 1],
++    ])
++    y_train = np.array([0.04, 0.04, 0.10, 0.16])
++    x_train_sparse = sparse.csr_matrix(x_train)
++
++    clf = svm.SVR(
++        C=316.227766017,
++        cache_size=200,
++        coef0=0.0,
++        degree=3,
++        epsilon=0.1,
++        gamma=1.0,
++        kernel=""linear"",
++        max_iter=15000,
++        shrinking=True,
++        tol=0.001,
++        verbose=False,
++    )
++
++    clf = assert_no_warnings(clf.fit, x_train_sparse, y_train)
++
++    assert clf.support_vectors_.shape[0] == 0
++    assert clf.dual_coef_.shape == (1, 0)
++    assert clf.dual_coef_.nnz == 0
++    assert sparse.isspmatrix_csr(clf.dual_coef_)
+"
+scikit-learn__scikit-learn-15535,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-15535.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-15535.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-15535.py
+@@ -0,0 +1,14 @@
++import numpy as np
++
++from sklearn.metrics.cluster import mutual_info_score
++from sklearn.utils._testing import assert_almost_equal
++from sklearn.utils._testing import ignore_warnings
++
++
++@ignore_warnings(category=FutureWarning)
++def test_mutual_info_score_with_object_string_labels():
++    labels = np.array([""a"", ""b"", ""a"", ""b""], dtype=object)
++
++    score = mutual_info_score(labels, labels)
++
++    assert_almost_equal(score, np.log(2.0))
+"
