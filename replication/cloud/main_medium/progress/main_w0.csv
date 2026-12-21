@@ -451,3 +451,221 @@ index 0000000..e69de29
 +
 +        self.assertEqual(Child(field_foo=""C"").get_field_foo_display(), ""output3"")
 "
+django__django-12453,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-12453.py b/tests/test_repro_agent_django__django-12453.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12453.py
+@@ -0,0 +1,60 @@
++from django.core import serializers
++from django.db import connection, models
++from django.test import TransactionTestCase
++
++
++class SerializedRollbackParent(models.Model):
++    name = models.CharField(max_length=20)
++
++    class Meta:
++        app_label = ""auth""
++        default_permissions = ()
++
++
++class SerializedRollbackChild(models.Model):
++    name = models.CharField(max_length=20)
++    parent = models.ForeignKey(""auth.SerializedRollbackParent"", models.CASCADE)
++
++    class Meta:
++        app_label = ""auth""
++        default_permissions = ()
++
++
++class SerializedRollbackOrderingTests(TransactionTestCase):
++    available_apps = [""django.contrib.auth"", ""django.contrib.contenttypes""]
++    serialized_rollback = True
++
++    @classmethod
++    def setUpClass(cls):
++        super().setUpClass()
++
++        parent = SerializedRollbackParent.objects.create(name=""parent"")
++        child = SerializedRollbackChild.objects.create(name=""child"", parent=parent)
++
++        # Replace the test-database snapshot with one that serializes the child
++        # before the parent, which is the problematic ordering for the restore
++        # path exercised by serialized_rollback.
++        cls._original_test_serialized_contents = getattr(
++            connection, ""_test_serialized_contents"", None
++        )
++        connection._test_serialized_contents = serializers.serialize(""json"", [child, parent])
++
++        # Leave the database empty so _fixture_setup() must restore from the
++        # serialized snapshot before the test body runs.
++        SerializedRollbackChild.objects.all().delete()
++        SerializedRollbackParent.objects.all().delete()
++
++    @classmethod
++    def tearDownClass(cls):
++        try:
++            connection._test_serialized_contents = cls._original_test_serialized_contents
++        finally:
++            super().tearDownClass()
++
++    def test_serialized_rollback_restores_fk_related_rows(self):
++        self.assertEqual(SerializedRollbackParent.objects.count(), 1)
++        self.assertEqual(SerializedRollbackChild.objects.count(), 1)
++        self.assertEqual(
++            SerializedRollbackChild.objects.get().parent_id,
++            SerializedRollbackParent.objects.get().pk,
++        )
+"
+django__django-12589,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-12589.py b/tests/test_repro_agent_django__django-12589.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12589.py
+@@ -0,0 +1,99 @@
++""""""
++Regression test for Django ticket #12589.
++
++The bug is that a Subquery annotation named ""status"" can be rendered in GROUP BY
++as the bare alias (""status"") instead of as the full subquery expression.
++""""""
++
++from django.db import connection, models
++from django.db.models import Count, OuterRef, Q, Subquery
++from django.test import TransactionTestCase, skipUnlessDBFeature
++from django.test.utils import isolate_apps
++
++
++class SubqueryGroupByRegressionTests(TransactionTestCase):
++    available_apps = []
++
++    @skipUnlessDBFeature(""supports_subqueries_in_group_by"")
++    @isolate_apps()
++    def test_subquery_annotation_groups_by_full_expression(self):
++        class A(models.Model):
++            bs = models.ManyToManyField(
++                ""B"",
++                related_name=""a"",
++                through=""AB"",
++            )
++
++            class Meta:
++                app_label = ""groupby_regression_12589""
++
++        class B(models.Model):
++            class Meta:
++                app_label = ""groupby_regression_12589""
++
++        class AB(models.Model):
++            a = models.ForeignKey(
++                A,
++                on_delete=models.CASCADE,
++                related_name=""ab_a"",
++            )
++            b = models.ForeignKey(
++                B,
++                on_delete=models.CASCADE,
++                related_name=""ab_b"",
++            )
++            status = models.IntegerField()
++
++            class Meta:
++                app_label = ""groupby_regression_12589""
++
++        class C(models.Model):
++            a = models.ForeignKey(
++                A,
++                null=True,
++                blank=True,
++                on_delete=models.SET_NULL,
++                related_name=""c"",
++            )
++            status = models.IntegerField()
++
++            class Meta:
++                app_label = ""groupby_regression_12589""
++
++        with connection.schema_editor() as editor:
++            editor.create_model(B)
++            editor.create_model(A)
++            editor.create_model(AB)
++            editor.create_model(C)
++
++        try:
++            a = A.objects.create()
++            b = B.objects.create()
++            AB.objects.create(a=a, b=b, status=7)
++            C.objects.create(a=a, status=11)
++
++            ab_query = AB.objects.filter(a=OuterRef(""pk""), b=b.pk)
++            filter_conditions = Q(pk=a.pk) | Q(bs=b.pk)
++
++            qs = (
++                A.objects.filter(filter_conditions)
++                .annotate(
++                    status=Subquery(ab_query.values(""status"")),
++                    c_count=Count(""bs""),
++                )
++                .values(""status"")
++                .annotate(total_count=Count(""status""))
++            )
++
++            sql = "" "".join(str(qs.query).split())
++
++            # Fixed behavior: GROUP BY must use the full subquery expression,
++            # not the bare annotation alias.
++            self.assertNotIn('GROUP BY ""status""', sql)
++            self.assertIn(""GROUP BY (SELECT"", sql)
++        finally:
++            with connection.schema_editor() as editor:
++                editor.delete_model(C)
++                editor.delete_model(AB)
++                editor.delete_model(A)
++                editor.delete_model(B)
+"
+django__django-12747,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-12747.py b/tests/test_repro_agent_django__django-12747.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12747.py
+@@ -0,0 +1,38 @@
++from django.db import connection, models
++from django.test import TransactionTestCase
++from django.test.utils import isolate_apps
++
++
++@isolate_apps(""tests"")
++class QuerySetDeleteRegressionTests(TransactionTestCase):
++    available_apps = []
++
++    def test_fast_delete_empty_queryset_returns_empty_dict(self):
++        """"""
++        Regression test for QuerySet.delete() on an empty queryset that
++        qualifies for fast delete.
++
++        The buggy behavior preserves a zero-valued per-model entry:
++            (0, {'tests.EmptyModel': 0})
++
++        The corrected behavior should normalize zero-deletes to:
++            (0, {})
++        """"""
++        class EmptyModel(models.Model):
++            desc = models.TextField(null=True)
++
++            class Meta:
++                app_label = ""tests""
++
++        with connection.schema_editor() as editor:
++            editor.create_model(EmptyModel)
++
++        try:
++            with self.assertNumQueries(1):
++                self.assertEqual(
++                    EmptyModel.objects.filter(desc=""missing"").delete(),
++                    (0, {}),
++                )
++        finally:
++            with connection.schema_editor() as editor:
++                editor.delete_model(EmptyModel)
+"

@@ -561,3 +561,185 @@ index 0000000..e69de29
 +
 +        self.assertEqual(error1, error2)
 "
+django__django-13315,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-13315.py b/tests/test_repro_agent_django__django-13315.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13315.py
+@@ -0,0 +1,86 @@
++from django.contrib import admin
++from django.contrib.auth.models import Group
++from django.db import connection, models
++from django.test import RequestFactory, TransactionTestCase
++
++from django.contrib.auth import get_user_model
++
++
++admin_site = admin.AdminSite(name=""testadmin"")
++
++
++class ForeignKeyLimitChoicesToRegressionTest(TransactionTestCase):
++    # The custom test runner in this repository requires TransactionTestCase
++    # subclasses to declare available_apps explicitly.
++    available_apps = [
++        ""django.contrib.admin"",
++        ""django.contrib.auth"",
++        ""django.contrib.contenttypes"",
++        ""django.contrib.sessions"",
++        ""django.contrib.messages"",
++        ""django.contrib.sites"",
++        ""django.contrib.staticfiles"",
++    ]
++
++    def setUp(self):
++        super().setUp()
++        User = get_user_model()
++        self.superuser = User.objects.create_superuser(
++            username=""superuser"",
++            email=""superuser@example.com"",
++            password=""password"",
++        )
++
++    def test_foreign_key_limit_choices_to_join_queryset_is_deduplicated_in_admin_form(self):
++        User = get_user_model()
++
++        class Source(models.Model):
++            user = models.ForeignKey(
++                User,
++                on_delete=models.CASCADE,
++                limit_choices_to=models.Q(groups__name__startswith=""match""),
++            )
++
++            class Meta:
++                app_label = ""repro""
++
++        class SourceAdmin(admin.ModelAdmin):
++            pass
++
++        with connection.schema_editor() as editor:
++            editor.create_model(Source)
++
++        try:
++            allowed = User.objects.create_user(
++                username=""allowed"",
++                email=""allowed@example.com"",
++                password=""password"",
++            )
++            filtered = User.objects.create_user(
++                username=""filtered"",
++                email=""filtered@example.com"",
++                password=""password"",
++            )
++
++            # Two matching groups create two join rows for the same user.
++            match_one = Group.objects.create(name=""match-one"")
++            match_two = Group.objects.create(name=""match-two"")
++            allowed.groups.add(match_one, match_two)
++
++            # This user shouldn't match the limit_choices_to filter.
++            Group.objects.create(name=""other"")
++            filtered.groups.clear()
++
++            request = RequestFactory().get(""/"")
++            request.user = self.superuser
++
++            form = SourceAdmin(Source, admin_site).get_form(request)()
++            html = str(form[""user""])
++
++            # Correct behavior: the matching user is rendered once, even though
++            # the join-based Q() matches it through multiple related rows.
++            self.assertEqual(html.count(f"">{allowed.username}</option>""), 1)
++            self.assertNotIn(f"">{filtered.username}</option>"", html)
++        finally:
++            with connection.schema_editor() as editor:
++                editor.delete_model(Source)
+"
+django__django-13447,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-13447.py b/tests/test_repro_agent_django__django-13447.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13447.py
+@@ -0,0 +1,34 @@
++from django.contrib import admin
++from django.contrib.auth.models import User
++from django.test import RequestFactory, TestCase, override_settings
++from django.urls import path
++
++site = admin.AdminSite(name=""test_adminsite"")
++site.register(User)
++
++urlpatterns = [
++    path(""test_admin/admin/"", site.urls),
++]
++
++
++@override_settings(ROOT_URLCONF=__name__)
++class BuildAppDictRegressionTest(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        cls.superuser = User.objects.create_superuser(
++            username=""super"",
++            password=""secret"",
++            email=""super@example.com"",
++        )
++
++    def setUp(self):
++        self.request_factory = RequestFactory()
++
++    def test_build_app_dict_exposes_real_model_class(self):
++        request = self.request_factory.get(""/test_admin/admin/"")
++        request.user = self.superuser
++
++        app_dict = site.build_app_dict(request)
++
++        self.assertIn(""auth"", app_dict)
++        self.assertIs(app_dict[""auth""][""models""][0][""model""], User)
+"
+django__django-13590,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-13590.py b/tests/test_repro_agent_django__django-13590.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13590.py
+@@ -0,0 +1,41 @@
++from collections import namedtuple
++
++from django.db import connection, models
++from django.test import TransactionTestCase
++
++
++class RangeLookupNamedTupleTests(TransactionTestCase):
++    available_apps = []
++
++    def test_range_lookup_accepts_namedtuple_rhs(self):
++        class Company(models.Model):
++            name = models.CharField(max_length=100)
++            num_employees = models.IntegerField()
++
++            class Meta:
++                app_label = ""repro_agent_django__django_13590""
++
++        with connection.schema_editor() as editor:
++            editor.create_model(Company)
++
++        try:
++            Company.objects.bulk_create(
++                [
++                    Company(name=""Too Small Ltd"", num_employees=10),
++                    Company(name=""Mid One Ltd"", num_employees=20),
++                    Company(name=""Mid Two Ltd"", num_employees=30),
++                    Company(name=""Upper Ltd"", num_employees=40),
++                    Company(name=""Too Large Ltd"", num_employees=50),
++                ]
++            )
++
++            Bounds = namedtuple(""Bounds"", ""near far"")
++            queryset = Company.objects.filter(num_employees__range=Bounds(20, 40))
++
++            self.assertSequenceEqual(
++                list(queryset.order_by(""num_employees"").values_list(""name"", flat=True)),
++                [""Mid One Ltd"", ""Mid Two Ltd"", ""Upper Ltd""],
++            )
++        finally:
++            with connection.schema_editor() as editor:
++                editor.delete_model(Company)
+"

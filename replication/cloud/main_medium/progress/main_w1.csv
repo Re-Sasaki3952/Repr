@@ -744,3 +744,136 @@ index 0000000..e69de29
 +        self.assertEqual(migration.operations[1].order_with_respect_to, ""look"")
 +        self.assertEqual(migration.operations[2].index.fields, [""look"", ""_order""])
 "
+django__django-13401,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-13401.py b/tests/test_repro_agent_django__django-13401.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13401.py
+@@ -0,0 +1,30 @@
++from django.db import models
++from django.test import SimpleTestCase
++from django.test.utils import isolate_apps
++
++
++class AbstractFieldEqualityTests(SimpleTestCase):
++    @isolate_apps()
++    def test_abstract_model_fields_from_different_subclasses_are_not_equal(self):
++        class A(models.Model):
++            myfield = models.IntegerField()
++
++            class Meta:
++                abstract = True
++                app_label = ""repro""
++
++        class B(A):
++            class Meta:
++                app_label = ""repro""
++
++        class C(A):
++            class Meta:
++                app_label = ""repro""
++
++        field_b = B._meta.get_field(""myfield"")
++        field_c = C._meta.get_field(""myfield"")
++
++        self.assertIs(field_b.model, B)
++        self.assertIs(field_c.model, C)
++        self.assertNotEqual(field_b, field_c)
++        self.assertEqual(len({field_b, field_c}), 2)
+"
+django__django-13551,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-13551.py b/tests/test_repro_agent_django__django-13551.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13551.py
+@@ -0,0 +1,25 @@
++from django.contrib.auth.models import User
++from django.contrib.auth.tokens import PasswordResetTokenGenerator
++from django.test import TestCase
++
++
++class PasswordResetTokenGeneratorRegressionTest(TestCase):
++    def test_password_reset_token_invalidated_when_user_email_changes(self):
++        """"""
++        A password reset token should become invalid if the user's email
++        changes after the token is issued.
++        """"""
++        user = User.objects.create_user(
++            username=""tokentestuser"",
++            email=""foo@example.com"",
++            password=""testpw"",
++        )
++        generator = PasswordResetTokenGenerator()
++        token = generator.make_token(user)
++
++        # Change only the email address; password and last_login remain unchanged.
++        user.email = ""bar@example.com""
++        user.save(update_fields=[""email""])
++        user.refresh_from_db()
++
++        self.assertFalse(generator.check_token(user, token))
+"
+django__django-13710,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-13710.py b/tests/test_repro_agent_django__django-13710.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-13710.py
+@@ -0,0 +1,57 @@
++import sys
++from pathlib import Path
++
++from django.apps import apps
++from django.conf import settings
++from django.contrib.admin import ModelAdmin, TabularInline
++from django.contrib.auth.models import User
++from django.test import RequestFactory, TestCase, override_settings
++from django.urls import reverse
++
++# Make the test app importable when this file is run as a standalone module.
++TESTS_DIR = Path(__file__).resolve().parent
++if str(TESTS_DIR) not in sys.path:
++    sys.path.insert(0, str(TESTS_DIR))
++
++# Ensure the admin_inlines test app is installed before the test database is set up.
++if 'admin_inlines' not in settings.INSTALLED_APPS:
++    settings.INSTALLED_APPS = list(settings.INSTALLED_APPS) + ['admin_inlines']
++    apps.set_installed_apps(settings.INSTALLED_APPS)
++
++from admin_inlines.admin import site as admin_site
++from admin_inlines.models import ProfileCollection, VerboseNameProfile
++
++
++@override_settings(ROOT_URLCONF='admin_inlines.urls')
++class TestInlineVerboseNamePlural(TestCase):
++    factory = RequestFactory()
++
++    @classmethod
++    def setUpTestData(cls):
++        cls.superuser = User.objects.create_superuser(
++            username='super',
++            email='super@example.com',
++            password='secret',
++        )
++
++    def test_inline_verbose_name_plural_defaults_to_verbose_name(self):
++        class CustomVerboseNameProfileInline(TabularInline):
++            model = VerboseNameProfile
++            verbose_name = 'Custom name'
++            # verbose_name_plural intentionally omitted.
++
++        class ProfileCollectionAdmin(ModelAdmin):
++            inlines = [CustomVerboseNameProfileInline]
++
++        modeladmin = ProfileCollectionAdmin(ProfileCollection, admin_site)
++
++        obj = ProfileCollection.objects.create()
++        url = reverse('admin:admin_inlines_profilecollection_change', args=(obj.pk,))
++        request = self.factory.get(url)
++        request.user = self.superuser
++
++        response = modeladmin.changeform_view(request, str(obj.pk))
++
++        self.assertContains(response, '<h2>Custom names</h2>')
++        self.assertContains(response, 'Add another Custom name')
++        self.assertNotContains(response, '<h2>Model with verbose name onlys</h2>')
+"
