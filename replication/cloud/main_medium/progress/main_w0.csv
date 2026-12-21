@@ -1157,3 +1157,187 @@ index 0000000..e69de29
 +        self.assertIn(""related_name"", error_text)
 +        self.assertIn(""symmetrical"", error_text)
 "
+django__django-14855,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-14855.py b/tests/test_repro_agent_django__django-14855.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-14855.py
+@@ -0,0 +1,70 @@
++import sys
++import types
++
++from django.contrib import admin
++from django.contrib.auth.admin import UserAdmin
++from django.contrib.auth.models import User
++from django.db import models
++from django.test import TestCase, override_settings
++from django.urls import clear_url_caches, path, reverse
++
++
++class ReadOnlyRelated(models.Model):
++    user = models.ForeignKey(User, models.CASCADE)
++    name = models.CharField(max_length=20)
++
++    class Meta:
++        app_label = 'auth'
++        db_table = 'auth_readonly_related_14855'
++
++    def __str__(self):
++        return self.name
++
++
++class ReadOnlyRelatedAdmin(admin.ModelAdmin):
++    readonly_fields = ('user',)
++
++
++custom_site = admin.AdminSite(name='namespaced_admin')
++if not custom_site.is_registered(User):
++    custom_site.register(User, UserAdmin)
++custom_site.register(ReadOnlyRelated, ReadOnlyRelatedAdmin)
++
++if not admin.site.is_registered(User):
++    admin.site.register(User, UserAdmin)
++
++urlpatterns_module = types.ModuleType('repro_agent_urls_14855')
++urlpatterns_module.urlpatterns = [
++    path('admin/', admin.site.urls),
++    path('custom-admin/', custom_site.urls),
++]
++sys.modules['repro_agent_urls_14855'] = urlpatterns_module
++clear_url_caches()
++
++
++@override_settings(ROOT_URLCONF='repro_agent_urls_14855')
++class ReadonlyForeignKeyCustomAdminSiteRegressionTest(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        cls.superuser = User.objects.create_superuser(
++            username='super',
++            password='secret',
++            email='super@example.com',
++        )
++
++    def setUp(self):
++        self.client.force_login(self.superuser)
++
++    def test_readonly_foreignkey_link_uses_custom_admin_site_namespace(self):
++        obj = ReadOnlyRelated.objects.create(user=self.superuser, name='example')
++
++        response = self.client.get(
++            reverse('namespaced_admin:auth_readonlyrelated_change', args=(obj.pk,))
++        )
++
++        user_url = reverse('namespaced_admin:auth_user_change', args=(self.superuser.pk,))
++        self.assertContains(
++            response,
++            '<div class=""readonly""><a href=""%s"">super</a></div>' % user_url,
++            html=True,
++        )
+"
+django__django-14999,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-14999.py b/tests/test_repro_agent_django__django-14999.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-14999.py
+@@ -0,0 +1,52 @@
++from django.db import connection, migrations, models
++from django.db.migrations.state import ModelState, ProjectState
++from django.test import TransactionTestCase
++
++
++class RenameModelDbTableNoopTests(TransactionTestCase):
++    # Any non-None value avoids the test runner's ""available_apps"" guard.
++    # We don't depend on installed app data for this regression test.
++    available_apps = []
++
++    def test_rename_model_with_explicit_db_table_is_database_noop(self):
++        app_label = ""test_rename_model_db_table_noop""
++
++        from_state = ProjectState()
++        from_state.add_model(
++            ModelState(
++                app_label,
++                ""Pony"",
++                fields=[
++                    (""id"", models.AutoField(primary_key=True)),
++                ],
++                options={
++                    ""db_table"": ""pony_foo"",
++                },
++            )
++        )
++        from_state.add_model(
++            ModelState(
++                app_label,
++                ""Rider"",
++                fields=[
++                    (""id"", models.AutoField(primary_key=True)),
++                    (""pony"", models.ForeignKey(""Pony"", models.CASCADE)),
++                ],
++            )
++        )
++
++        to_state = from_state.clone()
++        operation = migrations.RenameModel(""Pony"", ""Horse"")
++        operation.state_forwards(app_label, to_state)
++
++        self.assertIn((app_label, ""horse""), to_state.models)
++        self.assertNotIn((app_label, ""pony""), to_state.models)
++        self.assertEqual(
++            to_state.models[(app_label, ""rider"")].fields[""pony""].remote_field.model,
++            f""{app_label}.Horse"",
++        )
++
++        with connection.schema_editor(collect_sql=True) as editor:
++            operation.database_forwards(app_label, editor, from_state, to_state)
++
++        self.assertEqual(editor.collected_sql, [])
+"
+django__django-15213,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15213.py b/tests/test_repro_agent_django__django-15213.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15213.py
+@@ -0,0 +1,17 @@
++from django.contrib.contenttypes.models import ContentType
++from django.db.models import BooleanField, ExpressionWrapper, Q
++from django.test import TestCase, skipUnlessDBFeature
++
++
++class ExpressionWrapperNegatedEmptyQTests(TestCase):
++    @classmethod
++    def setUpTestData(cls):
++        ContentType.objects.create(app_label='repro_app', model='repromodel')
++
++    @skipUnlessDBFeature('supports_boolean_expr_in_select_clause')
++    def test_expressionwrapper_negated_empty_q_in_select_clause(self):
++        qs = ContentType.objects.annotate(
++            foo=ExpressionWrapper(~Q(pk__in=[]), output_field=BooleanField()),
++        ).order_by('pk').values_list('foo', flat=True)
++
++        self.assertSequenceEqual(list(qs), [True] * ContentType.objects.count())
+"
+django__django-15347,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15347.py b/tests/test_repro_agent_django__django-15347.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15347.py
+@@ -0,0 +1,17 @@
++import json
++
++from django.contrib.messages import constants
++from django.contrib.messages.storage.base import Message
++from django.contrib.messages.storage.cookie import MessageDecoder, MessageEncoder
++from django.test import SimpleTestCase
++
++
++class MessagesExtraTagsSerializationTests(SimpleTestCase):
++    def test_empty_string_extra_tags_round_trip_preserved(self):
++        message = Message(constants.INFO, ""Here is a message"", extra_tags="""")
++        encoded = MessageEncoder().encode(message)
++        decoded = json.loads(encoded, cls=MessageDecoder)
++
++        self.assertEqual(decoded.level, constants.INFO)
++        self.assertEqual(decoded.message, ""Here is a message"")
++        self.assertEqual(decoded.extra_tags, """")
+"

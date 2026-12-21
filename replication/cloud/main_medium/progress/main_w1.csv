@@ -1426,3 +1426,80 @@ index 0000000..e69de29
 +            '<script type=""application/json"">{""a"": ""custom""}</script>',
 +        )
 "
+django__django-15819,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-15819.py b/tests/test_repro_agent_django__django-15819.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15819.py
+@@ -0,0 +1,41 @@
++from io import StringIO
++
++from django.core.management import call_command
++from django.db import connection
++from django.test import TestCase, skipUnlessDBFeature
++
++
++class InspectDBRelatedNameRegressionTests(TestCase):
++    @skipUnlessDBFeature(""can_introspect_foreign_keys"")
++    def test_inspectdb_generates_related_name_for_duplicate_foreign_keys(self):
++        table_name = ""inspectdb_same_target_fk""
++
++        with connection.cursor() as cursor:
++            cursor.execute(
++                f""""""
++                CREATE TABLE {table_name} (
++                    id integer PRIMARY KEY AUTOINCREMENT,
++                    left_id integer NOT NULL REFERENCES inspectdb_people(id),
++                    right_id integer NOT NULL REFERENCES inspectdb_people(id)
++                )
++                """"""
++            )
++
++        try:
++            out = StringIO()
++            call_command(""inspectdb"", table_name, stdout=out)
++            output = out.getvalue()
++
++            self.assertIn(
++                ""left = models.ForeignKey('InspectdbPeople', models.DO_NOTHING, ""
++                ""related_name='left')"",
++                output,
++            )
++            self.assertIn(
++                ""right = models.ForeignKey('InspectdbPeople', models.DO_NOTHING, ""
++                ""related_name='right')"",
++                output,
++            )
++        finally:
++            with connection.cursor() as cursor:
++                cursor.execute(f""DROP TABLE IF EXISTS {table_name}"")
+"
+django__django-15996,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-15996.py b/tests/test_repro_agent_django__django-15996.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15996.py
+@@ -0,0 +1,22 @@
++import re
++
++from django.db import models
++from django.db.migrations.writer import MigrationWriter
++from django.test import SimpleTestCase
++
++
++class RegressionTests(SimpleTestCase):
++    def test_integerfield_default_with_combined_regex_flags(self):
++        field = models.IntegerField(default=re.UNICODE | re.IGNORECASE)
++
++        serialized, imports = MigrationWriter.serialize(field)
++
++        self.assertEqual(
++            serialized,
++            ""models.IntegerField(default=re.RegexFlag['UNICODE'] | ""
++            ""re.RegexFlag['IGNORECASE'])"",
++        )
++        self.assertEqual(
++            imports,
++            {""from django.db import models"", ""import re""},
++        )
+"
