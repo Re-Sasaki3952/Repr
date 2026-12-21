@@ -1,0 +1,30 @@
+2026-12-20 17:09:32,275 - WARNING - Starting evaluation at 1797786572.275569
+2026-12-20 17:09:32,412 - INFO - Creating container for sympy__sympy-23262...
+2026-12-20 17:09:32,428 - INFO - Container for sympy__sympy-23262 created: 1697474303bf608d17938e1fb3b41c0f792c2404a6e4911b8a25d8677e9657fa
+2026-12-20 17:09:32,518 - INFO - Container for sympy__sympy-23262 started: 1697474303bf608d17938e1fb3b41c0f792c2404a6e4911b8a25d8677e9657fa
+2026-12-20 17:09:32,853 - INFO - Git diff before:
+
+2026-12-20 17:09:32,854 - INFO - Eval script for sympy__sympy-23262 written to eval.sh, now applying to container...
+2026-12-20 17:09:36,737 - INFO - Test output for sympy__sympy-23262 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-23262/test_output.txt
+2026-12-20 17:09:36,793 - INFO - Git diff after:
+diff --git a/sympy/utilities/lambdify.py b/sympy/utilities/lambdify.py
+index da67263b19..9634c5ecbd 100644
+--- a/sympy/utilities/lambdify.py
++++ b/sympy/utilities/lambdify.py
+@@ -956,9 +956,9 @@ def _recursive_to_string(doprint, arg):
+         return doprint(arg)
+     elif iterable(arg):
+         if isinstance(arg, list):
+-            left, right = "[]"
++            left, right = "[", "]"
+         elif isinstance(arg, tuple):
+-            left, right = "()"
++            left, right = "(", ",)"
+         else:
+             raise NotImplementedError("unhandled type: %s, %s" % (type(arg), arg))
+         return left +', '.join(_recursive_to_string(doprint, e) for e in arg) + right
+2026-12-20 17:09:36,793 - INFO - Git diff changed after running eval script
+2026-12-20 17:09:36,793 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.b5e7d69ff7fd19f7de4fc5.140197555944336...
+2026-12-20 17:09:51,931 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.b5e7d69ff7fd19f7de4fc5.140197555944336...
+2026-12-20 17:09:51,986 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.b5e7d69ff7fd19f7de4fc5.140197555944336 removed.
+2026-12-20 17:09:51,987 - WARNING - End of eval at 1797786591.987041

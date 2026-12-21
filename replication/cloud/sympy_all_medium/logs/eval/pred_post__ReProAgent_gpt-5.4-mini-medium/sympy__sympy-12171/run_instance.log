@@ -1,0 +1,36 @@
+2026-12-20 15:22:50,377 - WARNING - Starting evaluation at 1797780170.3779473
+2026-12-20 15:22:50,552 - INFO - Creating container for sympy__sympy-12171...
+2026-12-20 15:22:50,574 - INFO - Container for sympy__sympy-12171 created: 6cd68d55ff85c0d5276174f3c6ca72450e60c8076f3156bcf2a253077e888467
+2026-12-20 15:22:50,668 - INFO - Container for sympy__sympy-12171 started: 6cd68d55ff85c0d5276174f3c6ca72450e60c8076f3156bcf2a253077e888467
+2026-12-20 15:22:50,878 - INFO - Git diff before:
+
+2026-12-20 15:22:50,879 - INFO - Eval script for sympy__sympy-12171 written to eval.sh, now applying to container...
+2026-12-20 15:22:54,520 - INFO - Test output for sympy__sympy-12171 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-12171/test_output.txt
+2026-12-20 15:22:54,578 - INFO - Git diff after:
+diff --git a/sympy/printing/mathematica.py b/sympy/printing/mathematica.py
+index 4c2ffd81e1..ef61abb6af 100644
+--- a/sympy/printing/mathematica.py
++++ b/sympy/printing/mathematica.py
+@@ -109,6 +109,9 @@ def _print_Integral(self, expr):
+     def _print_Sum(self, expr):
+         return "Hold[Sum[" + ', '.join(self.doprint(a) for a in expr.args) + "]]"
+ 
++    def _print_Derivative(self, expr):
++        return "Hold[D[" + ', '.join(self.doprint(a) for a in expr.args) + "]]"
++
+ 
+ def mathematica_code(expr, **settings):
+     r"""Converts an expr to a string of the Wolfram Mathematica code
+2026-12-20 15:22:54,578 - INFO - Git diff changed after running eval script
+2026-12-20 15:22:54,578 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.2450efe1261f8ee0bd33e1.140489034826240...
+2026-12-20 15:23:09,759 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.2450efe1261f8ee0bd33e1.140489034826240...
+2026-12-20 15:23:09,805 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.2450efe1261f8ee0bd33e1.140489034826240 removed.
+2026-12-20 15:23:09,805 - WARNING - End of eval at 1797780189.8051999
+2026-12-20 16:25:23,913 - WARNING - Starting evaluation at 1797783923.9133632
+2026-12-20 16:25:23,920 - WARNING - Starting evaluation at 1797783923.920798
+2026-12-20 16:25:23,927 - WARNING - Starting evaluation at 1797783923.9271212
+2026-12-20 16:25:23,933 - WARNING - Starting evaluation at 1797783923.9332383
+2026-12-20 16:25:23,939 - WARNING - Starting evaluation at 1797783923.9391885
+2026-12-20 17:16:12,760 - INFO - Grading answer for sympy__sympy-12171...
+2026-12-20 17:16:12,762 - INFO - report: {'sympy__sympy-12171': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'coverage_pred': None, 'coverage_gold': None, 'coverage_base': None, 'coverage_delta_pred': None, 'coverage_delta_gold': None, 'added_f2p': 0, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_pred': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': ['test_mathematica_code_derivative_and_float_scientific_notation'], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_Derivative'], 'PASS_TO_PASS': ['test_Rational', 'test_containers', 'test_Integral', 'test_Mul', 'test_Integer', 'test_constants', 'test_Pow', 'test_Sum', 'test_Function'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for sympy__sympy-12171: resolved: False

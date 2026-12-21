@@ -1,0 +1,38 @@
+2026-12-20 15:31:25,229 - WARNING - Starting evaluation at 1797780685.229589
+2026-12-20 15:31:25,379 - INFO - Creating container for sympy__sympy-13471...
+2026-12-20 15:31:25,403 - INFO - Container for sympy__sympy-13471 created: c7032ec2d5154cdb72296a229af09760aa800ffebc85d256c88e80a23509f5e7
+2026-12-20 15:31:25,493 - INFO - Container for sympy__sympy-13471 started: c7032ec2d5154cdb72296a229af09760aa800ffebc85d256c88e80a23509f5e7
+2026-12-20 15:31:25,762 - INFO - Git diff before:
+
+2026-12-20 15:31:25,762 - INFO - Eval script for sympy__sympy-13471 written to eval.sh, now applying to container...
+2026-12-20 15:31:30,457 - INFO - Test output for sympy__sympy-13471 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-13471/test_output.txt
+2026-12-20 15:31:30,526 - INFO - Git diff after:
+diff --git a/sympy/core/numbers.py b/sympy/core/numbers.py
+index 7bc96e68eb..cacba9eb29 100644
+--- a/sympy/core/numbers.py
++++ b/sympy/core/numbers.py
+@@ -1042,6 +1042,11 @@ def __new__(cls, num, dps=None, prec=None, precision=None):
+                 # it's a hexadecimal (coming from a pickled object)
+                 # assume that it is in standard form
+                 num = list(num)
++                # If we're loading an object pickled in Python 2 into
++                # Python 3, we may need to strip a tailing 'L' because
++                # of a shim for int on Python 3, see issue #13470.
++                if num[1].endswith('L'):
++                    num[1] = num[1][:-1]
+                 num[1] = long(num[1], 16)
+                 _mpf_ = tuple(num)
+             else:
+2026-12-20 15:31:30,527 - INFO - Git diff changed after running eval script
+2026-12-20 15:31:30,527 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.1b86e34f8b6f00160dba81.140489021119312...
+2026-12-20 15:31:45,673 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.1b86e34f8b6f00160dba81.140489021119312...
+2026-12-20 15:31:45,717 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.1b86e34f8b6f00160dba81.140489021119312 removed.
+2026-12-20 15:31:45,717 - WARNING - End of eval at 1797780705.717776
+2026-12-20 16:25:24,073 - WARNING - Starting evaluation at 1797783924.0731544
+2026-12-20 16:25:24,078 - WARNING - Starting evaluation at 1797783924.0787928
+2026-12-20 16:25:24,084 - WARNING - Starting evaluation at 1797783924.0844367
+2026-12-20 16:25:24,090 - WARNING - Starting evaluation at 1797783924.0901241
+2026-12-20 16:25:24,096 - WARNING - Starting evaluation at 1797783924.096349
+2026-12-20 17:16:12,808 - INFO - Grading answer for sympy__sympy-13471...
+2026-12-20 17:16:12,819 - INFO - report: {'sympy__sympy-13471': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 1.0, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 1.0, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_pred': {'FAIL_TO_PASS': ['test_pickle_float_expression_py2_to_py3_roundtrip'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_Float_from_tuple'], 'PASS_TO_PASS': ['test_issue_3692', 'test_Div_By_Zero', 'test_Float_RealElement', 'test_dont_accept_str', 'test_powers_Integer', 'test_invert_numbers', 'test_mod_inverse', 'test_Float_idempotence', 'test_mod', 'test_Integer_precision', 'test_float_mpf', 'test_real_bug', 'test_Integer_new', 'test_Number_new', 'test_NaN', 'test_abs1', 'test_issue_3321', 'test_comp', 'test_isqrt', 'test_mpf_norm', 'test_pi_Pi', 'test_NumberSymbol_comparison', 'test_igcd2', 'test_IntegerInteger', 'test_Mul_Infinity_Zero', 'test_issue_4107', 'test_issue_3423', 'test_issue_3449', 'test_Float', 'test_powers_Rational', 'test_integers_cache', 'test_Infinity_2', 'test_Float_eq', 'test_Rational_gcd_lcm_cofactors', 'test_issue_7742', 'test_Catalan_EulerGamma_prec', 'test_seterr', 'test_issue_6640', 'test_Float_eval', 'test_Rational_factors', 'test_bug_sqrt', 'test_Float_default_to_highprec_from_str', 'test_issue_4172', 'test_Float_gcd_lcm_cofactors', 'test_divmod', 'test_comparisons_with_unknown_type', 'test_issue_9491', 'test_igcdex', 'test_Rational_cmp', 'test_issue_6349', 'test_as_content_primitive', 'test_igcd', 'test_Rational_new', 'test_hashing_sympy_integers', 'test_issue_10063', 'test_special_numbers', 'test_issue_10020', 'test_Integer_factors', 'test_int_NumberSymbols', 'test_issue_4122', 'test_GoldenRatio_expand', 'test_golden_ratio_rewrite_as_sqrt', 'test_simplify_AlgebraicNumber', 'test_powers_Float', 'test_relational', 'test_long', 'test_accept_int', 'test_Rational_int', 'test_latex', 'test_zoo', 'test_ilcm', 'test_Float_issue_2107', 'test_no_len', 'test_igcd_lehmer', 'test_powers', 'test_integer_nthroot_overflow', 'test_Infinity_inequations', 'test_int', 'test_conversion_to_mpmath', 'test_Infinity', 'test_Integer_as_index', 'test_issue_4611'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for sympy__sympy-13471: resolved: True

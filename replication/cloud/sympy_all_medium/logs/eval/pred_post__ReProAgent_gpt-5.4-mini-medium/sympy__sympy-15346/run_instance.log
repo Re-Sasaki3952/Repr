@@ -1,0 +1,36 @@
+2026-12-20 15:48:46,283 - WARNING - Starting evaluation at 1797781726.2830472
+2026-12-20 15:48:46,419 - INFO - Creating container for sympy__sympy-15346...
+2026-12-20 15:48:46,439 - INFO - Container for sympy__sympy-15346 created: a3f6f4ad787f44b6de25eaa0174dd38b1313a5e11731ec1531af1445d525bfea
+2026-12-20 15:48:46,533 - INFO - Container for sympy__sympy-15346 started: a3f6f4ad787f44b6de25eaa0174dd38b1313a5e11731ec1531af1445d525bfea
+2026-12-20 15:48:46,804 - INFO - Git diff before:
+
+2026-12-20 15:48:46,804 - INFO - Eval script for sympy__sympy-15346 written to eval.sh, now applying to container...
+2026-12-20 15:48:51,739 - INFO - Test output for sympy__sympy-15346 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-15346/test_output.txt
+2026-12-20 15:48:51,789 - INFO - Git diff after:
+diff --git a/sympy/simplify/trigsimp.py b/sympy/simplify/trigsimp.py
+index 8ba346adbe..032d6175c6 100644
+--- a/sympy/simplify/trigsimp.py
++++ b/sympy/simplify/trigsimp.py
+@@ -1143,8 +1143,8 @@ def _futrig(e, **kwargs):
+         lambda x: _eapply(factor, x, trigs),
+         TR14,  # factored powers of identities
+         [identity, lambda x: _eapply(_mexpand, x, trigs)],
+-        TRmorrie,
+         TR10i,  # sin-cos products > sin-cos of sums
++        TRmorrie,
+         [identity, TR8],  # sin-cos products -> sin-cos of sums
+         [identity, lambda x: TR2i(TR2(x))],  # tan -> sin-cos -> tan
+         [
+2026-12-20 15:48:51,789 - INFO - Git diff changed after running eval script
+2026-12-20 15:48:51,789 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.86dbb918cd38e94c75046e.140489019269120...
+2026-12-20 15:49:06,928 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.86dbb918cd38e94c75046e.140489019269120...
+2026-12-20 15:49:06,986 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.86dbb918cd38e94c75046e.140489019269120 removed.
+2026-12-20 15:49:06,986 - WARNING - End of eval at 1797781746.9861996
+2026-12-20 16:25:24,377 - WARNING - Starting evaluation at 1797783924.377621
+2026-12-20 16:25:24,384 - WARNING - Starting evaluation at 1797783924.3844266
+2026-12-20 16:25:24,390 - WARNING - Starting evaluation at 1797783924.3909142
+2026-12-20 16:25:24,397 - WARNING - Starting evaluation at 1797783924.397555
+2026-12-20 16:25:24,404 - WARNING - Starting evaluation at 1797783924.4043179
+2026-12-20 17:16:12,922 - INFO - Grading answer for sympy__sympy-15346...
+2026-12-20 17:16:12,926 - INFO - report: {'sympy__sympy-15346': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 1.0, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 1.0, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_pred': {'FAIL_TO_PASS': ['test_issue_15346'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_issue_15129_trigsimp_methods'], 'PASS_TO_PASS': ['test_trigsimp1a', 'test_issue_4373', 'test_Piecewise', 'test_issue_4280', 'test_trigsimp3', 'test_trigsimp_issue_2515', 'test_issue_4775', 'test_trigsimp_groebner', 'test_trigsimp_issue_3826', 'test_issue_4661', 'test_issue_3210', 'test_exptrigsimp', 'test_issue_5948', 'test_hyperbolic_simp', 'test_issue_4494', 'test_trigsimp_issue_4032', 'test_issue_2827_trigsimp_methods', 'test_trigsimp1', 'test_trigsimp_issue_7761', 'test_trigsimp2', 'test_trigsimp_issues', 'test_trigsimp_noncommutative', 'test_powsimp_on_numbers'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for sympy__sympy-15346: resolved: True

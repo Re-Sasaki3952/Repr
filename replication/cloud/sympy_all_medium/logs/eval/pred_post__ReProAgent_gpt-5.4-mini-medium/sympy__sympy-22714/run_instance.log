@@ -1,0 +1,27 @@
+2026-12-20 17:04:35,985 - WARNING - Starting evaluation at 1797786275.98564
+2026-12-20 17:04:36,109 - INFO - Creating container for sympy__sympy-22714...
+2026-12-20 17:04:36,126 - INFO - Container for sympy__sympy-22714 created: b2b72862a01969a48c48fc347b1ab691a7bcdc030a65596dea3fc8fc184fa402
+2026-12-20 17:04:36,206 - INFO - Container for sympy__sympy-22714 started: b2b72862a01969a48c48fc347b1ab691a7bcdc030a65596dea3fc8fc184fa402
+2026-12-20 17:04:36,532 - INFO - Git diff before:
+
+2026-12-20 17:04:36,533 - INFO - Eval script for sympy__sympy-22714 written to eval.sh, now applying to container...
+2026-12-20 17:04:40,370 - INFO - Test output for sympy__sympy-22714 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-22714/test_output.txt
+2026-12-20 17:04:40,417 - INFO - Git diff after:
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+index 73c20334d0..11bad7ff9c 100644
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -152,7 +152,7 @@ def __new__(cls, *args, **kwargs):
+                         'warn' or 'ignore'.'''))
+         if any(coords[dim:]):
+             raise ValueError('Nonzero coordinates cannot be removed.')
+-        if any(a.is_number and im(a) for a in coords):
++        if any(a.is_number and im(a).is_zero is False for a in coords):
+             raise ValueError('Imaginary coordinates are not permitted.')
+         if not all(isinstance(a, Expr) for a in coords):
+             raise TypeError('Coordinates must be valid SymPy expressions.')
+2026-12-20 17:04:40,417 - INFO - Git diff changed after running eval script
+2026-12-20 17:04:40,417 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.a87153f4476fcc368ed5d3.140197555942464...
+2026-12-20 17:04:55,556 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.a87153f4476fcc368ed5d3.140197555942464...
+2026-12-20 17:04:55,614 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.a87153f4476fcc368ed5d3.140197555942464 removed.
+2026-12-20 17:04:55,614 - WARNING - End of eval at 1797786295.6148894

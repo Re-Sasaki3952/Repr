@@ -1,0 +1,36 @@
+2026-12-20 17:02:09,938 - WARNING - Starting evaluation at 1797786129.9383438
+2026-12-20 17:02:10,088 - INFO - Creating container for sympy__sympy-21847...
+2026-12-20 17:02:10,108 - INFO - Container for sympy__sympy-21847 created: 3ddf4b4fea3b476e0d1c8c82b59a041cfea8290fc4557651da1ac258e23545be
+2026-12-20 17:02:10,197 - INFO - Container for sympy__sympy-21847 started: 3ddf4b4fea3b476e0d1c8c82b59a041cfea8290fc4557651da1ac258e23545be
+2026-12-20 17:02:10,524 - INFO - Git diff before:
+
+2026-12-20 17:02:10,525 - INFO - Eval script for sympy__sympy-21847 written to eval.sh, now applying to container...
+2026-12-20 17:02:14,603 - INFO - Test output for sympy__sympy-21847 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-21847/test_output.txt
+2026-12-20 17:02:14,655 - INFO - Git diff after:
+diff --git a/sympy/polys/monomials.py b/sympy/polys/monomials.py
+index 0e84403307..d2cd3451e5 100644
+--- a/sympy/polys/monomials.py
++++ b/sympy/polys/monomials.py
+@@ -127,7 +127,7 @@ def itermonomials(variables, max_degrees, min_degrees=None):
+                 for variable in item:
+                     if variable != 1:
+                         powers[variable] += 1
+-                if max(powers.values()) >= min_degree:
++                if sum(powers.values()) >= min_degree:
+                     monomials_list_comm.append(Mul(*item))
+             yield from set(monomials_list_comm)
+         else:
+@@ -139,7 +139,7 @@ def itermonomials(variables, max_degrees, min_degrees=None):
+                 for variable in item:
+                     if variable != 1:
+                         powers[variable] += 1
+-                if max(powers.values()) >= min_degree:
++                if sum(powers.values()) >= min_degree:
+                     monomials_list_non_comm.append(Mul(*item))
+             yield from set(monomials_list_non_comm)
+     else:
+2026-12-20 17:02:14,655 - INFO - Git diff changed after running eval script
+2026-12-20 17:02:14,655 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.9fb7c0cf8c7aebaae127d9.140197555942512...
+2026-12-20 17:02:29,824 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.9fb7c0cf8c7aebaae127d9.140197555942512...
+2026-12-20 17:02:29,869 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.9fb7c0cf8c7aebaae127d9.140197555942512 removed.
+2026-12-20 17:02:29,869 - WARNING - End of eval at 1797786149.869942

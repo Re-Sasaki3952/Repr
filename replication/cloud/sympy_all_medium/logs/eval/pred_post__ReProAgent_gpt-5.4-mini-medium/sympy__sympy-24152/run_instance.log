@@ -1,0 +1,34 @@
+2026-12-20 17:11:46,798 - WARNING - Starting evaluation at 1797786706.7985485
+2026-12-20 17:11:46,944 - INFO - Creating container for sympy__sympy-24152...
+2026-12-20 17:11:46,966 - INFO - Container for sympy__sympy-24152 created: a0194051cb2b349215f826a6c0010dc5e6e1117aebccb58f0d9b041515968d42
+2026-12-20 17:11:47,065 - INFO - Container for sympy__sympy-24152 started: a0194051cb2b349215f826a6c0010dc5e6e1117aebccb58f0d9b041515968d42
+2026-12-20 17:11:47,403 - INFO - Git diff before:
+
+2026-12-20 17:11:47,403 - INFO - Eval script for sympy__sympy-24152 written to eval.sh, now applying to container...
+2026-12-20 17:11:52,397 - INFO - Test output for sympy__sympy-24152 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-24152/test_output.txt
+2026-12-20 17:11:52,461 - INFO - Git diff after:
+diff --git a/sympy/physics/quantum/tensorproduct.py b/sympy/physics/quantum/tensorproduct.py
+index 78accaf295..cc2e02f2ec 100644
+--- a/sympy/physics/quantum/tensorproduct.py
++++ b/sympy/physics/quantum/tensorproduct.py
+@@ -246,9 +246,12 @@ def _eval_expand_tensorproduct(self, **hints):
+             if isinstance(args[i], Add):
+                 for aa in args[i].args:
+                     tp = TensorProduct(*args[:i] + (aa,) + args[i + 1:])
+-                    if isinstance(tp, TensorProduct):
+-                        tp = tp._eval_expand_tensorproduct()
+-                    add_args.append(tp)
++                    c_part, nc_part = tp.args_cnc()
++                    # Check for TensorProduct object: is the one object in nc_part, if any:
++                    # (Note: any other object type to be expanded must be added here)
++                    if len(nc_part) == 1 and isinstance(nc_part[0], TensorProduct):
++                        nc_part = (nc_part[0]._eval_expand_tensorproduct(), )
++                    add_args.append(Mul(*c_part)*Mul(*nc_part))
+                 break
+ 
+         if add_args:
+2026-12-20 17:11:52,461 - INFO - Git diff changed after running eval script
+2026-12-20 17:11:52,461 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.f94593936d7b6aefe97b95.140197555939728...
+2026-12-20 17:12:07,610 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.f94593936d7b6aefe97b95.140197555939728...
+2026-12-20 17:12:07,684 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.f94593936d7b6aefe97b95.140197555939728 removed.
+2026-12-20 17:12:07,684 - WARNING - End of eval at 1797786727.68491

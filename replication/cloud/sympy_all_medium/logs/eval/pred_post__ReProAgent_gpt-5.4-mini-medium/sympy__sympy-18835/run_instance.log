@@ -1,0 +1,62 @@
+2026-12-20 16:38:50,171 - WARNING - Starting evaluation at 1797784730.1717572
+2026-12-20 16:38:50,322 - INFO - Creating container for sympy__sympy-18835...
+2026-12-20 16:38:50,339 - INFO - Container for sympy__sympy-18835 created: da6069c5bfb3a1127496d76dbe4588a88fc3ede5224394979e40f876dbaac241
+2026-12-20 16:38:50,431 - INFO - Container for sympy__sympy-18835 started: da6069c5bfb3a1127496d76dbe4588a88fc3ede5224394979e40f876dbaac241
+2026-12-20 16:38:50,767 - INFO - Git diff before:
+
+2026-12-20 16:38:50,768 - INFO - Eval script for sympy__sympy-18835 written to eval.sh, now applying to container...
+2026-12-20 16:38:55,100 - INFO - Test output for sympy__sympy-18835 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-18835/test_output.txt
+2026-12-20 16:38:55,157 - INFO - Git diff after:
+diff --git a/sympy/utilities/iterables.py b/sympy/utilities/iterables.py
+index d96e76263b..764a699b9f 100644
+--- a/sympy/utilities/iterables.py
++++ b/sympy/utilities/iterables.py
+@@ -2088,8 +2088,13 @@ def has_variety(seq):
+ def uniq(seq, result=None):
+     """
+     Yield unique elements from ``seq`` as an iterator. The second
+-    parameter ``result``  is used internally; it is not necessary to pass
+-    anything for this.
++    parameter ``result``  is used internally; it is not necessary
++    to pass anything for this.
++
++    Note: changing the sequence during iteration will raise a
++    RuntimeError if the size of the sequence is known; if you pass
++    an iterator and advance the iterator you will change the
++    output of this routine but there will be no warning.
+ 
+     Examples
+     ========
+@@ -2106,15 +2111,27 @@ def uniq(seq, result=None):
+     >>> list(uniq([[1], [2, 1], [1]]))
+     [[1], [2, 1]]
+     """
++    try:
++        n = len(seq)
++    except TypeError:
++        n = None
++    def check():
++        # check that size of seq did not change during iteration;
++        # if n == None the object won't support size changing, e.g.
++        # an iterator can't be changed
++        if n is not None and len(seq) != n:
++            raise RuntimeError('sequence changed size during iteration')
+     try:
+         seen = set()
+         result = result or []
+         for i, s in enumerate(seq):
+             if not (s in seen or seen.add(s)):
+                 yield s
++                check()
+     except TypeError:
+         if s not in result:
+             yield s
++            check()
+             result.append(s)
+         if hasattr(seq, '__getitem__'):
+             for s in uniq(seq[i + 1:], result):
+2026-12-20 16:38:55,157 - INFO - Git diff changed after running eval script
+2026-12-20 16:38:55,157 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.bbe04f93d771e396628781.140197555931856...
+2026-12-20 16:39:10,286 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.bbe04f93d771e396628781.140197555931856...
+2026-12-20 16:39:10,333 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.bbe04f93d771e396628781.140197555931856 removed.
+2026-12-20 16:39:10,333 - WARNING - End of eval at 1797784750.3333845

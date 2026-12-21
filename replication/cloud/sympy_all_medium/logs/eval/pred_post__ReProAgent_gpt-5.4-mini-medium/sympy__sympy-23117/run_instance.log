@@ -1,0 +1,58 @@
+2026-12-20 17:07:26,297 - WARNING - Starting evaluation at 1797786446.2973628
+2026-12-20 17:07:26,464 - INFO - Creating container for sympy__sympy-23117...
+2026-12-20 17:07:26,490 - INFO - Container for sympy__sympy-23117 created: f87d129a4a6a8fcb56deaef3d0752b1bbfff24bbc72f1d2061ac88b26d5b9f91
+2026-12-20 17:07:26,584 - INFO - Container for sympy__sympy-23117 started: f87d129a4a6a8fcb56deaef3d0752b1bbfff24bbc72f1d2061ac88b26d5b9f91
+2026-12-20 17:07:26,905 - INFO - Git diff before:
+
+2026-12-20 17:07:26,905 - INFO - Eval script for sympy__sympy-23117 written to eval.sh, now applying to container...
+2026-12-20 17:07:31,042 - INFO - Test output for sympy__sympy-23117 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-23117/test_output.txt
+2026-12-20 17:07:31,093 - INFO - Git diff after:
+diff --git a/sympy/tensor/array/ndim_array.py b/sympy/tensor/array/ndim_array.py
+index 6490a655a4..8e6cd143c4 100644
+--- a/sympy/tensor/array/ndim_array.py
++++ b/sympy/tensor/array/ndim_array.py
+@@ -145,10 +145,12 @@ def __new__(cls, iterable, shape=None, **kwargs):
+ 
+     def _parse_index(self, index):
+         if isinstance(index, (SYMPY_INTS, Integer)):
+-            raise ValueError("Only a tuple index is accepted")
++            if index >= self._loop_size:
++                raise ValueError("Only a tuple index is accepted")
++            return index
+ 
+         if self._loop_size == 0:
+-            raise ValueError("Index not valide with an empty array")
++            raise ValueError("Index not valid with an empty array")
+ 
+         if len(index) != self._rank:
+             raise ValueError('Wrong number of array axes')
+@@ -194,6 +196,9 @@ def f(pointer):
+             if not isinstance(pointer, Iterable):
+                 return [pointer], ()
+ 
++            if len(pointer) == 0:
++                return [], (0,)
++
+             result = []
+             elems, shapes = zip(*[f(i) for i in pointer])
+             if len(set(shapes)) != 1:
+@@ -567,11 +572,11 @@ def _check_special_bounds(cls, flat_list, shape):
+ 
+     def _check_index_for_getitem(self, index):
+         if isinstance(index, (SYMPY_INTS, Integer, slice)):
+-            index = (index, )
++            index = (index,)
+ 
+         if len(index) < self.rank():
+-            index = tuple([i for i in index] + \
+-                          [slice(None) for i in range(len(index), self.rank())])
++            index = tuple(index) + \
++                          tuple(slice(None) for i in range(len(index), self.rank()))
+ 
+         if len(index) > self.rank():
+             raise ValueError('Dimension of index greater than rank of array')
+2026-12-20 17:07:31,093 - INFO - Git diff changed after running eval script
+2026-12-20 17:07:31,093 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.be1495abf19362ed24c254.140197555944624...
+2026-12-20 17:07:46,320 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.be1495abf19362ed24c254.140197555944624...
+2026-12-20 17:07:46,376 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.be1495abf19362ed24c254.140197555944624 removed.
+2026-12-20 17:07:46,376 - WARNING - End of eval at 1797786466.3761785

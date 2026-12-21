@@ -1,0 +1,32 @@
+2026-12-20 16:55:15,231 - WARNING - Starting evaluation at 1797785715.2309988
+2026-12-20 16:55:15,366 - INFO - Creating container for sympy__sympy-21171...
+2026-12-20 16:55:15,383 - INFO - Container for sympy__sympy-21171 created: 5f082bd8e038519ace4186e4f26e7ddcaeb9436ba2f0eb39a652efc9a0d13994
+2026-12-20 16:55:15,469 - INFO - Container for sympy__sympy-21171 started: 5f082bd8e038519ace4186e4f26e7ddcaeb9436ba2f0eb39a652efc9a0d13994
+2026-12-20 16:55:15,788 - INFO - Git diff before:
+
+2026-12-20 16:55:15,788 - INFO - Eval script for sympy__sympy-21171 written to eval.sh, now applying to container...
+2026-12-20 16:55:31,644 - INFO - Test output for sympy__sympy-21171 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-21171/test_output.txt
+2026-12-20 16:55:31,706 - INFO - Git diff after:
+diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py
+index 43f9e6ad8d..e9d404021e 100644
+--- a/sympy/printing/latex.py
++++ b/sympy/printing/latex.py
+@@ -1968,10 +1968,12 @@ def _print_DiracDelta(self, expr, exp=None):
+             tex = r"\left(%s\right)^{%s}" % (tex, exp)
+         return tex
+ 
+-    def _print_SingularityFunction(self, expr):
++    def _print_SingularityFunction(self, expr, exp=None):
+         shift = self._print(expr.args[0] - expr.args[1])
+         power = self._print(expr.args[2])
+         tex = r"{\left\langle %s \right\rangle}^{%s}" % (shift, power)
++        if exp is not None:
++            tex = r"{\left({\langle %s \rangle}^{%s}\right)}^{%s}" % (shift, power, exp)
+         return tex
+ 
+     def _print_Heaviside(self, expr, exp=None):
+2026-12-20 16:55:31,706 - INFO - Git diff changed after running eval script
+2026-12-20 16:55:31,706 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.aa981ee457e3f9ec9f58c8.140197555935552...
+2026-12-20 16:55:46,845 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.aa981ee457e3f9ec9f58c8.140197555935552...
+2026-12-20 16:55:46,905 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.aa981ee457e3f9ec9f58c8.140197555935552 removed.
+2026-12-20 16:55:46,905 - WARNING - End of eval at 1797785746.9054058

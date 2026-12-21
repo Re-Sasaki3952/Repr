@@ -1,0 +1,27 @@
+2026-12-20 17:14:16,485 - WARNING - Starting evaluation at 1797786856.4851322
+2026-12-20 17:14:16,617 - INFO - Creating container for sympy__sympy-24213...
+2026-12-20 17:14:16,639 - INFO - Container for sympy__sympy-24213 created: 9f6018468d8fe44fb90ad2f6804bc237451107bfbbc799083d3d7193d363ebc7
+2026-12-20 17:14:16,727 - INFO - Container for sympy__sympy-24213 started: 9f6018468d8fe44fb90ad2f6804bc237451107bfbbc799083d3d7193d363ebc7
+2026-12-20 17:14:17,043 - INFO - Git diff before:
+
+2026-12-20 17:14:17,043 - INFO - Eval script for sympy__sympy-24213 written to eval.sh, now applying to container...
+2026-12-20 17:14:21,377 - INFO - Test output for sympy__sympy-24213 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-24213/test_output.txt
+2026-12-20 17:14:21,429 - INFO - Git diff after:
+diff --git a/sympy/physics/units/unitsystem.py b/sympy/physics/units/unitsystem.py
+index a436880c4b..5705c821c2 100644
+--- a/sympy/physics/units/unitsystem.py
++++ b/sympy/physics/units/unitsystem.py
+@@ -175,7 +175,7 @@ def _collect_factor_and_dimension(self, expr):
+             for addend in expr.args[1:]:
+                 addend_factor, addend_dim = \
+                     self._collect_factor_and_dimension(addend)
+-                if dim != addend_dim:
++                if not self.get_dimension_system().equivalent_dims(dim, addend_dim):
+                     raise ValueError(
+                         'Dimension of "{}" is {}, '
+                         'but it should be {}'.format(
+2026-12-20 17:14:21,429 - INFO - Git diff changed after running eval script
+2026-12-20 17:14:21,429 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.9a9af76463774dc15433b5.140197555944720...
+2026-12-20 17:14:36,564 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.9a9af76463774dc15433b5.140197555944720...
+2026-12-20 17:14:36,626 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.9a9af76463774dc15433b5.140197555944720 removed.
+2026-12-20 17:14:36,627 - WARNING - End of eval at 1797786876.6270673

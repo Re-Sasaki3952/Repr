@@ -1,0 +1,27 @@
+2026-12-20 16:58:05,738 - WARNING - Starting evaluation at 1797785885.7382543
+2026-12-20 16:58:05,892 - INFO - Creating container for sympy__sympy-21612...
+2026-12-20 16:58:05,910 - INFO - Container for sympy__sympy-21612 created: ac7e3f291bfdad3adbd30dcb7920882bd341c2c29e7487f1362fb8b2e8e972df
+2026-12-20 16:58:06,015 - INFO - Container for sympy__sympy-21612 started: ac7e3f291bfdad3adbd30dcb7920882bd341c2c29e7487f1362fb8b2e8e972df
+2026-12-20 16:58:06,339 - INFO - Git diff before:
+
+2026-12-20 16:58:06,340 - INFO - Eval script for sympy__sympy-21612 written to eval.sh, now applying to container...
+2026-12-20 16:58:10,374 - INFO - Test output for sympy__sympy-21612 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-21612/test_output.txt
+2026-12-20 16:58:10,442 - INFO - Git diff after:
+diff --git a/sympy/printing/str.py b/sympy/printing/str.py
+index c3fdcdd435..3e4b7d1b19 100644
+--- a/sympy/printing/str.py
++++ b/sympy/printing/str.py
+@@ -333,7 +333,7 @@ def apow(i):
+                     b.append(apow(item))
+                 else:
+                     if (len(item.args[0].args) != 1 and
+-                            isinstance(item.base, Mul)):
++                            isinstance(item.base, (Mul, Pow))):
+                         # To avoid situations like #14160
+                         pow_paren.append(item)
+                     b.append(item.base)
+2026-12-20 16:58:10,442 - INFO - Git diff changed after running eval script
+2026-12-20 16:58:10,442 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.7049653f55d2036f56aa86.140197555937664...
+2026-12-20 16:58:25,594 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.7049653f55d2036f56aa86.140197555937664...
+2026-12-20 16:58:25,645 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.7049653f55d2036f56aa86.140197555937664 removed.
+2026-12-20 16:58:25,645 - WARNING - End of eval at 1797785905.645783

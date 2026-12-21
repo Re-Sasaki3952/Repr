@@ -1,0 +1,31 @@
+2026-12-20 17:04:08,640 - WARNING - Starting evaluation at 1797786248.6405156
+2026-12-20 17:04:08,812 - INFO - Creating container for sympy__sympy-22005...
+2026-12-20 17:04:08,835 - INFO - Container for sympy__sympy-22005 created: 02148dd94d273ba61568b33fb233f705d68e87880859703e6cb18deade902499
+2026-12-20 17:04:08,932 - INFO - Container for sympy__sympy-22005 started: 02148dd94d273ba61568b33fb233f705d68e87880859703e6cb18deade902499
+2026-12-20 17:04:09,259 - INFO - Git diff before:
+
+2026-12-20 17:04:09,259 - INFO - Eval script for sympy__sympy-22005 written to eval.sh, now applying to container...
+2026-12-20 17:04:13,303 - INFO - Test output for sympy__sympy-22005 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-22005/test_output.txt
+2026-12-20 17:04:13,358 - INFO - Git diff after:
+diff --git a/sympy/solvers/polysys.py b/sympy/solvers/polysys.py
+index b9809fd4e9..249b43536c 100644
+--- a/sympy/solvers/polysys.py
++++ b/sympy/solvers/polysys.py
+@@ -240,6 +240,12 @@ def _solve_reduced_system(system, gens, entry=False):
+ 
+         univariate = list(filter(_is_univariate, basis))
+ 
++        if len(basis) < len(gens):
++            raise NotImplementedError(filldedent('''
++                only zero-dimensional systems supported
++                (finite number of solutions)
++                '''))
++
+         if len(univariate) == 1:
+             f = univariate.pop()
+         else:
+2026-12-20 17:04:13,358 - INFO - Git diff changed after running eval script
+2026-12-20 17:04:13,358 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.b3f5cf77178b3e16dd7404.140197555941552...
+2026-12-20 17:04:28,518 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.b3f5cf77178b3e16dd7404.140197555941552...
+2026-12-20 17:04:28,574 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.b3f5cf77178b3e16dd7404.140197555941552 removed.
+2026-12-20 17:04:28,574 - WARNING - End of eval at 1797786268.5741296

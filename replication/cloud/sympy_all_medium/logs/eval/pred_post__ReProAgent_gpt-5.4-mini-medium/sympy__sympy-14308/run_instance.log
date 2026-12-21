@@ -1,0 +1,84 @@
+2026-12-20 15:39:56,540 - WARNING - Starting evaluation at 1797781196.5402956
+2026-12-20 15:39:56,707 - INFO - Creating container for sympy__sympy-14308...
+2026-12-20 15:39:56,726 - INFO - Container for sympy__sympy-14308 created: e8b9520ce2b419a6b85e9b03c50e96ddacb1cdd05a8522de6309f08229f2a8ee
+2026-12-20 15:39:56,829 - INFO - Container for sympy__sympy-14308 started: e8b9520ce2b419a6b85e9b03c50e96ddacb1cdd05a8522de6309f08229f2a8ee
+2026-12-20 15:39:57,108 - INFO - Git diff before:
+
+2026-12-20 15:39:57,108 - INFO - Eval script for sympy__sympy-14308 written to eval.sh, now applying to container...
+2026-12-20 15:40:03,087 - INFO - Test output for sympy__sympy-14308 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-14308/test_output.txt
+2026-12-20 15:40:03,138 - INFO - Git diff after:
+diff --git a/sympy/printing/pretty/pretty.py b/sympy/printing/pretty/pretty.py
+index 09e2b00735..9b8cd4a872 100644
+--- a/sympy/printing/pretty/pretty.py
++++ b/sympy/printing/pretty/pretty.py
+@@ -931,26 +931,49 @@ def _print_BasisDependent(self, expr):
+         #Fixing the newlines
+         lengths = []
+         strs = ['']
++        flag = []
+         for i, partstr in enumerate(o1):
++            flag.append(0)
+             # XXX: What is this hack?
+             if '\n' in partstr:
+                 tempstr = partstr
+                 tempstr = tempstr.replace(vectstrs[i], '')
+-                tempstr = tempstr.replace(u'\N{RIGHT PARENTHESIS UPPER HOOK}',
+-                                          u'\N{RIGHT PARENTHESIS UPPER HOOK}'
+-                                          + ' ' + vectstrs[i])
++                if u'\N{right parenthesis extension}' in tempstr:   # If scalar is a fraction
++                    for paren in range(len(tempstr)):
++                        flag[i] = 1
++                        if tempstr[paren] == u'\N{right parenthesis extension}':
++                            tempstr = tempstr[:paren] + u'\N{right parenthesis extension}'\
++                                         + ' '  + vectstrs[i] + tempstr[paren + 1:]
++                            break
++                elif u'\N{RIGHT PARENTHESIS LOWER HOOK}' in tempstr:
++                    flag[i] = 1
++                    tempstr = tempstr.replace(u'\N{RIGHT PARENTHESIS LOWER HOOK}',
++                                        u'\N{RIGHT PARENTHESIS LOWER HOOK}'
++                                        + ' ' + vectstrs[i])
++                else:
++                    tempstr = tempstr.replace(u'\N{RIGHT PARENTHESIS UPPER HOOK}',
++                                        u'\N{RIGHT PARENTHESIS UPPER HOOK}'
++                                        + ' ' + vectstrs[i])
+                 o1[i] = tempstr
++
+         o1 = [x.split('\n') for x in o1]
+-        n_newlines = max([len(x) for x in o1])
+-        for parts in o1:
+-            lengths.append(len(parts[0]))
++        n_newlines = max([len(x) for x in o1])  # Width of part in its pretty form
++
++        if 1 in flag:                           # If there was a fractional scalar
++            for i, parts in enumerate(o1):
++                if len(parts) == 1:             # If part has no newline
++                    parts.insert(0, ' ' * (len(parts[0])))
++                    flag[i] = 1
++
++        for i, parts in enumerate(o1):
++            lengths.append(len(parts[flag[i]]))
+             for j in range(n_newlines):
+                 if j+1 <= len(parts):
+                     if j >= len(strs):
+                         strs.append(' ' * (sum(lengths[:-1]) +
+                                            3*(len(lengths)-1)))
+-                    if j == 0:
+-                        strs[0] += parts[0] + ' + '
++                    if j == flag[i]:
++                        strs[flag[i]] += parts[flag[i]] + ' + '
+                     else:
+                         strs[j] += parts[j] + ' '*(lengths[-1] -
+                                                    len(parts[j])+
+2026-12-20 15:40:03,138 - INFO - Git diff changed after running eval script
+2026-12-20 15:40:03,138 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.7d49e69ce6e4d346bb7d1c.140489019270896...
+2026-12-20 15:40:18,284 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.7d49e69ce6e4d346bb7d1c.140489019270896...
+2026-12-20 15:40:18,330 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.7d49e69ce6e4d346bb7d1c.140489019270896 removed.
+2026-12-20 15:40:18,330 - WARNING - End of eval at 1797781218.3303177
+2026-12-20 16:25:24,192 - WARNING - Starting evaluation at 1797783924.1924443
+2026-12-20 16:25:24,199 - WARNING - Starting evaluation at 1797783924.1998446
+2026-12-20 16:25:24,207 - WARNING - Starting evaluation at 1797783924.2070057
+2026-12-20 16:25:24,213 - WARNING - Starting evaluation at 1797783924.2130406
+2026-12-20 16:25:24,235 - WARNING - Starting evaluation at 1797783924.2355556
+2026-12-20 17:16:12,866 - INFO - Grading answer for sympy__sympy-14308...
+2026-12-20 17:16:12,875 - INFO - report: {'sympy__sympy-14308': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'coverage_pred': 0.7142857142857143, 'coverage_gold': 0.9142857142857143, 'coverage_base': 0.0, 'coverage_delta_pred': 0.7142857142857143, 'coverage_delta_gold': 0.9142857142857143, 'added_f2p': 0, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_pred': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': ['test_vector_pretty_printing_multiline_basis_is_centered'], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_pretty_print_unicode', 'test_issue_12675'], 'PASS_TO_PASS': ['test_latex_printing', 'test_pretty_SetExpr', 'test_issue_6134', 'test_issue_6359', 'test_pretty_FourierSeries', 'test_pretty_Subs', 'test_pretty_limits', 'test_issue_6285', 'test_meijerg', 'test_pretty_piecewise', 'test_issue_9877', 'test_custom_names', 'test_pretty_Cycle', 'test_beta', 'test_pretty_product', 'test_MatrixExpressions', 'test_issue_6324', 'test_pprint', 'test_pretty_dotproduct', 'test_vector_expr_pretty_printing', 'test_upretty_greek', 'test_GoldenRatio', 'test_upretty_multiindex', 'test_pretty_sqrt', 'test_pretty_sqrt_longsymbol_no_sqrt_char', 'test_pretty_ImageSet', 'test_issue_5524', 'test_pretty_prec', 'test_ProductSet_paranthesis', 'test_negative_fractions', 'test_function_subclass_different_name', 'test_print_builtin_set', 'test_AugmentedAssignment', 'test_Adjoint', 'test_RandomDomain', 'test_pretty_ordering', 'test_ProductSet_prod_char_issue_10413', 'test_pretty_SymmetricDifference', 'test_Homomorphism', 'test_pretty_sets', 'test_PrettyPoly', 'test_str_printing', 'test_pretty_unicode_str', 'test_GroebnerBasis', 'test_pretty_Trace_issue_9044', 'test_noncommutative', 'test_pretty_sum', 'test_gammas', 'test_MatrixElement_printing', 'test_pretty_basic', 'test_hyper', 'test_pretty_UnevaluatedExpr', 'test_upretty_sub_super', 'test_pretty_no_wrap_line', 'test_SingularityFunction', 'test_pretty_lambda', 'test_expint', 'test_categories', 'test_diffgeom_print_WedgeProduct', 'test_issue_7927', 'test_pretty_functions', 'test_any_object_in_sequence', 'test_QuotientRing', 'test_issue_11801', 'test_issue_7179', 'test_Assignment', 'test_pretty_ComplexRootOf', 'test_pretty_ndim_arrays', 'test_pretty_seq', 'test_pretty_ascii_str', 'test_pretty_Union_issue_10414', 'test_pretty_RootSum', 'test_pretty_Intersection_issue_10414', 'test_pretty_matrix', 'test_pretty_KroneckerDelta', 'test_issue_13651', 'test_issue_10472', 'test_issue_4335', 'test_pretty_order', 'test_complicated_symbol_unchanged', 'test_issue_7180', 'test_pretty_special_functions', 'test_tensor_TensorProduct', 'test_EulerGamma', 'test_pretty_primeomega', 'test_pretty_rational', 'test_pretty_sqrt_char_knob', 'test_pretty_Contains', 'test_degree_printing', 'test_pretty_Boolean', 'test_issue_7117', 'test_pretty_relational', 'test_pretty_derivatives', 'test_units', 'test_upretty_modifiers', 'test_pretty_ConditionSet', 'test_pretty_primenu', 'test_MatrixSymbol_printing', 'test_pretty_ITE', 'test_pretty_Complement', 'test_pretty_FormalPowerSeries', 'test_settings', 'test_pretty_class', 'test_elliptic_functions', 'test_pretty_Add', 'test_pretty_sequences', 'test_issue_6739', 'test_pretty_integrals', 'test_deltas', 'test_upretty_subs_missing_in_24', 'test_pretty_Mod', 'test_pretty_Domain', 'test_Tr', 'test_PrettyModules', 'test_pretty_ComplexRegion'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_issue_8344', 'test_pretty_geometry', 'test_issue_8292']}}}
+Result for sympy__sympy-14308: resolved: False

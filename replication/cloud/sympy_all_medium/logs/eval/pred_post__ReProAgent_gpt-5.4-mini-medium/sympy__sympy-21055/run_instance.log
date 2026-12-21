@@ -1,0 +1,55 @@
+2026-12-20 16:53:57,580 - WARNING - Starting evaluation at 1797785637.580827
+2026-12-20 16:53:57,747 - INFO - Creating container for sympy__sympy-21055...
+2026-12-20 16:53:57,768 - INFO - Container for sympy__sympy-21055 created: 3cece19a3bd4d28ad9d0f9cbcadfe4f321c2a9522793e5c55d5c2cc14c5ae8cf
+2026-12-20 16:53:57,879 - INFO - Container for sympy__sympy-21055 started: 3cece19a3bd4d28ad9d0f9cbcadfe4f321c2a9522793e5c55d5c2cc14c5ae8cf
+2026-12-20 16:53:58,197 - INFO - Git diff before:
+
+2026-12-20 16:53:58,197 - INFO - Eval script for sympy__sympy-21055 written to eval.sh, now applying to container...
+2026-12-20 16:54:02,173 - INFO - Test output for sympy__sympy-21055 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-21055/test_output.txt
+2026-12-20 16:54:02,236 - INFO - Git diff after:
+diff --git a/sympy/assumptions/refine.py b/sympy/assumptions/refine.py
+index e1f97190c0..99a5f2ec97 100644
+--- a/sympy/assumptions/refine.py
++++ b/sympy/assumptions/refine.py
+@@ -297,6 +297,28 @@ def refine_im(expr, assumptions):
+         return - S.ImaginaryUnit * arg
+     return _refine_reim(expr, assumptions)
+ 
++def refine_arg(expr, assumptions):
++    """
++    Handler for complex argument
++
++    Explanation
++    ===========
++
++    >>> from sympy.assumptions.refine import refine_arg
++    >>> from sympy import Q, arg
++    >>> from sympy.abc import x
++    >>> refine_arg(arg(x), Q.positive(x))
++    0
++    >>> refine_arg(arg(x), Q.negative(x))
++    pi
++    """
++    rg = expr.args[0]
++    if ask(Q.positive(rg), assumptions):
++        return S.Zero
++    if ask(Q.negative(rg), assumptions):
++        return S.Pi
++    return None
++
+ 
+ def _refine_reim(expr, assumptions):
+     # Helper function for refine_re & refine_im
+@@ -379,6 +401,7 @@ def refine_matrixelement(expr, assumptions):
+     'atan2': refine_atan2,
+     're': refine_re,
+     'im': refine_im,
++    'arg': refine_arg,
+     'sign': refine_sign,
+     'MatrixElement': refine_matrixelement
+ }  # type: Dict[str, Callable[[Expr, Boolean], Expr]]
+2026-12-20 16:54:02,236 - INFO - Git diff changed after running eval script
+2026-12-20 16:54:02,236 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.6718ba46faa39108c6c5b3.140197555940640...
+2026-12-20 16:54:17,361 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.6718ba46faa39108c6c5b3.140197555940640...
+2026-12-20 16:54:17,416 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.6718ba46faa39108c6c5b3.140197555940640 removed.
+2026-12-20 16:54:17,416 - WARNING - End of eval at 1797785657.4161296

@@ -1,0 +1,64 @@
+2026-12-20 15:59:23,039 - WARNING - Starting evaluation at 1797782363.0392673
+2026-12-20 15:59:23,183 - INFO - Creating container for sympy__sympy-16792...
+2026-12-20 15:59:23,212 - INFO - Container for sympy__sympy-16792 created: 70b48a37e3d01358eeabc9c9f6d80e9ce5fe283e0341067af5f3534645be547b
+2026-12-20 15:59:23,308 - INFO - Container for sympy__sympy-16792 started: 70b48a37e3d01358eeabc9c9f6d80e9ce5fe283e0341067af5f3534645be547b
+2026-12-20 15:59:23,600 - INFO - Git diff before:
+
+2026-12-20 15:59:23,601 - INFO - Eval script for sympy__sympy-16792 written to eval.sh, now applying to container...
+2026-12-20 15:59:27,685 - INFO - Test output for sympy__sympy-16792 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-16792/test_output.txt
+2026-12-20 15:59:27,756 - INFO - Git diff after:
+diff --git a/sympy/utilities/codegen.py b/sympy/utilities/codegen.py
+index f0befb2bd7..194aafc376 100644
+--- a/sympy/utilities/codegen.py
++++ b/sympy/utilities/codegen.py
+@@ -695,6 +695,11 @@ def routine(self, name, expr, argument_sequence=None, global_vars=None):
+         arg_list = []
+ 
+         # setup input argument list
++
++        # helper to get dimensions for data for array-like args
++        def dimensions(s):
++            return [(S.Zero, dim - 1) for dim in s.shape]
++
+         array_symbols = {}
+         for array in expressions.atoms(Indexed) | local_expressions.atoms(Indexed):
+             array_symbols[array.base.label] = array
+@@ -703,11 +708,8 @@ def routine(self, name, expr, argument_sequence=None, global_vars=None):
+ 
+         for symbol in sorted(symbols, key=str):
+             if symbol in array_symbols:
+-                dims = []
+                 array = array_symbols[symbol]
+-                for dim in array.shape:
+-                    dims.append((S.Zero, dim - 1))
+-                metadata = {'dimensions': dims}
++                metadata = {'dimensions': dimensions(array)}
+             else:
+                 metadata = {}
+ 
+@@ -739,7 +741,11 @@ def routine(self, name, expr, argument_sequence=None, global_vars=None):
+                 try:
+                     new_args.append(name_arg_dict[symbol])
+                 except KeyError:
+-                    new_args.append(InputArgument(symbol))
++                    if isinstance(symbol, (IndexedBase, MatrixSymbol)):
++                        metadata = {'dimensions': dimensions(symbol)}
++                    else:
++                        metadata = {}
++                    new_args.append(InputArgument(symbol, **metadata))
+             arg_list = new_args
+ 
+         return Routine(name, arg_list, return_val, local_vars, global_vars)
+2026-12-20 15:59:27,756 - INFO - Git diff changed after running eval script
+2026-12-20 15:59:27,756 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.d46226f6a8a3cd9c4a72a5.140489019270320...
+2026-12-20 15:59:42,899 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.d46226f6a8a3cd9c4a72a5.140489019270320...
+2026-12-20 15:59:42,944 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.d46226f6a8a3cd9c4a72a5.140489019270320 removed.
+2026-12-20 15:59:42,944 - WARNING - End of eval at 1797782382.9441297
+2026-12-20 16:25:24,505 - WARNING - Starting evaluation at 1797783924.505528
+2026-12-20 16:25:24,511 - WARNING - Starting evaluation at 1797783924.5118182
+2026-12-20 16:25:24,520 - WARNING - Starting evaluation at 1797783924.5205712
+2026-12-20 16:25:24,528 - WARNING - Starting evaluation at 1797783924.528193
+2026-12-20 16:25:24,534 - WARNING - Starting evaluation at 1797783924.534576
+2026-12-20 17:16:12,965 - INFO - Grading answer for sympy__sympy-16792...
+2026-12-20 17:16:12,969 - INFO - report: {'sympy__sympy-16792': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 0.5, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 0.5, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_pred': {'FAIL_TO_PASS': ['test_autowrap_cython_unused_matrix_argument_signature'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_ccode_unused_array_arg'], 'PASS_TO_PASS': ['test_output_arg_c', 'test_empty_c_header', 'test_fcode_matrixsymbol_slice', 'test_c_fortran_omit_routine_name', 'test_simple_f_codegen', 'test_no_results_c', 'test_simple_c_codegen', 'test_multiple_results_c', 'test_simple_f_header', 'test_erf_f_code', 'test_c_code_reserved_words', 'test_inline_function', 'test_multiple_results_f', 'test_c_code_argument_order', 'test_numbersymbol_c_code', 'test_loops_InOut', 'test_output_arg_f', 'test_numbersymbol_f_code', 'test_ansi_math1_codegen', 'test_empty_f_header', 'test_ccode_results_named_ordered', 'test_simple_f_code', 'test_dummy_loops_c', 'test_f_code_argument_order', 'test_global_vars', 'test_partial_loops_c', 'test_complicated_codegen', 'test_empty_c_code_with_comment', 'test_fcode_matrixsymbol_slice_autoname', 'test_output_arg_c_reserved_words', 'test_fcode_results_named_ordered', 'test_complicated_codegen_f95', 'test_loops', 'test_no_results_f', 'test_f_code_call_signature_wrap', 'test_check_case_false_positive', 'test_intrinsic_math2_codegen', 'test_fcode_complex', 'test_fcode_matrix_output', 'test_c_with_printer', 'test_partial_loops_f', 'test_custom_codegen', 'test_ccode_matrixsymbol_slice', 'test_intrinsic_math_codegen', 'test_check_case', 'test_simple_c_header', 'test_empty_f_code', 'test_ccode_cse', 'test_Routine_argument_order', 'test_simple_c_code', 'test_empty_f_code_with_header', 'test_loops_c', 'test_dummy_loops_f95', 'test_empty_c_code', 'test_ansi_math2_codegen'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for sympy__sympy-16792: resolved: True

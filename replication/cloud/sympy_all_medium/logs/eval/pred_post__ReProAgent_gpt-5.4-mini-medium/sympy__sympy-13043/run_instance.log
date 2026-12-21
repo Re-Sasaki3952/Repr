@@ -1,0 +1,51 @@
+2026-12-20 15:29:15,801 - WARNING - Starting evaluation at 1797780555.8019154
+2026-12-20 15:29:15,992 - INFO - Creating container for sympy__sympy-13043...
+2026-12-20 15:29:16,015 - INFO - Container for sympy__sympy-13043 created: 415e7c2c8376efb4b70e8a69a8b94b1f9595e4889f5bcf6f41b796bfe6d66920
+2026-12-20 15:29:16,137 - INFO - Container for sympy__sympy-13043 started: 415e7c2c8376efb4b70e8a69a8b94b1f9595e4889f5bcf6f41b796bfe6d66920
+2026-12-20 15:29:16,428 - INFO - Git diff before:
+
+2026-12-20 15:29:16,429 - INFO - Eval script for sympy__sympy-13043 written to eval.sh, now applying to container...
+2026-12-20 15:29:20,774 - INFO - Test output for sympy__sympy-13043 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-13043/test_output.txt
+2026-12-20 15:29:20,835 - INFO - Git diff after:
+diff --git a/sympy/integrals/intpoly.py b/sympy/integrals/intpoly.py
+index fc72bd206f..da84e0f5f5 100644
+--- a/sympy/integrals/intpoly.py
++++ b/sympy/integrals/intpoly.py
+@@ -556,7 +556,7 @@ def decompose(expr, separate=False):
+     >>> decompose(x**2 + x*y + x + y + x**3*y**2 + y**5)
+     {1: x + y, 2: x**2 + x*y, 5: x**3*y**2 + y**5}
+     >>> decompose(x**2 + x*y + x + y + x**3*y**2 + y**5, True)
+-    [x, y, x**2, y**5, x*y, x**3*y**2]
++    {x, x**2, y, y**5, x*y, x**3*y**2}
+     """
+     expr = S(expr)
+     poly_dict = {}
+@@ -569,7 +569,7 @@ def decompose(expr, separate=False):
+             degrees = [(sum(degree_list(monom, *symbols)), monom)
+                        for monom in expr.args]
+             if separate:
+-                return [monom[1] for monom in degrees]
++                return {monom[1] for monom in degrees}
+             else:
+                 for monom in degrees:
+                     degree, term = monom
+@@ -593,7 +593,7 @@ def decompose(expr, separate=False):
+         poly_dict[0] = expr
+ 
+     if separate:
+-        return list(poly_dict.values())
++        return set(poly_dict.values())
+     return poly_dict
+2026-12-20 15:29:20,835 - INFO - Git diff changed after running eval script
+2026-12-20 15:29:20,835 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.a23b526c3c54e0eb8c57d9.140489021331248...
+2026-12-20 15:29:35,938 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.a23b526c3c54e0eb8c57d9.140489021331248...
+2026-12-20 15:29:35,977 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.a23b526c3c54e0eb8c57d9.140489021331248 removed.
+2026-12-20 15:29:35,978 - WARNING - End of eval at 1797780575.977998
+2026-12-20 16:25:24,033 - WARNING - Starting evaluation at 1797783924.033917
+2026-12-20 16:25:24,041 - WARNING - Starting evaluation at 1797783924.0417802
+2026-12-20 16:25:24,049 - WARNING - Starting evaluation at 1797783924.0492744
+2026-12-20 16:25:24,055 - WARNING - Starting evaluation at 1797783924.0553
+2026-12-20 16:25:24,061 - WARNING - Starting evaluation at 1797783924.061476
+2026-12-20 17:16:12,798 - INFO - Grading answer for sympy__sympy-13043...
+2026-12-20 17:16:12,802 - INFO - report: {'sympy__sympy-13043': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'coverage_pred': 0.5, 'coverage_gold': 0.75, 'coverage_base': 0.0, 'coverage_delta_pred': 0.5, 'coverage_delta_gold': 0.75, 'added_f2p': 0, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_pred': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': ['test_decompose_separate_returns_deterministic_order'], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_decompose'], 'PASS_TO_PASS': ['test_best_origin'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_polytope_integrate']}}}
+Result for sympy__sympy-13043: resolved: False

@@ -1,0 +1,38 @@
+2026-12-20 17:04:48,543 - WARNING - Starting evaluation at 1797786288.5435379
+2026-12-20 17:04:48,682 - INFO - Creating container for sympy__sympy-22840...
+2026-12-20 17:04:48,701 - INFO - Container for sympy__sympy-22840 created: a5a8c54b6aec7db0994f1c26dbfe7725a407eee9490bcb41b1b31b10ca83ebdf
+2026-12-20 17:04:48,792 - INFO - Container for sympy__sympy-22840 started: a5a8c54b6aec7db0994f1c26dbfe7725a407eee9490bcb41b1b31b10ca83ebdf
+2026-12-20 17:04:49,110 - INFO - Git diff before:
+
+2026-12-20 17:04:49,110 - INFO - Eval script for sympy__sympy-22840 written to eval.sh, now applying to container...
+2026-12-20 17:04:52,948 - INFO - Test output for sympy__sympy-22840 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-22840/test_output.txt
+2026-12-20 17:04:53,008 - INFO - Git diff after:
+diff --git a/sympy/simplify/cse_main.py b/sympy/simplify/cse_main.py
+index d649dd02a9..88e3f9335e 100644
+--- a/sympy/simplify/cse_main.py
++++ b/sympy/simplify/cse_main.py
+@@ -567,6 +567,7 @@ def tree_cse(exprs, symbols, opt_subs=None, order='canonical', ignore=()):
+         Substitutions containing any Symbol from ``ignore`` will be ignored.
+     """
+     from sympy.matrices.expressions import MatrixExpr, MatrixSymbol, MatMul, MatAdd
++    from sympy.matrices.expressions.matexpr import MatrixElement
+     from sympy.polys.rootoftools import RootOf
+ 
+     if opt_subs is None:
+@@ -586,7 +587,10 @@ def _find_repeated(expr):
+         if isinstance(expr, RootOf):
+             return
+ 
+-        if isinstance(expr, Basic) and (expr.is_Atom or expr.is_Order):
++        if isinstance(expr, Basic) and (
++                expr.is_Atom or
++                expr.is_Order or
++                isinstance(expr, (MatrixSymbol, MatrixElement))):
+             if expr.is_Symbol:
+                 excluded_symbols.add(expr)
+             return
+2026-12-20 17:04:53,008 - INFO - Git diff changed after running eval script
+2026-12-20 17:04:53,008 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.70a8fe1c79e7f6a8188683.140197555929552...
+2026-12-20 17:05:08,145 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.70a8fe1c79e7f6a8188683.140197555929552...
+2026-12-20 17:05:08,199 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.70a8fe1c79e7f6a8188683.140197555929552 removed.
+2026-12-20 17:05:08,199 - WARNING - End of eval at 1797786308.199931

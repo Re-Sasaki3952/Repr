@@ -1,0 +1,42 @@
+2026-12-20 15:30:20,754 - WARNING - Starting evaluation at 1797780620.7548878
+2026-12-20 15:30:20,896 - INFO - Creating container for sympy__sympy-13437...
+2026-12-20 15:30:20,911 - INFO - Container for sympy__sympy-13437 created: 385326749e15aea759d9665161384730050f3b1656c298f5afc06b7cf9c96eaa
+2026-12-20 15:30:21,005 - INFO - Container for sympy__sympy-13437 started: 385326749e15aea759d9665161384730050f3b1656c298f5afc06b7cf9c96eaa
+2026-12-20 15:30:21,251 - INFO - Git diff before:
+
+2026-12-20 15:30:21,252 - INFO - Eval script for sympy__sympy-13437 written to eval.sh, now applying to container...
+2026-12-20 15:30:25,510 - INFO - Test output for sympy__sympy-13437 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-13437/test_output.txt
+2026-12-20 15:30:25,559 - INFO - Git diff after:
+diff --git a/sympy/functions/combinatorial/numbers.py b/sympy/functions/combinatorial/numbers.py
+index 896729ac87..9e2800dfbd 100644
+--- a/sympy/functions/combinatorial/numbers.py
++++ b/sympy/functions/combinatorial/numbers.py
+@@ -434,6 +434,15 @@ def _bell_incomplete_poly(n, k, symbols):
+ 
+     @classmethod
+     def eval(cls, n, k_sym=None, symbols=None):
++        if n is S.Infinity:
++            if k_sym is None:
++                return S.Infinity
++            else:
++                raise ValueError("Bell polynomial is not defined")
++
++        if n.is_negative or n.is_integer is False:
++            raise ValueError("a non-negative integer expected")
++
+         if n.is_Integer and n.is_nonnegative:
+             if k_sym is None:
+                 return Integer(cls._bell(int(n)))
+2026-12-20 15:30:25,559 - INFO - Git diff changed after running eval script
+2026-12-20 15:30:25,559 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.82520889382a87b072cd17.140489021698704...
+2026-12-20 15:30:40,717 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.82520889382a87b072cd17.140489021698704...
+2026-12-20 15:30:40,757 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.82520889382a87b072cd17.140489021698704 removed.
+2026-12-20 15:30:40,757 - WARNING - End of eval at 1797780640.7571223
+2026-12-20 16:25:24,036 - WARNING - Starting evaluation at 1797783924.0364244
+2026-12-20 16:25:24,045 - WARNING - Starting evaluation at 1797783924.0456932
+2026-12-20 16:25:24,051 - WARNING - Starting evaluation at 1797783924.0515769
+2026-12-20 16:25:24,057 - WARNING - Starting evaluation at 1797783924.0575607
+2026-12-20 16:25:24,063 - WARNING - Starting evaluation at 1797783924.0633929
+2026-12-20 17:16:12,803 - INFO - Grading answer for sympy__sympy-13437...
+2026-12-20 17:16:12,807 - INFO - report: {'sympy__sympy-13437': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 0.125, 'coverage_gold': 1.0, 'coverage_base': 0.125, 'coverage_delta_pred': 0.0, 'coverage_delta_gold': 0.875, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_pred': {'FAIL_TO_PASS': ['test_bell_limit_to_infinity'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_bell'], 'PASS_TO_PASS': ['test_issue_8496', 'test_genocchi', 'test_issue_8601', 'test_euler', 'test_catalan', 'test_fibonacci', 'test_harmonic_evalf', 'test_nC_nP_nT', 'test_euler_odd', 'test_harmonic_rewrite_sum', 'test_euler_polynomial_rewrite', 'test_harmonic_rational', 'test_harmonic', 'test_harmonic_rewrite_polygamma', 'test_bernoulli', 'test_euler_polynomials'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for sympy__sympy-13437: resolved: True

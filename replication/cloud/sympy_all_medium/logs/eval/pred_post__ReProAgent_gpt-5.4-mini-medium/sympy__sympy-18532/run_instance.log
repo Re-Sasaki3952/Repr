@@ -1,0 +1,35 @@
+2026-12-20 16:35:15,785 - WARNING - Starting evaluation at 1797784515.7859745
+2026-12-20 16:35:15,963 - INFO - Creating container for sympy__sympy-18532...
+2026-12-20 16:35:15,985 - INFO - Container for sympy__sympy-18532 created: 883262a032f0fea6c8a0f4a1e90fb182581a6be255fea274b1f25792c1752547
+2026-12-20 16:35:16,083 - INFO - Container for sympy__sympy-18532 started: 883262a032f0fea6c8a0f4a1e90fb182581a6be255fea274b1f25792c1752547
+2026-12-20 16:35:16,416 - INFO - Git diff before:
+
+2026-12-20 16:35:16,416 - INFO - Eval script for sympy__sympy-18532 written to eval.sh, now applying to container...
+2026-12-20 16:35:21,151 - INFO - Test output for sympy__sympy-18532 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-18532/test_output.txt
+2026-12-20 16:35:21,210 - INFO - Git diff after:
+diff --git a/sympy/core/basic.py b/sympy/core/basic.py
+index 6866648d4e..21fa00f6f3 100644
+--- a/sympy/core/basic.py
++++ b/sympy/core/basic.py
+@@ -503,12 +503,11 @@ def atoms(self, *types):
+         if types:
+             types = tuple(
+                 [t if isinstance(t, type) else type(t) for t in types])
++        nodes = preorder_traversal(self)
++        if types:
++            result = {node for node in nodes if isinstance(node, types)}
+         else:
+-            types = (Atom,)
+-        result = set()
+-        for expr in preorder_traversal(self):
+-            if isinstance(expr, types):
+-                result.add(expr)
++            result = {node for node in nodes if not node.args}
+         return result
+ 
+     @property
+2026-12-20 16:35:21,210 - INFO - Git diff changed after running eval script
+2026-12-20 16:35:21,210 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.fe6aaa6a2edbf81e318cce.140197555929264...
+2026-12-20 16:35:36,319 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.fe6aaa6a2edbf81e318cce.140197555929264...
+2026-12-20 16:35:36,367 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.fe6aaa6a2edbf81e318cce.140197555929264 removed.
+2026-12-20 16:35:36,367 - WARNING - End of eval at 1797784536.3673074

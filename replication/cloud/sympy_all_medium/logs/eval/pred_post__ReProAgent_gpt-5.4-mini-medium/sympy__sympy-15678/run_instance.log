@@ -1,0 +1,48 @@
+2026-12-20 15:54:01,166 - WARNING - Starting evaluation at 1797782041.1666315
+2026-12-20 15:54:01,321 - INFO - Creating container for sympy__sympy-15678...
+2026-12-20 15:54:01,344 - INFO - Container for sympy__sympy-15678 created: 4969571c4421ddf75246c00ff30468ed52b55a4ce658ae6f957621dad51ca6e5
+2026-12-20 15:54:01,428 - INFO - Container for sympy__sympy-15678 started: 4969571c4421ddf75246c00ff30468ed52b55a4ce658ae6f957621dad51ca6e5
+2026-12-20 15:54:01,713 - INFO - Git diff before:
+
+2026-12-20 15:54:01,714 - INFO - Eval script for sympy__sympy-15678 written to eval.sh, now applying to container...
+2026-12-20 15:54:10,224 - INFO - Test output for sympy__sympy-15678 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-15678/test_output.txt
+2026-12-20 15:54:10,276 - INFO - Git diff after:
+diff --git a/sympy/geometry/util.py b/sympy/geometry/util.py
+index d32adc3066..a239b982ac 100644
+--- a/sympy/geometry/util.py
++++ b/sympy/geometry/util.py
+@@ -570,12 +570,19 @@ def idiff(eq, y, x, n=1):
+         y = y[0]
+     elif isinstance(y, Symbol):
+         dep = {y}
++    elif isinstance(y, Function):
++        pass
+     else:
+-        raise ValueError("expecting x-dependent symbol(s) but got: %s" % y)
++        raise ValueError("expecting x-dependent symbol(s) or function(s) but got: %s" % y)
+ 
+     f = dict([(s, Function(
+         s.name)(x)) for s in eq.free_symbols if s != x and s in dep])
+-    dydx = Function(y.name)(x).diff(x)
++
++    if isinstance(y, Symbol):
++        dydx = Function(y.name)(x).diff(x)
++    else:
++        dydx = y.diff(x)
++
+     eq = eq.subs(f)
+     derivs = {}
+     for i in range(n):
+2026-12-20 15:54:10,276 - INFO - Git diff changed after running eval script
+2026-12-20 15:54:10,276 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.af363c9de191f567530824.140489019271040...
+2026-12-20 15:54:25,442 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.af363c9de191f567530824.140489019271040...
+2026-12-20 15:54:25,484 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.af363c9de191f567530824.140489019271040 removed.
+2026-12-20 15:54:25,484 - WARNING - End of eval at 1797782065.4849656
+2026-12-20 16:25:24,419 - WARNING - Starting evaluation at 1797783924.419924
+2026-12-20 16:25:24,430 - WARNING - Starting evaluation at 1797783924.4306462
+2026-12-20 16:25:24,437 - WARNING - Starting evaluation at 1797783924.4374166
+2026-12-20 16:25:24,445 - WARNING - Starting evaluation at 1797783924.445838
+2026-12-20 16:25:24,452 - WARNING - Starting evaluation at 1797783924.4521801
+2026-12-20 17:16:12,936 - INFO - Grading answer for sympy__sympy-15678...
+2026-12-20 17:16:12,939 - INFO - report: {'sympy__sympy-15678': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'coverage_pred': 0.375, 'coverage_gold': 0.875, 'coverage_base': 0.0, 'coverage_delta_pred': 0.375, 'coverage_delta_gold': 0.875, 'added_f2p': 0, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_pred': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_idiff_supports_Eq_and_applied_function']}, 'tests_gold': {'FAIL_TO_PASS': ['test_idiff'], 'PASS_TO_PASS': ['test_centroid', 'test_farthest_points_closest_points', 'test_convex_hull', 'test_intersection'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for sympy__sympy-15678: resolved: False

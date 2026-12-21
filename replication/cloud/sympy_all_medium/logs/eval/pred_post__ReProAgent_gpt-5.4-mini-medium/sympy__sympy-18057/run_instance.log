@@ -1,0 +1,113 @@
+2026-12-20 16:09:39,370 - WARNING - Starting evaluation at 1797782979.3703349
+2026-12-20 16:09:39,516 - INFO - Creating container for sympy__sympy-18057...
+2026-12-20 16:09:39,534 - INFO - Container for sympy__sympy-18057 created: 8ccd45d4d9e0a77bc5ec45bfeaa697ed0996413f40ece21e431412dd0038bbe6
+2026-12-20 16:09:39,619 - INFO - Container for sympy__sympy-18057 started: 8ccd45d4d9e0a77bc5ec45bfeaa697ed0996413f40ece21e431412dd0038bbe6
+2026-12-20 16:09:39,917 - INFO - Git diff before:
+
+2026-12-20 16:09:39,917 - INFO - Eval script for sympy__sympy-18057 written to eval.sh, now applying to container...
+2026-12-20 16:09:44,035 - INFO - Test output for sympy__sympy-18057 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-18057/test_output.txt
+2026-12-20 16:09:44,102 - INFO - Git diff after:
+diff --git a/sympy/core/expr.py b/sympy/core/expr.py
+index 24d89897f7..b1e85ead5f 100644
+--- a/sympy/core/expr.py
++++ b/sympy/core/expr.py
+@@ -121,7 +121,7 @@ def _hashable_content(self):
+ 
+     def __eq__(self, other):
+         try:
+-            other = sympify(other)
++            other = _sympify(other)
+             if not isinstance(other, Expr):
+                 return False
+         except (SympifyError, SyntaxError):
+2026-12-20 16:09:44,102 - INFO - Git diff changed after running eval script
+2026-12-20 16:09:44,102 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.94e11fab05464a07a28255.140489019632304...
+2026-12-20 16:09:59,242 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.94e11fab05464a07a28255.140489019632304...
+2026-12-20 16:09:59,285 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.94e11fab05464a07a28255.140489019632304 removed.
+2026-12-20 16:09:59,285 - WARNING - End of eval at 1797782999.285545
+2026-12-20 16:25:24,643 - WARNING - Starting evaluation at 1797783924.6439636
+2026-12-20 16:25:24,652 - WARNING - Starting evaluation at 1797783924.6523888
+2026-12-20 16:25:24,661 - WARNING - Starting evaluation at 1797783924.6619427
+2026-12-20 16:25:24,837 - INFO - Creating container for sympy__sympy-18057...
+2026-12-20 16:25:24,858 - INFO - Container for sympy__sympy-18057 created: 73a9133318a3502ec042203a887eb7d7f9daa3ee8616ed9ada572b664dabea79
+2026-12-20 16:25:24,957 - INFO - Container for sympy__sympy-18057 started: 73a9133318a3502ec042203a887eb7d7f9daa3ee8616ed9ada572b664dabea79
+2026-12-20 16:25:25,257 - INFO - Git diff before:
+
+2026-12-20 16:25:25,258 - INFO - Eval script for sympy__sympy-18057 written to eval.sh, now applying to container...
+2026-12-20 16:33:37,675 - INFO - Test output for sympy__sympy-18057 written to run_instance_swt_logs/gold_post/sympy__sympy-18057/3f880e80d317c11d5df99031627a73627ad647781f3f0b9782fa3affc3198572/test_output.txt
+2026-12-20 16:33:37,730 - INFO - Git diff after:
+diff --git a/sympy/core/expr.py b/sympy/core/expr.py
+index 24d89897f7..b1e85ead5f 100644
+--- a/sympy/core/expr.py
++++ b/sympy/core/expr.py
+@@ -121,7 +121,7 @@ def _hashable_content(self):
+ 
+     def __eq__(self, other):
+         try:
+-            other = sympify(other)
++            other = _sympify(other)
+             if not isinstance(other, Expr):
+                 return False
+         except (SympifyError, SyntaxError):
+diff --git a/sympy/core/tests/test_expr.py b/sympy/core/tests/test_expr.py
+index 7d8bc7e87d..1ed84afb9a 100644
+--- a/sympy/core/tests/test_expr.py
++++ b/sympy/core/tests/test_expr.py
+@@ -1903,3 +1903,24 @@ def test_ExprBuilder():
+     eb = ExprBuilder(Mul)
+     eb.args.extend([x, x])
+     assert eb.build() == x**2
++
++def test_non_string_equality():
++    # Expressions should not compare equal to strings
++    x = symbols('x')
++    one = sympify(1)
++    assert (x == 'x') is False
++    assert (x != 'x') is True
++    assert (one == '1') is False
++    assert (one != '1') is True
++    assert (x + 1 == 'x + 1') is False
++    assert (x + 1 != 'x + 1') is True
++
++    # Make sure == doesn't try to convert the resulting expression to a string
++    # (e.g., by calling sympify() instead of _sympify())
++
++    class BadRepr(object):
++        def __repr__(self):
++            raise RuntimeError
++
++    assert (x == BadRepr()) is False
++    assert (x != BadRepr()) is True
+diff --git a/sympy/core/tests/test_var.py b/sympy/core/tests/test_var.py
+index be1467f66d..6a888de95b 100644
+--- a/sympy/core/tests/test_var.py
++++ b/sympy/core/tests/test_var.py
+@@ -19,7 +19,8 @@ def test_var():
+     assert ns['fg'] == Symbol('fg')
+ 
+ # check return value
+-    assert v == ['d', 'e', 'fg']
++    assert v != ['d', 'e', 'fg']
++    assert v == [Symbol('d'), Symbol('e'), Symbol('fg')]
+ 
+ 
+ def test_var_return():
+2026-12-20 16:33:37,730 - INFO - Git diff changed after running eval script
+2026-12-20 16:33:37,730 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.94e11fab05464a07a28255.140197555933008...
+2026-12-20 16:33:52,866 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.94e11fab05464a07a28255.140197555933008...
+2026-12-20 16:33:52,925 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.94e11fab05464a07a28255.140197555933008 removed.
+2026-12-20 16:33:52,925 - WARNING - End of eval at 1797784432.9253888
+2026-12-20 16:33:52,935 - WARNING - Starting evaluation at 1797784432.9351718
+2026-12-20 16:33:53,100 - INFO - Creating container for sympy__sympy-18057...
+2026-12-20 16:33:53,121 - INFO - Container for sympy__sympy-18057 created: c366ab0bf98cb88a06a92617196443283df7a228992828da93580f5823887ab3
+2026-12-20 16:33:53,211 - INFO - Container for sympy__sympy-18057 started: c366ab0bf98cb88a06a92617196443283df7a228992828da93580f5823887ab3
+2026-12-20 16:33:53,616 - INFO - Git diff before:
+
+2026-12-20 16:33:53,617 - INFO - Eval script for sympy__sympy-18057 written to eval.sh, now applying to container...
+2026-12-20 16:33:57,579 - INFO - Test output for sympy__sympy-18057 written to run_instance_swt_logs/base_pre/sympy__sympy-18057/d8e08cb9b2c3c396c638d9e6cbf46fbf2956e5fdfd6cd742e462131e54bfe447/test_output.txt
+2026-12-20 16:33:57,646 - INFO - Git diff after:
+
+2026-12-20 16:33:57,646 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.94e11fab05464a07a28255.140197555933008...
+2026-12-20 16:34:12,767 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.94e11fab05464a07a28255.140197555933008...
+2026-12-20 16:34:12,815 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.94e11fab05464a07a28255.140197555933008 removed.
+2026-12-20 16:34:12,816 - WARNING - End of eval at 1797784452.81609

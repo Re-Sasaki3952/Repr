@@ -1,0 +1,27 @@
+2026-12-20 17:11:50,481 - WARNING - Starting evaluation at 1797786710.4811516
+2026-12-20 17:11:50,668 - INFO - Creating container for sympy__sympy-24102...
+2026-12-20 17:11:50,696 - INFO - Container for sympy__sympy-24102 created: 969717b9061f2477fdca8375d153647b6dbf4ae86f0d20bf5ccaa07f4d33f4fb
+2026-12-20 17:11:50,815 - INFO - Container for sympy__sympy-24102 started: 969717b9061f2477fdca8375d153647b6dbf4ae86f0d20bf5ccaa07f4d33f4fb
+2026-12-20 17:11:51,177 - INFO - Git diff before:
+
+2026-12-20 17:11:51,178 - INFO - Eval script for sympy__sympy-24102 written to eval.sh, now applying to container...
+2026-12-20 17:11:55,773 - INFO - Test output for sympy__sympy-24102 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-24102/test_output.txt
+2026-12-20 17:11:55,829 - INFO - Git diff after:
+diff --git a/sympy/parsing/mathematica.py b/sympy/parsing/mathematica.py
+index 7ea14ce33a..7bfd5e4bb4 100644
+--- a/sympy/parsing/mathematica.py
++++ b/sympy/parsing/mathematica.py
+@@ -654,7 +654,7 @@ def _from_mathematica_to_tokens(self, code: str):
+             code_splits[i] = code_split
+ 
+         # Tokenize the input strings with a regular expression:
+-        token_lists = [tokenizer.findall(i) if isinstance(i, str) else [i] for i in code_splits]
++        token_lists = [tokenizer.findall(i) if isinstance(i, str) and i.isascii() else [i] for i in code_splits]
+         tokens = [j for i in token_lists for j in i]
+ 
+         # Remove newlines at the beginning
+2026-12-20 17:11:55,829 - INFO - Git diff changed after running eval script
+2026-12-20 17:11:55,829 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.88bacf031ca46703f91222.140197555938384...
+2026-12-20 17:12:10,977 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.88bacf031ca46703f91222.140197555938384...
+2026-12-20 17:12:11,057 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.88bacf031ca46703f91222.140197555938384 removed.
+2026-12-20 17:12:11,058 - WARNING - End of eval at 1797786731.0580144

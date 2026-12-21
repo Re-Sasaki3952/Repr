@@ -1,0 +1,35 @@
+2026-12-20 16:19:15,452 - WARNING - Starting evaluation at 1797783555.4521708
+2026-12-20 16:19:15,600 - INFO - Creating container for sympy__sympy-18189...
+2026-12-20 16:19:15,619 - INFO - Container for sympy__sympy-18189 created: c07436cf7a8911a601163b82000a4d6fd621f4eb1b44f459b52c06da52115454
+2026-12-20 16:19:15,712 - INFO - Container for sympy__sympy-18189 started: c07436cf7a8911a601163b82000a4d6fd621f4eb1b44f459b52c06da52115454
+2026-12-20 16:19:16,021 - INFO - Git diff before:
+
+2026-12-20 16:19:16,021 - INFO - Eval script for sympy__sympy-18189 written to eval.sh, now applying to container...
+2026-12-20 16:19:20,140 - INFO - Test output for sympy__sympy-18189 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-18189/test_output.txt
+2026-12-20 16:19:20,195 - INFO - Git diff after:
+diff --git a/sympy/solvers/diophantine.py b/sympy/solvers/diophantine.py
+index 6092e35dab..b43f5c1dcf 100644
+--- a/sympy/solvers/diophantine.py
++++ b/sympy/solvers/diophantine.py
+@@ -182,7 +182,7 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
+             if syms != var:
+                 dict_sym_index = dict(zip(syms, range(len(syms))))
+                 return {tuple([t[dict_sym_index[i]] for i in var])
+-                            for t in diophantine(eq, param)}
++                            for t in diophantine(eq, param, permute=permute)}
+         n, d = eq.as_numer_denom()
+         if n.is_number:
+             return set()
+2026-12-20 16:19:20,195 - INFO - Git diff changed after running eval script
+2026-12-20 16:19:20,196 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.1deafc25c73d0aed9deb30.140489019622320...
+2026-12-20 16:19:35,329 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.1deafc25c73d0aed9deb30.140489019622320...
+2026-12-20 16:19:35,382 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.1deafc25c73d0aed9deb30.140489019622320 removed.
+2026-12-20 16:19:35,382 - WARNING - End of eval at 1797783575.3829505
+2026-12-20 16:25:24,756 - WARNING - Starting evaluation at 1797783924.756727
+2026-12-20 16:25:24,765 - WARNING - Starting evaluation at 1797783924.7651255
+2026-12-20 16:25:24,772 - WARNING - Starting evaluation at 1797783924.7726219
+2026-12-20 16:25:24,779 - WARNING - Starting evaluation at 1797783924.7799199
+2026-12-20 16:25:24,788 - WARNING - Starting evaluation at 1797783924.7879899
+2026-12-20 17:16:13,010 - INFO - Grading answer for sympy__sympy-18189...
+2026-12-20 17:16:13,017 - INFO - report: {'sympy__sympy-18189': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 1.0, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 1.0, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_pred': {'FAIL_TO_PASS': ['test_diophantine_permute_with_noncanonical_syms_order'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_diophantine'], 'PASS_TO_PASS': ['test_DN', 'test_issue_9539', 'test_sum_of_four_squares', 'test_length', 'test_input_format', 'test_general_pythagorean', 'test_holzer', 'test_diophantine_permute_sign', 'test_linear', 'test_quadratic_simple_hyperbolic_case', 'test_ldescent', 'test_issue_9538', 'test_diop_ternary_quadratic', 'test_descent', 'test_issue_18138', 'test_no_square_ternary_quadratic', 'test_power_representation', 'test_diopcoverage', 'test_issue_9106', 'test_prime_as_sum_of_two_squares', 'test_square_factor', 'test_diop_general_sum_of_squares_quick', 'test_diop_ternary_quadratic_normal', 'test_sum_of_squares_powers', 'test_transformation_to_normal', 'test_issue_8943', 'test_quadratic_perfect_square', 'test_assumptions', 'test_diop_partition', 'test_quadratic_parabolic_case', 'test_find_DN', 'test_quadratic_elliptical_case', 'test_sum_of_three_squares', 'test_parametrize_ternary_quadratic', 'test_quadratic_non_perfect_square', 'test_bf_pell', 'test_ternary_quadratic', 'test_transformation_to_pell', 'test__can_do_sum_of_squares', 'test_classify_diop', 'test_diop_sum_of_even_powers', 'test_univariate'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for sympy__sympy-18189: resolved: True

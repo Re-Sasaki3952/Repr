@@ -1,0 +1,32 @@
+2026-12-20 17:10:42,044 - WARNING - Starting evaluation at 1797786642.0442584
+2026-12-20 17:10:42,204 - INFO - Creating container for sympy__sympy-24066...
+2026-12-20 17:10:42,224 - INFO - Container for sympy__sympy-24066 created: 4f21b99a27a0e5621782b5ce8073a89e28f19dff4ae4d7a1b703ff7d56f769d9
+2026-12-20 17:10:42,326 - INFO - Container for sympy__sympy-24066 started: 4f21b99a27a0e5621782b5ce8073a89e28f19dff4ae4d7a1b703ff7d56f769d9
+2026-12-20 17:10:42,672 - INFO - Git diff before:
+
+2026-12-20 17:10:42,673 - INFO - Eval script for sympy__sympy-24066 written to eval.sh, now applying to container...
+2026-12-20 17:10:47,369 - INFO - Test output for sympy__sympy-24066 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-24066/test_output.txt
+2026-12-20 17:10:47,424 - INFO - Git diff after:
+diff --git a/sympy/physics/units/unitsystem.py b/sympy/physics/units/unitsystem.py
+index 3daf84c108..a436880c4b 100644
+--- a/sympy/physics/units/unitsystem.py
++++ b/sympy/physics/units/unitsystem.py
+@@ -190,10 +190,9 @@ def _collect_factor_and_dimension(self, expr):
+                 dim /= idim**count
+             return factor, dim
+         elif isinstance(expr, Function):
+-            fds = [self._collect_factor_and_dimension(
+-                arg) for arg in expr.args]
+-            return (expr.func(*(f[0] for f in fds)),
+-                    *(d[1] for d in fds))
++            fds = [self._collect_factor_and_dimension(arg) for arg in expr.args]
++            dims = [Dimension(1) if self.get_dimension_system().is_dimensionless(d[1]) else d[1] for d in fds]
++            return (expr.func(*(f[0] for f in fds)), *dims)
+         elif isinstance(expr, Dimension):
+             return S.One, expr
+         else:
+2026-12-20 17:10:47,425 - INFO - Git diff changed after running eval script
+2026-12-20 17:10:47,425 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.3f288d2c3207184c5078f3.140197555943424...
+2026-12-20 17:11:02,561 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.3f288d2c3207184c5078f3.140197555943424...
+2026-12-20 17:11:02,619 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.3f288d2c3207184c5078f3.140197555943424 removed.
+2026-12-20 17:11:02,619 - WARNING - End of eval at 1797786662.6196733

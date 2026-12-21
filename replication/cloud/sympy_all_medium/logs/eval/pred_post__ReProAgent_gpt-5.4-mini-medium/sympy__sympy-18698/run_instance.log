@@ -1,0 +1,49 @@
+2026-12-20 16:37:37,642 - WARNING - Starting evaluation at 1797784657.6428547
+2026-12-20 16:37:37,821 - INFO - Creating container for sympy__sympy-18698...
+2026-12-20 16:37:37,841 - INFO - Container for sympy__sympy-18698 created: 49b9717db64af2f5eccce16b7579e5befb00da873ca4086b9ca055f9d5c64107
+2026-12-20 16:37:37,952 - INFO - Container for sympy__sympy-18698 started: 49b9717db64af2f5eccce16b7579e5befb00da873ca4086b9ca055f9d5c64107
+2026-12-20 16:37:38,274 - INFO - Git diff before:
+
+2026-12-20 16:37:38,274 - INFO - Eval script for sympy__sympy-18698 written to eval.sh, now applying to container...
+2026-12-20 16:37:42,564 - INFO - Test output for sympy__sympy-18698 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-18698/test_output.txt
+2026-12-20 16:37:42,620 - INFO - Git diff after:
+diff --git a/sympy/polys/polytools.py b/sympy/polys/polytools.py
+index c9e77a901f..68b69d1a24 100644
+--- a/sympy/polys/polytools.py
++++ b/sympy/polys/polytools.py
+@@ -2,7 +2,8 @@
+ 
+ from __future__ import print_function, division
+ 
+-from functools import wraps
++from functools import wraps, reduce
++from operator import mul
+ 
+ from sympy.core import (
+     S, Basic, Expr, I, Integer, Add, Mul, Dummy, Tuple
+@@ -5905,10 +5906,7 @@ def _symbolic_factor_list(expr, opt, method):
+         if arg.is_Number:
+             coeff *= arg
+             continue
+-        if arg.is_Mul:
+-            args.extend(arg.args)
+-            continue
+-        if arg.is_Pow:
++        elif arg.is_Pow:
+             base, exp = arg.args
+             if base.is_Number and exp.is_Number:
+                 coeff *= arg
+@@ -5949,6 +5947,9 @@ def _symbolic_factor_list(expr, opt, method):
+                         other.append((f, k))
+ 
+                 factors.append((_factors_product(other), exp))
++    if method == 'sqf':
++        factors = [(reduce(mul, (f for f, _ in factors if _ == k)), k)
++                   for k in set(i for _, i in factors)]
+ 
+     return coeff, factors
+2026-12-20 16:37:42,620 - INFO - Git diff changed after running eval script
+2026-12-20 16:37:42,620 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.7b3b9b080bf7001a9c5920.140197555937088...
+2026-12-20 16:37:57,742 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.7b3b9b080bf7001a9c5920.140197555937088...
+2026-12-20 16:37:57,788 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.7b3b9b080bf7001a9c5920.140197555937088 removed.
+2026-12-20 16:37:57,788 - WARNING - End of eval at 1797784677.788584

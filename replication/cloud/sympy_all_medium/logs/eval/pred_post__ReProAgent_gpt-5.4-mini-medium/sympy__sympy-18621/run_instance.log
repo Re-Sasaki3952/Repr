@@ -1,0 +1,27 @@
+2026-12-20 16:36:22,991 - WARNING - Starting evaluation at 1797784582.9909961
+2026-12-20 16:36:23,141 - INFO - Creating container for sympy__sympy-18621...
+2026-12-20 16:36:23,159 - INFO - Container for sympy__sympy-18621 created: 7eae1241d2475bf1aa430041cce47e8082366df0be8e531d214fc32455692712
+2026-12-20 16:36:23,248 - INFO - Container for sympy__sympy-18621 started: 7eae1241d2475bf1aa430041cce47e8082366df0be8e531d214fc32455692712
+2026-12-20 16:36:23,549 - INFO - Git diff before:
+
+2026-12-20 16:36:23,549 - INFO - Eval script for sympy__sympy-18621 written to eval.sh, now applying to container...
+2026-12-20 16:36:27,383 - INFO - Test output for sympy__sympy-18621 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-18621/test_output.txt
+2026-12-20 16:36:27,431 - INFO - Git diff after:
+diff --git a/sympy/matrices/expressions/blockmatrix.py b/sympy/matrices/expressions/blockmatrix.py
+index 11aebbc59f..b821c42845 100644
+--- a/sympy/matrices/expressions/blockmatrix.py
++++ b/sympy/matrices/expressions/blockmatrix.py
+@@ -301,7 +301,7 @@ def blocks(self):
+         data = [[mats[i] if i == j else ZeroMatrix(mats[i].rows, mats[j].cols)
+                         for j in range(len(mats))]
+                         for i in range(len(mats))]
+-        return ImmutableDenseMatrix(data)
++        return ImmutableDenseMatrix(data, evaluate=False)
+ 
+     @property
+     def shape(self):
+2026-12-20 16:36:27,431 - INFO - Git diff changed after running eval script
+2026-12-20 16:36:27,431 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.493e5a17b258b79836e6c1.140197555931664...
+2026-12-20 16:36:42,599 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.493e5a17b258b79836e6c1.140197555931664...
+2026-12-20 16:36:42,643 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.493e5a17b258b79836e6c1.140197555931664 removed.
+2026-12-20 16:36:42,643 - WARNING - End of eval at 1797784602.6438935

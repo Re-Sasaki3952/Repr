@@ -1,0 +1,70 @@
+2026-12-20 16:43:51,098 - WARNING - Starting evaluation at 1797785031.0988765
+2026-12-20 16:43:51,240 - INFO - Creating container for sympy__sympy-20049...
+2026-12-20 16:43:51,258 - INFO - Container for sympy__sympy-20049 created: 6b168d369538d22b2a1509a3d1938296fa79e482357ced354361776f53158b7a
+2026-12-20 16:43:51,340 - INFO - Container for sympy__sympy-20049 started: 6b168d369538d22b2a1509a3d1938296fa79e482357ced354361776f53158b7a
+2026-12-20 16:43:51,644 - INFO - Git diff before:
+
+2026-12-20 16:43:51,644 - INFO - Eval script for sympy__sympy-20049 written to eval.sh, now applying to container...
+2026-12-20 16:43:56,085 - INFO - Test output for sympy__sympy-20049 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-20049/test_output.txt
+2026-12-20 16:43:56,141 - INFO - Git diff after:
+diff --git a/sympy/physics/vector/point.py b/sympy/physics/vector/point.py
+index d4e3cfcc90..e49a978839 100644
+--- a/sympy/physics/vector/point.py
++++ b/sympy/physics/vector/point.py
+@@ -508,19 +508,49 @@ def vel(self, frame):
+         Examples
+         ========
+ 
+-        >>> from sympy.physics.vector import Point, ReferenceFrame
++        >>> from sympy.physics.vector import Point, ReferenceFrame, dynamicsymbols
+         >>> N = ReferenceFrame('N')
+         >>> p1 = Point('p1')
+         >>> p1.set_vel(N, 10 * N.x)
+         >>> p1.vel(N)
+         10*N.x
+ 
++        Velocities will be automatically calculated if possible, otherwise a ``ValueError`` will be returned. If it is possible to calculate multiple different velocities from the relative points, the points defined most directly relative to this point will be used. In the case of inconsistent relative positions of points, incorrect velocities may be returned. It is up to the user to define prior relative positions and velocities of points in a self-consistent way.
++
++        >>> p = Point('p')
++        >>> q = dynamicsymbols('q')
++        >>> p.set_vel(N, 10 * N.x)
++        >>> p2 = Point('p2')
++        >>> p2.set_pos(p, q*N.x)
++        >>> p2.vel(N)
++        (Derivative(q(t), t) + 10)*N.x
++
+         """
+ 
+         _check_frame(frame)
+         if not (frame in self._vel_dict):
+-            raise ValueError('Velocity of point ' + self.name + ' has not been'
++            visited = []
++            queue = [self]
++            while queue: #BFS to find nearest point
++                node = queue.pop(0)
++                if node not in visited:
++                    visited.append(node)
++                    for neighbor, neighbor_pos in node._pos_dict.items():
++                        try:
++                            neighbor_pos.express(frame) #Checks if pos vector is valid
++                        except ValueError:
++                            continue
++                        try :
++                            neighbor_velocity = neighbor._vel_dict[frame] #Checks if point has its vel defined in req frame
++                        except KeyError:
++                            queue.append(neighbor)
++                            continue
++                        self.set_vel(frame, self.pos_from(neighbor).dt(frame) + neighbor_velocity)
++                        return self._vel_dict[frame]
++            else:
++                raise ValueError('Velocity of point ' + self.name + ' has not been'
+                              ' defined in ReferenceFrame ' + frame.name)
++
+         return self._vel_dict[frame]
+ 
+     def partial_velocity(self, frame, *gen_speeds):
+2026-12-20 16:43:56,141 - INFO - Git diff changed after running eval script
+2026-12-20 16:43:56,141 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.3d587cfb635ab6c618a0c4.140197555939008...
+2026-12-20 16:44:11,266 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.3d587cfb635ab6c618a0c4.140197555939008...
+2026-12-20 16:44:11,318 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.3d587cfb635ab6c618a0c4.140197555939008 removed.
+2026-12-20 16:44:11,318 - WARNING - End of eval at 1797785051.3189366

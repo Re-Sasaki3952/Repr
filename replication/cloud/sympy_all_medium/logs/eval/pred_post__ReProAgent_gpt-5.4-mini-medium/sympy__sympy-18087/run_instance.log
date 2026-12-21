@@ -1,0 +1,56 @@
+2026-12-20 16:15:07,031 - WARNING - Starting evaluation at 1797783307.0311518
+2026-12-20 16:15:07,202 - INFO - Creating container for sympy__sympy-18087...
+2026-12-20 16:15:07,224 - INFO - Container for sympy__sympy-18087 created: 8e09d1e51135ebf27e68053a8c3d75181c6ed27284fdcbd4c80e8faa42526078
+2026-12-20 16:15:07,330 - INFO - Container for sympy__sympy-18087 started: 8e09d1e51135ebf27e68053a8c3d75181c6ed27284fdcbd4c80e8faa42526078
+2026-12-20 16:15:07,652 - INFO - Git diff before:
+
+2026-12-20 16:15:07,652 - INFO - Eval script for sympy__sympy-18087 written to eval.sh, now applying to container...
+2026-12-20 16:15:13,552 - INFO - Test output for sympy__sympy-18087 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-18087/test_output.txt
+2026-12-20 16:15:13,609 - INFO - Git diff after:
+diff --git a/sympy/core/exprtools.py b/sympy/core/exprtools.py
+index 57fad70407..9d25da2675 100644
+--- a/sympy/core/exprtools.py
++++ b/sympy/core/exprtools.py
+@@ -358,8 +358,8 @@ def __init__(self, factors=None):  # Factors
+             for f in list(factors.keys()):
+                 if isinstance(f, Rational) and not isinstance(f, Integer):
+                     p, q = Integer(f.p), Integer(f.q)
+-                    factors[p] = (factors[p] if p in factors else 0) + factors[f]
+-                    factors[q] = (factors[q] if q in factors else 0) - factors[f]
++                    factors[p] = (factors[p] if p in factors else S.Zero) + factors[f]
++                    factors[q] = (factors[q] if q in factors else S.Zero) - factors[f]
+                     factors.pop(f)
+             if i:
+                 factors[I] = S.One*i
+@@ -448,14 +448,12 @@ def as_expr(self):  # Factors
+         args = []
+         for factor, exp in self.factors.items():
+             if exp != 1:
+-                b, e = factor.as_base_exp()
+-                if isinstance(exp, int):
+-                    e = _keep_coeff(Integer(exp), e)
+-                elif isinstance(exp, Rational):
++                if isinstance(exp, Integer):
++                    b, e = factor.as_base_exp()
+                     e = _keep_coeff(exp, e)
++                    args.append(b**e)
+                 else:
+-                    e *= exp
+-                args.append(b**e)
++                    args.append(factor**exp)
+             else:
+                 args.append(factor)
+         return Mul(*args)
+2026-12-20 16:15:13,609 - INFO - Git diff changed after running eval script
+2026-12-20 16:15:13,609 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.d5a40daf326fa16378e3ce.140489019633072...
+2026-12-20 16:15:28,758 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.d5a40daf326fa16378e3ce.140489019633072...
+2026-12-20 16:15:28,806 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.d5a40daf326fa16378e3ce.140489019633072 removed.
+2026-12-20 16:15:28,806 - WARNING - End of eval at 1797783328.8066142
+2026-12-20 16:25:24,689 - WARNING - Starting evaluation at 1797783924.6890671
+2026-12-20 16:25:24,696 - WARNING - Starting evaluation at 1797783924.6969626
+2026-12-20 16:25:24,724 - WARNING - Starting evaluation at 1797783924.7246785
+2026-12-20 16:25:24,733 - WARNING - Starting evaluation at 1797783924.7330184
+2026-12-20 16:25:24,740 - WARNING - Starting evaluation at 1797783924.7408373
+2026-12-20 17:16:13,004 - INFO - Grading answer for sympy__sympy-18087...
+2026-12-20 17:16:13,009 - INFO - report: {'sympy__sympy-18087': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 0.42857142857142855, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 0.42857142857142855, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_pred': {'FAIL_TO_PASS': ['test_trigsimp_cos_plus_sqrt_of_sin_squared_regression'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_fu', 'test_Factors'], 'PASS_TO_PASS': ['test_trig_split', 'test_hyper_as_trig', 'test_issue_7903', 'test_process_common_addends', 'test_TR5', 'test_TRpower', 'test_TR1', 'test_Term', 'test_TR2i', 'test_TR14', 'test_TR8', 'test_gcd_terms', 'test_xreplace', 'test_TR15_16_17', 'test_TR13', 'test_TR2', 'test__TR56', 'test_TRmorrie', 'test_TR7', 'test_L', 'test_TR9', 'test_issue_8263', 'test_issue_6360', 'test_TR10', 'test_monotonic_sign', 'test_factor_nc', 'test_TR11', 'test_TR10i', 'test_factor_terms', 'test_TR12', 'test_decompose_power', 'test_objective', 'test_as_f_sign_1', 'test_issue_17256', 'test_TR12i', 'test_TR6', 'test_TR3'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for sympy__sympy-18087: resolved: True

@@ -1,0 +1,27 @@
+2026-12-20 17:01:08,254 - WARNING - Starting evaluation at 1797786068.254788
+2026-12-20 17:01:08,415 - INFO - Creating container for sympy__sympy-21627...
+2026-12-20 17:01:08,434 - INFO - Container for sympy__sympy-21627 created: cca8101e6d8198c72abd287ac70c71b23a24ce6edf0edaec6bf1aa50f70216b9
+2026-12-20 17:01:08,519 - INFO - Container for sympy__sympy-21627 started: cca8101e6d8198c72abd287ac70c71b23a24ce6edf0edaec6bf1aa50f70216b9
+2026-12-20 17:01:08,834 - INFO - Git diff before:
+
+2026-12-20 17:01:08,835 - INFO - Eval script for sympy__sympy-21627 written to eval.sh, now applying to container...
+2026-12-20 17:01:13,625 - INFO - Test output for sympy__sympy-21627 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-21627/test_output.txt
+2026-12-20 17:01:13,684 - INFO - Git diff after:
+diff --git a/sympy/functions/elementary/complexes.py b/sympy/functions/elementary/complexes.py
+index 66a96335eb..c6871b79dd 100644
+--- a/sympy/functions/elementary/complexes.py
++++ b/sympy/functions/elementary/complexes.py
+@@ -607,6 +607,8 @@ def eval(cls, arg):
+             arg2 = -S.ImaginaryUnit * arg
+             if arg2.is_extended_nonnegative:
+                 return arg2
++        if arg.is_extended_real:
++            return
+         # reject result if all new conjugates are just wrappers around
+         # an expression that was already in the arg
+         conj = signsimp(arg.conjugate(), evaluate=False)
+2026-12-20 17:01:13,684 - INFO - Git diff changed after running eval script
+2026-12-20 17:01:13,684 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.3c55f01dd2b8495a8bda79.140197555942656...
+2026-12-20 17:01:28,844 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.3c55f01dd2b8495a8bda79.140197555942656...
+2026-12-20 17:01:28,894 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.3c55f01dd2b8495a8bda79.140197555942656 removed.
+2026-12-20 17:01:28,894 - WARNING - End of eval at 1797786088.8942668

@@ -32,3 +32,7 @@ Mean coverage 0.675 / Mean coverage delta 0.599
 - `ReProAgent_gpt-5.4-mini-medium.sympy_all_eval.json`: 評価サマリ
 - `reports/`: 件ごとの評価レポート
 - `progress/`: ワーカーごとの CSV とログ
+- `logs/agent/<id>.log`: 各インスタンスのエージェント実行ログ（バグ特定・原因分析・テスト生成・フィードバック）
+- `logs/worker*.log`, `logs/all.log`: ワーカーごとの開始・終了時刻、終了コード、フィードバック回数
+- `logs/eval_sympy_all.log`: 評価コマンドの出力
+- `logs/eval/<条件>/<id>/`: 評価時のテストスクリプト（eval.sh）、実行ログ、テスト出力（pred_pre = 修正前、pred_post = 修正後）

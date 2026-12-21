@@ -1,0 +1,56 @@
+2026-12-20 16:41:11,079 - WARNING - Starting evaluation at 1797784871.079026
+2026-12-20 16:41:11,231 - INFO - Creating container for sympy__sympy-19007...
+2026-12-20 16:41:11,252 - INFO - Container for sympy__sympy-19007 created: 168e8ab2a01e3465d5917c8272d8d340ee73b81eab511d96dea0875c413a474a
+2026-12-20 16:41:11,353 - INFO - Container for sympy__sympy-19007 started: 168e8ab2a01e3465d5917c8272d8d340ee73b81eab511d96dea0875c413a474a
+2026-12-20 16:41:11,655 - INFO - Git diff before:
+
+2026-12-20 16:41:11,655 - INFO - Eval script for sympy__sympy-19007 written to eval.sh, now applying to container...
+2026-12-20 16:41:15,527 - INFO - Test output for sympy__sympy-19007 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-19007/test_output.txt
+2026-12-20 16:41:15,583 - INFO - Git diff after:
+diff --git a/sympy/matrices/expressions/blockmatrix.py b/sympy/matrices/expressions/blockmatrix.py
+index b821c42845..8ae120bb9d 100644
+--- a/sympy/matrices/expressions/blockmatrix.py
++++ b/sympy/matrices/expressions/blockmatrix.py
+@@ -7,7 +7,7 @@
+ from sympy.utilities import sift
+ from sympy.utilities.misc import filldedent
+ 
+-from sympy.matrices.expressions.matexpr import MatrixExpr, ZeroMatrix, Identity
++from sympy.matrices.expressions.matexpr import MatrixExpr, ZeroMatrix, Identity, MatrixElement
+ from sympy.matrices.expressions.matmul import MatMul
+ from sympy.matrices.expressions.matadd import MatAdd
+ from sympy.matrices.expressions.matpow import MatPow
+@@ -234,16 +234,24 @@ def transpose(self):
+ 
+     def _entry(self, i, j, **kwargs):
+         # Find row entry
++        orig_i, orig_j = i, j
+         for row_block, numrows in enumerate(self.rowblocksizes):
+-            if (i < numrows) != False:
++            cmp = i < numrows
++            if cmp == True:
+                 break
+-            else:
++            elif cmp == False:
+                 i -= numrows
++            elif row_block < self.blockshape[0] - 1:
++                # Can't tell which block and it's not the last one, return unevaluated
++                return MatrixElement(self, orig_i, orig_j)
+         for col_block, numcols in enumerate(self.colblocksizes):
+-            if (j < numcols) != False:
++            cmp = j < numcols
++            if cmp == True:
+                 break
+-            else:
++            elif cmp == False:
+                 j -= numcols
++            elif col_block < self.blockshape[1] - 1:
++                return MatrixElement(self, orig_i, orig_j)
+         return self.blocks[row_block, col_block][i, j]
+ 
+     @property
+2026-12-20 16:41:15,583 - INFO - Git diff changed after running eval script
+2026-12-20 16:41:15,583 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.f96cf10866287cf1640752.140197555929936...
+2026-12-20 16:41:30,729 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.f96cf10866287cf1640752.140197555929936...
+2026-12-20 16:41:30,780 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.f96cf10866287cf1640752.140197555929936 removed.
+2026-12-20 16:41:30,780 - WARNING - End of eval at 1797784890.7803123

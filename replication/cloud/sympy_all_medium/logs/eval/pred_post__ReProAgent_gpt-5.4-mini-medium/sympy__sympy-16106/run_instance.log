@@ -1,0 +1,53 @@
+2026-12-20 15:53:57,569 - WARNING - Starting evaluation at 1797782037.5698097
+2026-12-20 15:53:57,712 - INFO - Creating container for sympy__sympy-16106...
+2026-12-20 15:53:57,728 - INFO - Container for sympy__sympy-16106 created: efe988784013e8f5147a7358e90f0e0b0faa28b9f69a3eac80f333d1d21e0872
+2026-12-20 15:53:57,829 - INFO - Container for sympy__sympy-16106 started: efe988784013e8f5147a7358e90f0e0b0faa28b9f69a3eac80f333d1d21e0872
+2026-12-20 15:53:58,126 - INFO - Git diff before:
+
+2026-12-20 15:53:58,126 - INFO - Eval script for sympy__sympy-16106 written to eval.sh, now applying to container...
+2026-12-20 15:54:02,345 - INFO - Test output for sympy__sympy-16106 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-16106/test_output.txt
+2026-12-20 15:54:02,409 - INFO - Git diff after:
+diff --git a/sympy/printing/mathml.py b/sympy/printing/mathml.py
+index 1aa0ee01a2..2cdc05a7b6 100644
+--- a/sympy/printing/mathml.py
++++ b/sympy/printing/mathml.py
+@@ -1271,6 +1271,26 @@ def _print_Lambda(self, e):
+         return x
+ 
+ 
++    def _print_tuple(self, e):
++        x = self.dom.createElement('mfenced')
++        for i in e:
++            x.appendChild(self._print(i))
++        return x
++
++
++    def _print_IndexedBase(self, e):
++        return self._print(e.label)
++
++    def _print_Indexed(self, e):
++        x = self.dom.createElement('msub')
++        x.appendChild(self._print(e.base))
++        if len(e.indices) == 1:
++            x.appendChild(self._print(e.indices[0]))
++            return x
++        x.appendChild(self._print(e.indices))
++        return x
++
++
+ def mathml(expr, printer='content', **settings):
+     """Returns the MathML representation of expr. If printer is presentation then
+      prints Presentation MathML else prints content MathML.
+2026-12-20 15:54:02,409 - INFO - Git diff changed after running eval script
+2026-12-20 15:54:02,409 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.8383b43a398968552ad978.140489019263504...
+2026-12-20 15:54:17,537 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.8383b43a398968552ad978.140489019263504...
+2026-12-20 15:54:17,584 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.8383b43a398968552ad978.140489019263504 removed.
+2026-12-20 15:54:17,584 - WARNING - End of eval at 1797782057.5847487
+2026-12-20 16:25:24,460 - WARNING - Starting evaluation at 1797783924.4605799
+2026-12-20 16:25:24,467 - WARNING - Starting evaluation at 1797783924.4675007
+2026-12-20 16:25:24,474 - WARNING - Starting evaluation at 1797783924.4742413
+2026-12-20 16:25:24,480 - WARNING - Starting evaluation at 1797783924.4806323
+2026-12-20 16:25:24,487 - WARNING - Starting evaluation at 1797783924.486995
+2026-12-20 17:16:12,940 - INFO - Grading answer for sympy__sympy-16106...
+2026-12-20 17:16:12,946 - INFO - report: {'sympy__sympy-16106': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'coverage_pred': 0.2, 'coverage_gold': 1.0, 'coverage_base': 0.2, 'coverage_delta_pred': 0.0, 'coverage_delta_gold': 0.8, 'added_f2p': 0, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_pred': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': ['test_mathml_indexed_base_regression'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_print_Indexed', 'test_print_IndexedBase'], 'PASS_TO_PASS': ['test_fold_short_frac_print', 'test_content_mathml_integrals', 'test_presentation_mathml_relational', 'test_presentation_mathml_order', 'test_content_mathml_tuples', 'test_presentation_printmethod', 'test_presentation_mathml_constants', 'test_fold_frac_powers_print', 'test_presentation_mathml_matrices', 'test_presentation_mathml_add', 'test_presentation_mathml_trig', 'test_presentation_mathml_core', 'test_print_tuples', 'test_content_mathml_limits', 'test_toprettyxml_hooking', 'test_print_logic', 'test_print_factorials', 'test_content_printmethod', 'test_content_mathml_trig', 'test_content_mathml_relational', 'test_print_AssocOp', 'test_print_expression_with_minus', 'test_content_settings', 'test_print_derivative', 'test_content_mathml_sums', 'test_content_mathml_add', 'test_print_re_im', 'test_print_polylog', 'test_root_notation_print', 'test_print_matrix_symbol', 'test_print_Lambda', 'test_print_domains', 'test_presentation_mathml_sums', 'test_presentation_mathml_greek', 'test_content_mathml_core', 'test_presentation_symbol', 'test_print_lerchphi', 'test_content_symbol', 'test_content_mathml_order', 'test_content_mathml_Rational', 'test_content_mathml_greek', 'test_presentation_mathml_Rational', 'test_print_basic', 'test_print_random_symbol', 'test_presentation_settings', 'test_ln_notation_print', 'test_presentation_mathml_limits', 'test_mathml_printer', 'test_mul_symbol_print', 'test_presentation_mathml_functions', 'test_presentation_mathml_integrals', 'test_print_conjugate', 'test_content_mathml_constants', 'test_content_mathml_functions', 'test_content_mathml_matrices'], 'FAIL_TO_FAIL': ['test_print_SetOp', 'test_print_ceiling', 'test_print_Determinant', 'test_print_floor', 'test_print_FiniteSet', 'test_print_intervals', 'test_print_Abs', 'test_mat_delim_print', 'test_print_set_frozenset'], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for sympy__sympy-16106: resolved: False

@@ -1,0 +1,27 @@
+2026-12-20 16:46:50,200 - WARNING - Starting evaluation at 1797785210.2002065
+2026-12-20 16:46:50,339 - INFO - Creating container for sympy__sympy-20212...
+2026-12-20 16:46:50,356 - INFO - Container for sympy__sympy-20212 created: 6f5fe7536fdfcf9d597fb062c5a1c6aed2d521ee8b785457a4ebce39bcba2905
+2026-12-20 16:46:50,443 - INFO - Container for sympy__sympy-20212 started: 6f5fe7536fdfcf9d597fb062c5a1c6aed2d521ee8b785457a4ebce39bcba2905
+2026-12-20 16:46:50,769 - INFO - Git diff before:
+
+2026-12-20 16:46:50,770 - INFO - Eval script for sympy__sympy-20212 written to eval.sh, now applying to container...
+2026-12-20 16:46:54,960 - INFO - Test output for sympy__sympy-20212 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-20212/test_output.txt
+2026-12-20 16:46:55,037 - INFO - Git diff after:
+diff --git a/sympy/core/power.py b/sympy/core/power.py
+index 984398c760..85d1d2e892 100644
+--- a/sympy/core/power.py
++++ b/sympy/core/power.py
+@@ -291,6 +291,8 @@ def __new__(cls, b, e, evaluate=None):
+             ).warn()
+ 
+         if evaluate:
++            if b is S.Zero and e is S.NegativeInfinity:
++                return S.ComplexInfinity
+             if e is S.ComplexInfinity:
+                 return S.NaN
+             if e is S.Zero:
+2026-12-20 16:46:55,037 - INFO - Git diff changed after running eval script
+2026-12-20 16:46:55,037 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.56a1c982bdce1ce35f46ba.140197555935024...
+2026-12-20 16:47:10,173 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.56a1c982bdce1ce35f46ba.140197555935024...
+2026-12-20 16:47:10,231 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.56a1c982bdce1ce35f46ba.140197555935024 removed.
+2026-12-20 16:47:10,231 - WARNING - End of eval at 1797785230.2317612

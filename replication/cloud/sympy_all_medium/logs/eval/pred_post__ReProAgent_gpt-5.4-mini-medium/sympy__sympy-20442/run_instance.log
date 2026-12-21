@@ -1,0 +1,37 @@
+2026-12-20 16:51:22,619 - WARNING - Starting evaluation at 1797785482.619768
+2026-12-20 16:51:22,781 - INFO - Creating container for sympy__sympy-20442...
+2026-12-20 16:51:22,801 - INFO - Container for sympy__sympy-20442 created: 56cc6a5a24b42784166a06a45e4cfdee0a5eb2157bbee400a0dbbbc23085439a
+2026-12-20 16:51:22,891 - INFO - Container for sympy__sympy-20442 started: 56cc6a5a24b42784166a06a45e4cfdee0a5eb2157bbee400a0dbbbc23085439a
+2026-12-20 16:51:23,190 - INFO - Git diff before:
+
+2026-12-20 16:51:23,190 - INFO - Eval script for sympy__sympy-20442 written to eval.sh, now applying to container...
+2026-12-20 16:51:27,694 - INFO - Test output for sympy__sympy-20442 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-20442/test_output.txt
+2026-12-20 16:51:27,749 - INFO - Git diff after:
+diff --git a/sympy/physics/units/util.py b/sympy/physics/units/util.py
+index b03ed4cd88..150dc05111 100644
+--- a/sympy/physics/units/util.py
++++ b/sympy/physics/units/util.py
+@@ -4,6 +4,7 @@
+ 
+ from sympy import Add, Mul, Pow, Tuple, sympify
+ from sympy.core.compatibility import reduce, Iterable, ordered
++from sympy.matrices.common import NonInvertibleMatrixError
+ from sympy.physics.units.dimensions import Dimension
+ from sympy.physics.units.prefixes import Prefix
+ from sympy.physics.units.quantities import Quantity
+@@ -30,7 +31,11 @@ def _get_conversion_matrix_for_expr(expr, target_units, unit_system):
+     camat = Matrix([[dimension_system.get_dimensional_dependencies(i, mark_dimensionless=True).get(j, 0) for i in target_dims] for j in canon_dim_units])
+     exprmat = Matrix([dim_dependencies.get(k, 0) for k in canon_dim_units])
+ 
+-    res_exponents = camat.solve_least_squares(exprmat, method=None)
++    try:
++        res_exponents = camat.solve(exprmat)
++    except NonInvertibleMatrixError:
++        return None
++
+     return res_exponents
+2026-12-20 16:51:27,749 - INFO - Git diff changed after running eval script
+2026-12-20 16:51:27,749 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.cd35cf92057152c5b42354.140197555939392...
+2026-12-20 16:51:42,885 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.cd35cf92057152c5b42354.140197555939392...
+2026-12-20 16:51:42,934 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.cd35cf92057152c5b42354.140197555939392 removed.
+2026-12-20 16:51:42,934 - WARNING - End of eval at 1797785502.9344842

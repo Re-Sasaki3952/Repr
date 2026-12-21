@@ -1,0 +1,48 @@
+2026-12-20 15:46:18,636 - WARNING - Starting evaluation at 1797781578.6366198
+2026-12-20 15:46:18,793 - INFO - Creating container for sympy__sympy-15308...
+2026-12-20 15:46:18,810 - INFO - Container for sympy__sympy-15308 created: 8748cdde903e2556b5dc31cf30ea1a12ad34ab5c4b1a02b038f28b03e2c77665
+2026-12-20 15:46:18,909 - INFO - Container for sympy__sympy-15308 started: 8748cdde903e2556b5dc31cf30ea1a12ad34ab5c4b1a02b038f28b03e2c77665
+2026-12-20 15:46:19,184 - INFO - Git diff before:
+
+2026-12-20 15:46:19,184 - INFO - Eval script for sympy__sympy-15308 written to eval.sh, now applying to container...
+2026-12-20 15:46:23,380 - INFO - Test output for sympy__sympy-15308 written to run_instance_swt_logs/sympy_all_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sympy__sympy-15308/test_output.txt
+2026-12-20 15:46:23,435 - INFO - Git diff after:
+diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py
+index a0eb97792e..3de6929ba4 100644
+--- a/sympy/printing/latex.py
++++ b/sympy/printing/latex.py
+@@ -289,6 +289,10 @@ def _do_exponent(self, expr, exp):
+         else:
+             return expr
+ 
++    def _print_Basic(self, expr):
++        l = [self._print(o) for o in expr.args]
++        return self._deal_with_super_sub(expr.__class__.__name__) + r"\left(%s\right)" % ", ".join(l)
++
+     def _print_bool(self, e):
+         return r"\mathrm{%s}" % e
+ 
+@@ -1462,6 +1466,10 @@ def _print_Transpose(self, expr):
+         else:
+             return "%s^T" % self._print(mat)
+ 
++    def _print_Trace(self, expr):
++        mat = expr.arg
++        return r"\mathrm{tr}\left (%s \right )" % self._print(mat)
++
+     def _print_Adjoint(self, expr):
+         mat = expr.arg
+         from sympy.matrices import MatrixSymbol
+2026-12-20 15:46:23,435 - INFO - Git diff changed after running eval script
+2026-12-20 15:46:23,435 - INFO - Attempting to stop container exec.eval.x86_64.deec2122407a414e380748.1ae8fb279f0f9d4ee9951d.140489019268880...
+2026-12-20 15:46:38,618 - INFO - Attempting to remove container exec.eval.x86_64.deec2122407a414e380748.1ae8fb279f0f9d4ee9951d.140489019268880...
+2026-12-20 15:46:38,665 - INFO - Container exec.eval.x86_64.deec2122407a414e380748.1ae8fb279f0f9d4ee9951d.140489019268880 removed.
+2026-12-20 15:46:38,665 - WARNING - End of eval at 1797781598.665131
+2026-12-20 16:25:24,330 - WARNING - Starting evaluation at 1797783924.330882
+2026-12-20 16:25:24,337 - WARNING - Starting evaluation at 1797783924.3373554
+2026-12-20 16:25:24,345 - WARNING - Starting evaluation at 1797783924.3457785
+2026-12-20 16:25:24,352 - WARNING - Starting evaluation at 1797783924.352833
+2026-12-20 16:25:24,360 - WARNING - Starting evaluation at 1797783924.360189
+2026-12-20 17:16:12,911 - INFO - Grading answer for sympy__sympy-15308...
+2026-12-20 17:16:12,918 - INFO - report: {'sympy__sympy-15308': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 0.6666666666666666, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 0.6666666666666666, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_pred': {'FAIL_TO_PASS': ['test_trace_latex'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_print_basic', 'test_trace'], 'PASS_TO_PASS': ['test_latex_euler', 'test_latex_bessel', 'test_imaginary', 'test_latex_Poly_order', 'test_latex_NDimArray', 'test_latex_Lambda', 'test_latex_numbers', 'test_latex_integrals', 'test_latex_printer_tensor', 'test_issue_8409', 'test_latex_commutator', 'test_latex_ConditionSet', 'test_latex_Range', 'test_latex_builtins', 'test_latex_ComplexRootOf', 'test_latex_Integers', 'test_issue_12886', 'test_latex_Poly', 'test_latex_issue_4576', 'test_modifiers', 'test_latex_Naturals', 'test_issue_10489', 'test_latex_Heaviside', 'test_lamda', 'test_function_subclass_different_name', 'test_latex_Matrix', 'test_latex_RandomDomain', 'test_boolean_args_order', 'test_latex_productset', 'test_latex_pow_fraction', 'test_latex_dict', 'test_latex_KroneckerDelta', 'test_Adjoint', 'test_latex_greek_functions', 'test_other_symbols', 'test_latex_issue_4381', 'test_latex_basic', 'test_matMul', 'test_latex_Complexes', 'test_PrettyPoly', 'test_latex_UnevaluatedExpr', 'test_noncommutative', 'test_mode', 'test_latex_LeviCivita', 'test_MatrixElement_printing', 'test_latex_emptyset', 'test_TensorProduct_printing', 'test_ZeroMatrix', 'test_latex_AccumuBounds', 'test_Modules', 'test_latex_cycle', 'test_latex_FormalPowerSeries', 'test_PolynomialRingBase', 'test_latex_subs', 'test_integral_transforms', 'test_Quaternion_latex_printing', 'test_Pow', 'test_latex_functions', 'test_translate', 'test_categories', 'test_WedgeProduct_printing', 'test_latex_vector_expressions', 'test_latex_brackets', 'test_matAdd', 'test_QuotientRing', 'test_latex_Float', 'test_latex_sum', 'test_latex_fresnel', 'test_latex_PolyElement', 'test_custom_symbol_names', 'test_latex_sets', 'test_issue_14041', 'test_builtin_no_args', 'test_latex_symmetric_difference', 'test_Mul', 'test_issue_13651', 'test_latex_derivatives', 'test_issue_6853', 'test_latex_sequences', 'test_latex_order', 'test_latex_Complement', 'test_latex_Piecewise', 'test_issue_7180', 'test_hyper_printing', 'test_latex_symbols', 'test_latex_MatrixSlice', 'test_latex_Naturals0', 'test_latex_DiracDelta', 'test_builtins_without_args', 'test_latex_SetExpr', 'test_latex_mul_symbol', 'test_latex', 'test_latex_indexed', 'test_latex_rational', 'test_latex_product', 'test_printmethod', 'test_latex_union', 'test_greek_symbols', 'test_latex_limits', 'test_issue_3568', 'test_latex_FracElement', 'test_latex_ImageSet', 'test_issue_2934', 'test_issue_7117', 'test_Hadamard', 'test_latex_intervals', 'test_latex_RootSum', 'test_MatrixSymbol_printing', 'test_latex_FourierSeries', 'test_latex_matrix_with_functions', 'test_latex_ComplexRegion', 'test_settings', 'test_latex_list', 'test_latex_permutation', 'test_latex_inverse', 'test_latex_Contains', 'test_latex_SingularityFunction', 'test_Tr', 'test_issue_9216', 'test_latex_log'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_issue_8470', 'test_issue_13559']}}}
+Result for sympy__sympy-15308: resolved: True
