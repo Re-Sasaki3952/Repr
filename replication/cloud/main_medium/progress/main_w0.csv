@@ -2597,3 +2597,53 @@ index 0000000..e69de29
 +    assert all(not href.startswith('_modules/') for href in hrefs)
 +    assert not (epub_app.outdir / '_modules').exists()
 "
+matplotlib__matplotlib-23299,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23299.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23299.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23299.py
+@@ -0,0 +1,43 @@
++import os
++import subprocess
++import sys
++import textwrap
++
++
++def test_get_backend_does_not_clear_gcf_figures_created_in_rc_context(tmp_path):
++    env = os.environ.copy()
++    env.pop(""MPLBACKEND"", None)
++    env[""MPLCONFIGDIR""] = str(tmp_path)
++    env[""DISPLAY""] = """"
++    env[""WAYLAND_DISPLAY""] = """"
++
++    code = textwrap.dedent(
++        """"""
++        import matplotlib as mpl
++        import matplotlib.pyplot as plt
++        from matplotlib import rc_context
++
++        plt.close(""all"")
++
++        with rc_context():
++            fig = plt.figure()
++
++        before = mpl._pylab_helpers.Gcf.figs.copy()
++        assert len(before) == 1
++        assert fig.number in before
++
++        mpl.get_backend()
++
++        after = mpl._pylab_helpers.Gcf.figs.copy()
++        assert before == after, f""before={before!r}\\nafter={after!r}""
++        """"""
++    )
++
++    proc = subprocess.run(
++        [sys.executable, ""-c"", code],
++        env=env,
++        capture_output=True,
++        text=True,
++    )
++
++    assert proc.returncode == 0, f""stdout:\\n{proc.stdout}\\nstderr:\\n{proc.stderr}""
+"

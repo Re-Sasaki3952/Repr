@@ -2323,3 +2323,110 @@ index 0000000..e69de29
 +
 +    assert actual == expected
 "
+matplotlib__matplotlib-25332,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25332.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25332.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25332.py
+@@ -0,0 +1,33 @@
++from io import BytesIO
++import pickle
++
++import matplotlib.pyplot as plt
++
++
++def test_pickle_figure_with_aligned_labels():
++    fig, (ax1, ax2) = plt.subplots(2, 1)
++
++    time = [0, 1, 2, 3, 4]
++    speed = [40000, 4300, 4500, 4700, 4800]
++    acc = [10, 11, 12, 13, 14]
++
++    ax1.plot(time, speed)
++    ax1.set_ylabel(""speed"")
++    ax2.plot(time, acc)
++    ax2.set_ylabel(""acc"")
++
++    # This used to make the figure unpicklable because it populated
++    # weakref-backed alignment groups on the figure.
++    fig.align_labels()
++
++    buf = BytesIO()
++    pickle.dump(fig, buf, protocol=pickle.HIGHEST_PROTOCOL)
++    buf.seek(0)
++    loaded = pickle.load(buf)
++
++    assert len(loaded.axes) == 2
++    assert loaded.axes[0].get_ylabel() == ""speed""
++    assert loaded.axes[1].get_ylabel() == ""acc""
++
++    plt.close(fig)
++    plt.close(loaded)
+"
+psf__requests-3362,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/test_repro_agent_psf__requests-3362.py b/test_repro_agent_psf__requests-3362.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/test_repro_agent_psf__requests-3362.py
+@@ -0,0 +1,15 @@
++import io
++
++import requests
++
++
++class TestRequests(object):
++    def test_iter_content_decode_unicode_without_charset_for_json(self):
++        response = requests.Response()
++        response.headers['Content-Type'] = 'application/json'
++        response.raw = io.BytesIO(b'{""message"": ""hello""}')
++
++        chunk = next(response.iter_content(16 * 1024, decode_unicode=True))
++
++        assert isinstance(chunk, str)
++        assert chunk == '{""message"": ""hello""}'
+"
+pylint-dev__pylint-7114,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_pylint-dev__pylint-7114.py b/tests/test_repro_agent_pylint-dev__pylint-7114.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_pylint-dev__pylint-7114.py
+@@ -0,0 +1,38 @@
++# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
++# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
++
++from __future__ import annotations
++
++import os
++import shutil
++import tempfile
++from contextlib import contextmanager
++from pathlib import Path
++from typing import Iterator
++
++from pylint.testutils import create_files
++from pylint.testutils._run import _Run as Run
++
++
++@contextmanager
++def tempdir() -> Iterator[str]:
++    """"""Create a temporary directory and chdir into it.""""""
++    cwd = os.getcwd()
++    tmp = tempfile.mkdtemp()
++    os.chdir(tmp)
++    try:
++        yield tmp
++    finally:
++        os.chdir(cwd)
++        shutil.rmtree(tmp)
++
++
++def test_linting_directory_with_same_named_module_and_sibling_import() -> None:
++    """"""Linting a directory should not synthesize a missing __init__.py.""""""
++    with tempdir():
++        create_files([""a/a.py"", ""a/b.py""])
++        Path(""r.py"").write_text(""from a import b\n"", encoding=""utf-8"")
++
++        run = Run([""-E"", ""r.py"", ""a""], exit=False)
++
++        assert not run.linter.stats.by_msg, run.linter.stats.by_msg
+"
