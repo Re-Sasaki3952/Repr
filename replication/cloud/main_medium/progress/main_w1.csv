@@ -2316,3 +2316,97 @@ index 0000000..e69de29
 +    assert ""raised in repr()"" in result.stdout
 +    assert ""SomeClass object"" in result.stdout
 "
+pytest-dev__pytest-8365,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/testing/test_repro_agent_pytest-dev__pytest-8365.py b/testing/test_repro_agent_pytest-dev__pytest-8365.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/testing/test_repro_agent_pytest-dev__pytest-8365.py
+@@ -0,0 +1,27 @@
++import getpass
++import os
++
++
++def test_tmpdir_factory_fails_for_illegal_username(pytester, monkeypatch):
++    # Simulate a domain-qualified username containing a path separator.
++    # On Windows this becomes a backslash; on POSIX it becomes a slash.
++    monkeypatch.setattr(
++        getpass,
++        ""getuser"",
++        lambda: f""contoso{os.sep}john_doe"",
++    )
++
++    pytester.makepyfile(
++        """"""
++        def test_uses_tmpdir(tmpdir):
++            assert tmpdir.isdir()
++        """"""
++    )
++
++    # This exercises TempPathFactory.getbasetemp() without the --basetemp override
++    # that would otherwise bypass the bug.
++    result = pytester.runpytest_inprocess(""-rA"")
++
++    # After the fix, pytest must sanitize the username and the inner run passes.
++    # Before the fix, setup fails while creating pytest-of-<username>/...
++    result.assert_outcomes(passed=1)
+"
+scikit-learn__scikit-learn-10297,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-10297.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-10297.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-10297.py
+@@ -0,0 +1,25 @@
++import numpy as np
++
++from sklearn.linear_model.ridge import RidgeClassifierCV
++from sklearn.utils.testing import assert_equal
++
++
++def test_ridgeclassifiercv_store_cv_values():
++    # Regression test for RidgeClassifierCV(store_cv_values=True).
++    # The constructor should accept the flag and fitting with cv=None
++    # should populate cv_values_.
++    X = np.array([
++        [-2.0, -1.0],
++        [-1.0,  0.0],
++        [-1.5, -0.5],
++        [ 1.0,  1.0],
++        [ 2.0,  1.0],
++        [ 1.5,  0.5],
++    ])
++    y = np.array([0, 0, 0, 1, 1, 1])
++    alphas = [0.1, 1.0, 10.0]
++
++    clf = RidgeClassifierCV(alphas=alphas, store_cv_values=True)
++    clf.fit(X, y)
++
++    assert_equal(clf.cv_values_.shape, (X.shape[0], len(alphas)))
+"
+scikit-learn__scikit-learn-11040,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-11040.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-11040.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-11040.py
+@@ -0,0 +1,21 @@
++import pytest
++from numpy.testing import assert_array_equal
++
++from sklearn.datasets import make_blobs
++from sklearn.neighbors import NearestNeighbors
++
++
++def test_float_n_neighbors_validation_and_kneighbors_accepts_float():
++    X, _ = make_blobs(n_samples=20, n_features=2, random_state=0)
++
++    msg = r""n_neighbors.*(integer|int)""
++
++    with pytest.raises((TypeError, ValueError), match=msg):
++        NearestNeighbors(n_neighbors=3.0).fit(X)
++
++    neighbors = NearestNeighbors(n_neighbors=3).fit(X)
++
++    ind_float = neighbors.kneighbors(X, n_neighbors=3.0, return_distance=False)
++    ind_int = neighbors.kneighbors(X, n_neighbors=3, return_distance=False)
++
++    assert_array_equal(ind_float, ind_int)
+"

@@ -2006,3 +2006,91 @@ index 0000000..e69de29
 +    result = testdir.runpytest(""-rA"")
 +    result.assert_outcomes(skipped=1, passed=1)
 "
+pytest-dev__pytest-8906,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/testing/test_repro_agent_pytest-dev__pytest-8906.py b/testing/test_repro_agent_pytest-dev__pytest-8906.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/testing/test_repro_agent_pytest-dev__pytest-8906.py
+@@ -0,0 +1,30 @@
++import pytest
++from _pytest.pytester import Pytester
++
++
++def test_module_level_skip_error_mentions_allow_module_level(
++    pytester: Pytester,
++) -> None:
++    pytester.makepyfile(
++        **{
++            ""test_pos_only.py"": """"""
++                import pytest
++
++                pytest.skip(""Requires Python >= 3.8"")
++
++                def foo(a, /, b):
++                    return a + b
++            """"""
++        }
++    )
++
++    result = pytester.runpytest(""-rA"")
++
++    # The current error message only tells users to use markers, but after the
++    # fix it should also point to the module-level skip mechanism.
++    result.stdout.fnmatch_lines(
++        [
++            ""*ERROR collecting test_pos_only.py*"",
++            ""*allow_module_level=True*"",
++        ]
++    )
+"
+scikit-learn__scikit-learn-10508,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-10508.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-10508.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-10508.py
+@@ -0,0 +1,15 @@
++import numpy as np
++
++from sklearn.preprocessing.label import LabelEncoder
++from sklearn.utils.testing import assert_array_equal
++from sklearn.utils.testing import assert_equal
++
++
++def test_label_encoder_transform_empty_list_string_labels():
++    le = LabelEncoder()
++    le.fit([""a"", ""b""])
++
++    result = le.transform([])
++
++    assert_array_equal(result, np.array([], dtype=np.intp))
++    assert_equal(result.dtype.kind, ""i"")
+"
+scikit-learn__scikit-learn-11281,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-11281.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-11281.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-11281.py
+@@ -0,0 +1,22 @@
++import numpy as np
++import pytest
++
++from sklearn.mixture import BayesianGaussianMixture, GaussianMixture
++
++
++@pytest.mark.parametrize(""Estimator"", [GaussianMixture, BayesianGaussianMixture])
++def test_mixture_fit_predict_and_labels_(Estimator):
++    X = np.random.RandomState(0).rand(10, 2)
++
++    estimator = Estimator(n_components=2, random_state=0)
++
++    labels_fit_predict = estimator.fit_predict(X)
++
++    assert labels_fit_predict.ndim == 1
++    assert labels_fit_predict.shape == (X.shape[0],)
++
++    labels_predict = Estimator(n_components=2, random_state=0).fit(X).predict(X)
++    np.testing.assert_array_equal(labels_fit_predict, labels_predict)
++
++    assert hasattr(estimator, ""labels_"")
++    np.testing.assert_array_equal(estimator.labels_, labels_fit_predict)
+"
