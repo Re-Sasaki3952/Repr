@@ -1309,3 +1309,120 @@ index 0000000..e69de29
 +                with other.schema_editor() as editor:
 +                    editor.create_model(migration_model)
 "
+django__django-15388,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15388.py b/tests/test_repro_agent_django__django-15388.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15388.py
+@@ -0,0 +1,23 @@
++from pathlib import Path
++from unittest import mock
++
++from django.template import autoreload
++from django.test import SimpleTestCase, override_settings
++
++
++BASE_DIR = Path(__file__).resolve().parents[1]
++
++
++@override_settings(
++    TEMPLATES=[{
++        'BACKEND': 'django.template.backends.django.DjangoTemplates',
++        'DIRS': [BASE_DIR],
++        'OPTIONS': {},
++    }]
++)
++class TemplateAutoreloadRegressionTests(SimpleTestCase):
++    @mock.patch('django.template.autoreload.reset_loaders')
++    def test_non_template_file_under_base_dir_does_not_suppress_reload(self, mock_reset):
++        changed_file = BASE_DIR / 'django' / 'template' / 'autoreload.py'
++        self.assertIsNone(autoreload.template_changed(None, changed_file))
++        mock_reset.assert_not_called()
+"
+django__django-15695,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-15695.py b/tests/test_repro_agent_django__django-15695.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15695.py
+@@ -0,0 +1,52 @@
++from django.db import connection, migrations
++
++from migrations.test_base import OperationTestBase
++
++
++class RenameIndexUnnamedIndexRegressionTests(OperationTestBase):
++    available_apps = []
++
++    def test_rename_index_unnamed_index_backward_forward_cycle(self):
++        app_label = ""test_rninui_cycle""
++        project_state = self.set_up_test_model(app_label, index_together=True)
++        table_name = f""{app_label}_pony""
++
++        def get_index_names_for_columns(columns):
++            with connection.cursor() as cursor:
++                constraints = connection.introspection.get_constraints(cursor, table_name)
++            return [
++                name
++                for name, info in constraints.items()
++                if info[""index""] and not info[""unique""] and info[""columns""] == columns
++            ]
++
++        original_index_names = get_index_names_for_columns([""weight"", ""pink""])
++        self.assertEqual(
++            len(original_index_names),
++            1,
++            msg=""Expected exactly one unnamed index on (weight, pink)."",
++        )
++        original_index_name = original_index_names[0]
++
++        operation = migrations.RenameIndex(
++            ""Pony"",
++            new_name=""new_pony_test_idx"",
++            old_fields=(""weight"", ""pink""),
++        )
++        new_state = project_state.clone()
++        operation.state_forwards(app_label, new_state)
++
++        with connection.schema_editor() as editor:
++            operation.database_forwards(app_label, editor, project_state, new_state)
++        self.assertIndexNameNotExists(table_name, original_index_name)
++        self.assertIndexNameExists(table_name, ""new_pony_test_idx"")
++
++        with connection.schema_editor() as editor:
++            operation.database_backwards(app_label, editor, new_state, project_state)
++        self.assertIndexNameExists(table_name, original_index_name)
++        self.assertIndexNameNotExists(table_name, ""new_pony_test_idx"")
++
++        with connection.schema_editor() as editor:
++            operation.database_forwards(app_label, editor, project_state, new_state)
++        self.assertIndexNameNotExists(table_name, original_index_name)
++        self.assertIndexNameExists(table_name, ""new_pony_test_idx"")
+"
+django__django-15789,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15789.py b/tests/test_repro_agent_django__django-15789.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15789.py
+@@ -0,0 +1,21 @@
++import json
++
++from django.test import SimpleTestCase
++from django.utils.html import json_script
++
++
++class JsonScriptEncoderTests(SimpleTestCase):
++    def test_json_script_accepts_custom_encoder(self):
++        class Custom:
++            pass
++
++        class CustomEncoder(json.JSONEncoder):
++            def default(self, obj):
++                if isinstance(obj, Custom):
++                    return ""custom""
++                return super().default(obj)
++
++        self.assertEqual(
++            json_script({""a"": Custom()}, encoder=CustomEncoder),
++            '<script type=""application/json"">{""a"": ""custom""}</script>',
++        )
+"

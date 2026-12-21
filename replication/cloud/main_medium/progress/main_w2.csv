@@ -1130,3 +1130,71 @@ index 0000000..e69de29
 +        Tag.objects.create(name=""django"", value=""orm"")
 +        self.assertEqual(Tag.objects.count(), 2)
 "
+django__django-15202,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15202.py b/tests/test_repro_agent_django__django-15202.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15202.py
+@@ -0,0 +1,11 @@
++from django.core.exceptions import ValidationError
++from django.forms import URLField
++from django.test import SimpleTestCase
++
++
++class URLFieldTests(SimpleTestCase):
++    def test_clean_invalid_ipv6_url_raises_validationerror(self):
++        f = URLField()
++        msg = ""'Enter a valid URL.'""
++        with self.assertRaisesMessage(ValidationError, msg):
++            f.run_validators('http://[a]')
+"
+django__django-15320,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15320.py b/tests/test_repro_agent_django__django-15320.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15320.py
+@@ -0,0 +1,15 @@
++from django.contrib.contenttypes.models import ContentType
++from django.db import connection
++from django.db.models import Subquery
++from django.test import TestCase
++
++
++class SubqueryASQLRegressionTests(TestCase):
++    def test_subquery_as_sql_returns_complete_sql(self):
++        subquery = Subquery(ContentType.objects.values('pk'))
++        compiler = subquery.query.get_compiler(connection=connection)
++
++        sql, params = subquery.as_sql(compiler, connection)
++
++        self.assertTrue(sql.startswith('(SELECT'), sql)
++        self.assertEqual(params, ())
+"
+django__django-15400,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15400.py b/tests/test_repro_agent_django__django-15400.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15400.py
+@@ -0,0 +1,21 @@
++from django.test import SimpleTestCase
++from django.utils.functional import SimpleLazyObject, empty
++
++
++class SimpleLazyObjectReverseAddTests(SimpleTestCase):
++    def test_reverse_add_evaluates_lazy_object_once(self):
++        calls = {""count"": 0}
++
++        def setup():
++            calls[""count""] += 1
++            return 2
++
++        lazy_obj = SimpleLazyObject(setup)
++
++        self.assertIs(lazy_obj._wrapped, empty)
++
++        self.assertEqual(1 + lazy_obj, 3)
++
++        self.assertEqual(calls[""count""], 1)
++        self.assertIsNot(lazy_obj._wrapped, empty)
++        self.assertEqual(lazy_obj._wrapped, 2)
+"

@@ -1061,3 +1061,99 @@ index 0000000..e69de29
 +            ""route=partial/)"",
 +        )
 "
+django__django-14411,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-14411.py b/tests/test_repro_agent_django__django-14411.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-14411.py
+@@ -0,0 +1,15 @@
++import django.forms as forms
++from django.contrib.auth.forms import ReadOnlyPasswordHashField
++from django.test import SimpleTestCase
++
++
++class ReadOnlyPasswordHashWidgetLabelTests(SimpleTestCase):
++    def test_label_tag_has_no_for_attribute(self):
++        class TestForm(forms.Form):
++            password = ReadOnlyPasswordHashField(label=""Password"")
++
++        form = TestForm()
++        self.assertEqual(
++            form[""password""].label_tag(label_suffix=""""),
++            ""<label>Password</label>"",
++        )
+"
+django__django-14608,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-14608.py b/tests/test_repro_agent_django__django-14608.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-14608.py
+@@ -0,0 +1,30 @@
++from django.core.exceptions import ValidationError
++from django.forms import BaseFormSet, CharField, Form, formset_factory
++from django.test import SimpleTestCase
++
++
++class NameForm(Form):
++    name = CharField()
++
++
++class FormSetNonFormErrorsTests(SimpleTestCase):
++    def test_non_form_errors_use_nonform_css_class(self):
++        class ErroringFormSet(BaseFormSet):
++            def clean(self):
++                super().clean()
++                raise ValidationError(""Non-form error"")
++
++        ErroringFormSetClass = formset_factory(NameForm, formset=ErroringFormSet, extra=0)
++        formset = ErroringFormSetClass(
++            data={
++                ""form-TOTAL_FORMS"": ""1"",
++                ""form-INITIAL_FORMS"": ""0"",
++                ""form-0-name"": ""Alice"",
++            },
++        )
++
++        self.assertFalse(formset.is_valid())
++        self.assertHTMLEqual(
++            str(formset.non_form_errors()),
++            '<ul class=""errorlist nonform""><li>Non-form error</li></ul>',
++        )
+"
+django__django-14730,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-14730.py b/tests/test_repro_agent_django__django-14730.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-14730.py
+@@ -0,0 +1,30 @@
++from django.core.checks import Error
++from django.db import models
++from django.test.testcases import SimpleTestCase
++from django.test.utils import isolate_apps
++
++
++@isolate_apps(""invalid_models_tests"")
++class SymmetricalManyToManyRelatedNameTests(SimpleTestCase):
++
++    def test_related_name_on_symmetrical_self_many_to_many_field(self):
++        class Model(models.Model):
++            m2m = models.ManyToManyField(
++                ""self"",
++                symmetrical=True,
++                related_name=""friends"",
++            )
++
++            class Meta:
++                app_label = ""invalid_models_tests""
++
++        errors = Model.check()
++        self.assertEqual(len(errors), 1)
++
++        error = errors[0]
++        self.assertIsInstance(error, Error)
++        self.assertIs(error.obj, Model._meta.get_field(""m2m""))
++
++        error_text = f""{error.msg} {error.hint or ''}"".lower()
++        self.assertIn(""related_name"", error_text)
++        self.assertIn(""symmetrical"", error_text)
+"
