@@ -1496,3 +1496,122 @@ index 0000000..e69de29
 +                editor.delete_model(AnotherModel)
 +                editor.delete_model(CustomModel)
 "
+django__django-15902,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15902.py b/tests/test_repro_agent_django__django-15902.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15902.py
+@@ -0,0 +1,45 @@
++import warnings
++
++from django.forms import CharField, Form, formset_factory
++from django.forms.renderers import get_default_renderer
++from django.test import SimpleTestCase
++from django.test.utils import isolate_lru_cache
++from django.utils.deprecation import RemovedInDjango50Warning
++
++
++class ChoiceForm(Form):
++    choice = CharField()
++
++
++class ManagementFormDeprecationTests(SimpleTestCase):
++    def test_management_form_does_not_warn(self):
++        """"""
++        Rendering only a formset's management form should not emit the
++        default-template deprecation warning.
++
++        This exercises the exact code path described in the issue:
++        stringifying formset.management_form while using the legacy
++        DjangoTemplates renderer.
++        """"""
++        with isolate_lru_cache(get_default_renderer), self.settings(
++            FORM_RENDERER=""django.forms.renderers.DjangoTemplates"",
++        ):
++            ChoiceFormSet = formset_factory(ChoiceForm)
++            formset = ChoiceFormSet()
++
++            with warnings.catch_warnings(record=True) as recorded:
++                warnings.simplefilter(""always"")
++                rendered = str(formset.management_form)
++
++            # Make sure we exercised the management form render path.
++            self.assertIn('name=""form-TOTAL_FORMS""', rendered)
++            self.assertIn('name=""form-INITIAL_FORMS""', rendered)
++            self.assertIn('name=""form-MIN_NUM_FORMS""', rendered)
++            self.assertIn('name=""form-MAX_NUM_FORMS""', rendered)
++
++            # Correct behavior after the fix: management form rendering should
++            # not emit the deprecation warning for django/forms/default.html.
++            self.assertFalse(
++                any(w.category is RemovedInDjango50Warning for w in recorded),
++                msg=f""Unexpected deprecation warning(s): {recorded}"",
++            )
+"
+django__django-16046,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-16046.py b/tests/test_repro_agent_django__django-16046.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-16046.py
+@@ -0,0 +1,9 @@
++from django.test import SimpleTestCase
++from django.utils.numberformat import format as nformat
++
++
++class TestNumberFormat(SimpleTestCase):
++    def test_format_empty_string(self):
++        # Regression test for IndexError: string index out of range when the
++        # formatter receives an empty/null-like value.
++        self.assertEqual(nformat("""", "".""), """")
+"
+django__django-16255,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-16255.py b/tests/test_repro_agent_django__django-16255.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-16255.py
+@@ -0,0 +1,44 @@
++import sys
++from types import ModuleType
++
++from django.contrib.sitemaps import Sitemap, views
++from django.test import TestCase, modify_settings, override_settings
++from django.urls import path
++
++
++class EmptyCallableLastmodSitemap(Sitemap):
++    def items(self):
++        return []
++
++    def lastmod(self, obj):
++        return obj
++
++
++urlconf_name = ""repro_agent_django_16255_urlconf""
++urlconf = ModuleType(urlconf_name)
++urlconf.urlpatterns = [
++    path(
++        ""index.xml"",
++        views.index,
++        {""sitemaps"": {""empty"": EmptyCallableLastmodSitemap}},
++        name=""django.contrib.sitemaps.views.index"",
++    ),
++    path(
++        ""sitemap-<section>.xml"",
++        views.sitemap,
++        {""sitemaps"": {""empty"": EmptyCallableLastmodSitemap}},
++        name=""django.contrib.sitemaps.views.sitemap"",
++    ),
++]
++sys.modules[urlconf_name] = urlconf
++
++
++@modify_settings(INSTALLED_APPS={""append"": ""django.contrib.sitemaps""})
++@override_settings(ROOT_URLCONF=urlconf_name)
++class RegressEmptyCallableLastmodSitemapTests(TestCase):
++    def test_empty_callable_lastmod_sitemap_index(self):
++        response = self.client.get(""/index.xml"")
++
++        self.assertEqual(response.status_code, 200)
++        self.assertNotIn(""<lastmod>"", response.content.decode())
++        self.assertNotIn(""Last-Modified"", response.headers)
+"

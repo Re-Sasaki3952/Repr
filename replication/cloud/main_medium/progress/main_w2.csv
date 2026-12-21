@@ -1198,3 +1198,158 @@ index 0000000..e69de29
 +        self.assertIsNot(lazy_obj._wrapped, empty)
 +        self.assertEqual(lazy_obj._wrapped, 2)
 "
+django__django-15738,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15738.py b/tests/test_repro_agent_django__django-15738.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15738.py
+@@ -0,0 +1,75 @@
++from django.db import models
++from django.db.migrations.autodetector import MigrationAutodetector
++from django.db.migrations.state import ModelState, ProjectState
++from django.test import SimpleTestCase
++
++
++class FKToManyToManyUniqueTogetherRegressionTests(SimpleTestCase):
++    def make_project_state(self, model_states):
++        state = ProjectState()
++        for model_state in model_states:
++            state.add_model(model_state.clone())
++        return state
++
++    def test_fk_to_m2m_and_remove_unique_together(self):
++        """"""
++        Regression test for changing a ForeignKey to a ManyToManyField while
++        removing a unique_together that includes that field.
++
++        The intended fixed behavior is a single migration with:
++        AlterUniqueTogether -> RemoveField -> AddField
++        """"""
++        author = ModelState(
++            ""testapp"",
++            ""Author"",
++            [
++                (""id"", models.AutoField(primary_key=True)),
++            ],
++        )
++        book_before = ModelState(
++            ""otherapp"",
++            ""Book"",
++            [
++                (""id"", models.AutoField(primary_key=True)),
++                (
++                    ""author"",
++                    models.ForeignKey(""testapp.Author"", models.CASCADE),
++                ),
++                (""title"", models.CharField(max_length=200)),
++            ],
++            options={""unique_together"": {(""author"", ""title"")}},
++        )
++        book_after = ModelState(
++            ""otherapp"",
++            ""Book"",
++            [
++                (""id"", models.AutoField(primary_key=True)),
++                (
++                    ""author"",
++                    models.ManyToManyField(""testapp.Author""),
++                ),
++                (""title"", models.CharField(max_length=200)),
++            ],
++            options={""unique_together"": set()},
++        )
++
++        changes = MigrationAutodetector(
++            self.make_project_state([author, book_before]),
++            self.make_project_state([author, book_after]),
++        )._detect_changes()
++
++        self.assertIn(""otherapp"", changes)
++        self.assertEqual(len(changes[""otherapp""]), 1)
++
++        migration = changes[""otherapp""][0]
++        self.assertEqual(
++            [type(operation).__name__ for operation in migration.operations],
++            [""AlterUniqueTogether"", ""RemoveField"", ""AddField""],
++        )
++        self.assertEqual(migration.operations[0].name, ""book"")
++        self.assertEqual(migration.operations[0].unique_together, set())
++        self.assertEqual(migration.operations[1].model_name, ""book"")
++        self.assertEqual(migration.operations[1].name, ""author"")
++        self.assertEqual(migration.operations[2].model_name, ""book"")
++        self.assertEqual(migration.operations[2].name, ""author"")
++        self.assertIsInstance(migration.operations[2].field, models.ManyToManyField)
+"
+django__django-15790,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15790.py b/tests/test_repro_agent_django__django-15790.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15790.py
+@@ -0,0 +1,23 @@
++from django.core.checks.templates import check_for_template_tags_with_the_same_name
++from django.test import SimpleTestCase, override_settings
++
++
++class CheckTemplateTagLibrariesWithSameNameRegressionTest(SimpleTestCase):
++    @override_settings(
++        INSTALLED_APPS=[""check_framework.template_test_apps.same_tags_app_1""],
++        TEMPLATES=[
++            {
++                ""BACKEND"": ""django.template.backends.django.DjangoTemplates"",
++                ""OPTIONS"": {
++                    ""libraries"": {
++                        ""same_tags"": (
++                            ""check_framework.template_test_apps.same_tags_app_1.""
++                            ""templatetags.same_tags""
++                        ),
++                    },
++                },
++            }
++        ],
++    )
++    def test_same_library_name_and_same_module_path_is_not_an_error(self):
++        self.assertEqual(check_for_template_tags_with_the_same_name(None), [])
+"
+django__django-15851,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15851.py b/tests/test_repro_agent_django__django-15851.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15851.py
+@@ -0,0 +1,10 @@
++from django.db.backends.postgresql.client import DatabaseClient
++from django.test import SimpleTestCase
++
++
++class PostgreSqlDbshellCommandTestCase(SimpleTestCase):
++    def test_parameters_before_dbname(self):
++        self.assertEqual(
++            DatabaseClient.settings_to_cmd_args_env({""NAME"": ""dbname""}, [""--help""]),
++            ([""psql"", ""--help"", ""dbname""], None),
++        )
+"
+django__django-16041,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-16041.py b/tests/test_repro_agent_django__django-16041.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-16041.py
+@@ -0,0 +1,19 @@
++from django.forms import CharField, Form
++from django.forms.formsets import formset_factory
++from django.test import SimpleTestCase
++
++
++class EmptyFormKwargForm(Form):
++    name = CharField()
++
++
++class EmptyFormKwargFormSetTests(SimpleTestCase):
++    def test_empty_form_ignores_empty_permitted_in_form_kwargs(self):
++        FormSet = formset_factory(EmptyFormKwargForm)
++
++        formset = FormSet(form_kwargs={""empty_permitted"": True})
++
++        # Accessing empty_form should not crash, and the empty form should still
++        # be constructed with empty_permitted=True.
++        empty_form = formset.empty_form
++        self.assertTrue(empty_form.empty_permitted)
+"
