@@ -1911,3 +1911,98 @@ index 0000000..e69de29
 +        ):
 +            self.checker.process_tokens(_tokenize_str(code))
 "
+pytest-dev__pytest-5221,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/testing/test_repro_agent_pytest-dev__pytest-5221.py b/testing/test_repro_agent_pytest-dev__pytest-5221.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/testing/test_repro_agent_pytest-dev__pytest-5221.py
+@@ -0,0 +1,19 @@
++def test_show_fixtures_includes_scope(testdir):
++    p = testdir.makepyfile(
++        test_sample='''
++        import pytest
++
++        @pytest.fixture(scope=""module"")
++        def arg1():
++            """""" hello world """"""
++            return 1
++        '''
++    )
++
++    result = testdir.runpytest(""--fixtures"", ""-v"", p)
++    result.stdout.fnmatch_lines(
++        [
++            ""*arg1*module*"",
++            ""*hello world*"",
++        ]
++    )
+"
+pytest-dev__pytest-5495,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/testing/test_repro_agent_pytest-dev__pytest-5495.py b/testing/test_repro_agent_pytest-dev__pytest-5495.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/testing/test_repro_agent_pytest-dev__pytest-5495.py
+@@ -0,0 +1,31 @@
++import _pytest.assertion as plugin
++
++
++def mock_config():
++    class Config:
++        verbose = False
++
++        def getoption(self, name):
++            if name == ""verbose"":
++                return self.verbose
++            raise KeyError(""Not mocked out: %s"" % name)
++
++    return Config()
++
++
++def callequal(left, right, verbose=False):
++    config = mock_config()
++    config.verbose = verbose
++    return plugin.pytest_assertrepr_compare(config, ""=="", left, right)
++
++
++def test_bytes_sequence_different_items():
++    lines = callequal(b"""", b""42"", verbose=2)
++    assert lines == [
++        ""b'' == b'42'"",
++        ""Right contains 2 more items, first extra item: b'4'"",
++        ""Full diff:"",
++        ""- b''"",
++        ""+ b'42'"",
++        ""?   ++"",
++    ]
+"
+pytest-dev__pytest-7373,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/testing/test_repro_agent_pytest-dev__pytest-7373.py b/testing/test_repro_agent_pytest-dev__pytest-7373.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/testing/test_repro_agent_pytest-dev__pytest-7373.py
+@@ -0,0 +1,24 @@
++def test_skipif_string_condition_cache_uses_module_globals(testdir):
++    testdir.makepyfile(
++        test_module_1=""""""
++            import pytest
++
++            skip = True
++
++            @pytest.mark.skipif(""skip"")
++            def test_should_skip():
++                assert False
++        """""",
++        test_module_2=""""""
++            import pytest
++
++            skip = False
++
++            @pytest.mark.skipif(""skip"")
++            def test_should_not_skip():
++                assert True
++        """""",
++    )
++
++    result = testdir.runpytest(""-rA"")
++    result.assert_outcomes(skipped=1, passed=1)
+"

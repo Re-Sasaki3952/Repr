@@ -2201,3 +2201,118 @@ index 0000000..e69de29
 +        ""2 groups with labels 'a', 'b'.""
 +    )
 "
+pylint-dev__pylint-7080,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_pylint-dev__pylint-7080.py b/tests/test_repro_agent_pylint-dev__pylint-7080.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_pylint-dev__pylint-7080.py
+@@ -0,0 +1,49 @@
++from __future__ import annotations
++
++import subprocess
++import sys
++from pathlib import Path
++
++
++def test_recursive_respects_ignore_paths_in_pyproject(
++    tmp_path: Path, monkeypatch
++) -> None:
++    src_dir = tmp_path / ""src""
++    gen_dir = src_dir / ""gen""
++    gen_dir.mkdir(parents=True)
++
++    (src_dir / ""main.py"").write_text(
++        '""""""Clean module.""""""\nvalue = 1\n',
++        encoding=""utf-8"",
++    )
++    (gen_dir / ""bad.py"").write_text(
++        '""""""Generated module.""""""\n'
++        ""\n""
++        ""def BadName():\n""
++        ""    return 1\n"",
++        encoding=""utf-8"",
++    )
++
++    (tmp_path / ""pyproject.toml"").write_text(
++        """"""
++[tool.pylint.main]
++ignore-paths = [""^src/gen/.*$""]
++"""""".lstrip(),
++        encoding=""utf-8"",
++    )
++
++    monkeypatch.chdir(tmp_path)
++
++    completed = subprocess.run(
++        [sys.executable, ""-m"", ""pylint"", ""--recursive=y"", ""src/""],
++        cwd=tmp_path,
++        capture_output=True,
++        text=True,
++        check=False,
++    )
++
++    output = (completed.stdout + ""\n"" + completed.stderr).replace(""\\"", ""/"")
++
++    assert completed.returncode == 0, output
++    assert ""src/gen/bad.py"" not in output, output
++    assert ""src/gen/"" not in output, output
+"
+pytest-dev__pytest-5413,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/testing/test_repro_agent_pytest-dev__pytest-5413.py b/testing/test_repro_agent_pytest-dev__pytest-5413.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/testing/test_repro_agent_pytest-dev__pytest-5413.py
+@@ -0,0 +1,8 @@
++import pytest
++
++
++def test_excinfo_str_preserves_multiline_exception_message():
++    with pytest.raises(LookupError) as excinfo:
++        raise LookupError(""A\nB\nC"")
++
++    assert ""A\nB\nC"" in str(excinfo)
+"
+pytest-dev__pytest-7168,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/testing/test_repro_agent_pytest-dev__pytest-7168.py b/testing/test_repro_agent_pytest-dev__pytest-7168.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/testing/test_repro_agent_pytest-dev__pytest-7168.py
+@@ -0,0 +1,37 @@
++import os
++import subprocess
++import sys
++from pathlib import Path
++
++
++def test_saferepr_handles_repr_failure_even_if_getattribute_is_broken():
++    repo_root = Path(__file__).resolve().parents[1]
++    env = os.environ.copy()
++    src_path = str(repo_root / ""src"")
++    env[""PYTHONPATH""] = src_path + os.pathsep + env[""PYTHONPATH""] if env.get(""PYTHONPATH"") else src_path
++
++    code = """"""
++from _pytest._io.saferepr import saferepr
++
++class SomeClass:
++    def __getattribute__(self, attr):
++        raise ValueError(""broken"")
++
++    def __repr__(self):
++        raise ValueError(""broken"")
++
++print(saferepr(SomeClass()))
++""""""
++
++    result = subprocess.run(
++        [sys.executable, ""-c"", code],
++        cwd=str(repo_root),
++        env=env,
++        stdout=subprocess.PIPE,
++        stderr=subprocess.PIPE,
++        text=True,
++    )
++
++    assert result.returncode == 0, result.stderr
++    assert ""raised in repr()"" in result.stdout
++    assert ""SomeClass object"" in result.stdout
+"

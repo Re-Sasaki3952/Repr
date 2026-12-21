@@ -2101,3 +2101,135 @@ index 0000000..e69de29
 +    assert isinstance(ds[""foo""].data, da.Array)
 +    assert_chunks_equal(expected, ds[""foo""])
 "
+pylint-dev__pylint-6506,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_pylint-dev__pylint-6506.py b/tests/test_repro_agent_pylint-dev__pylint-6506.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_pylint-dev__pylint-6506.py
+@@ -0,0 +1,22 @@
++import sys
++
++import pytest
++
++from pylint import run_pylint
++
++
++def test_run_pylint_unrecognized_short_option_exits_without_traceback(
++    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path
++) -> None:
++    """"""Passing an unknown short option should exit cleanly without a traceback.""""""
++    monkeypatch.chdir(tmp_path)
++    monkeypatch.setattr(sys, ""argv"", [""pylint"", ""-Q""])
++
++    with pytest.raises(SystemExit) as excinfo:
++        run_pylint()
++
++    captured = capsys.readouterr()
++
++    assert excinfo.value.code == 32
++    assert ""Unrecognized option found: Q"" in captured.out
++    assert ""Traceback"" not in captured.err
+"
+pytest-dev__pytest-5227,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/testing/test_repro_agent_pytest-dev__pytest-5227.py b/testing/test_repro_agent_pytest-dev__pytest-5227.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/testing/test_repro_agent_pytest-dev__pytest-5227.py
+@@ -0,0 +1,25 @@
++import logging
++
++import py.io
++
++from _pytest.logging import ColoredLevelFormatter, DEFAULT_LOG_FORMAT
++
++
++def test_default_log_format_includes_logger_name():
++    record = logging.LogRecord(
++        name=""django.db.backends"",
++        level=logging.INFO,
++        pathname=""dummypath"",
++        lineno=10,
++        msg=""Test Message"",
++        args=(),
++        exc_info=None,
++    )
++
++    tw = py.io.TerminalWriter()
++    tw.hasmarkup = False
++    formatter = ColoredLevelFormatter(tw, DEFAULT_LOG_FORMAT)
++
++    output = formatter.format(record)
++
++    assert output == ""INFO     django.db.backends:dummypath:10 Test Message""
+"
+pytest-dev__pytest-5692,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/testing/test_repro_agent_pytest-dev__pytest-5692.py b/testing/test_repro_agent_pytest-dev__pytest-5692.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/testing/test_repro_agent_pytest-dev__pytest-5692.py
+@@ -0,0 +1,38 @@
++import re
++from xml.dom import minidom
++
++
++def runandparse(testdir, *args):
++    resultpath = testdir.tmpdir.join(""junit.xml"")
++    result = testdir.runpytest(""--junitxml=%s"" % resultpath, *args)
++    xmldoc = minidom.parse(str(resultpath))
++    return result, xmldoc
++
++
++def test_junitxml_includes_testsuite_hostname_and_timestamp(testdir):
++    testdir.makepyfile(
++        """"""
++        def test_pass():
++            pass
++        """"""
++    )
++
++    result, xmldoc = runandparse(testdir)
++    assert result.ret == 0
++
++    suite = xmldoc.getElementsByTagName(""testsuite"")[0]
++
++    hostname = suite.getAttribute(""hostname"")
++    timestamp = suite.getAttribute(""timestamp"")
++
++    assert hostname, ""expected testsuite hostname attribute to be present and non-empty""
++    assert timestamp, ""expected testsuite timestamp attribute to be present and non-empty""
++    assert re.fullmatch(
++        r""\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?"",
++        timestamp,
++    ), ""expected timestamp to be ISO-8601-like""
++
++    assert suite.getAttribute(""tests"") == ""1""
++    assert suite.getAttribute(""failures"") == ""0""
++    assert suite.getAttribute(""errors"") == ""0""
++    assert suite.getAttribute(""skipped"") == ""0""
+"
+pytest-dev__pytest-7432,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/testing/test_repro_agent_pytest-dev__pytest-7432.py b/testing/test_repro_agent_pytest-dev__pytest-7432.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/testing/test_repro_agent_pytest-dev__pytest-7432.py
+@@ -0,0 +1,19 @@
++def test_runxfail_does_not_change_skip_location(testdir):
++    p = testdir.makepyfile(
++        test_foo=(
++            ""import pytest\n""
++            ""@pytest.mark.skip\n""
++            ""def test_skip_location():\n""
++            ""    assert 0\n""
++        )
++    )
++
++    result = testdir.runpytest(p, ""-rs"", ""--runxfail"")
++
++    result.stdout.fnmatch_lines(
++        [
++            ""*SKIPPED [1] *test_foo.py:3: unconditional skip*"",
++            ""*1 skipped*"",
++        ]
++    )
++    assert result.ret == 0
+"
