@@ -223,3 +223,175 @@ index 0000000..e69de29
 +        self.assertNotIn('GROUP BY U0.""id""', sql)
 +        self.assertNotIn('GROUP BY U0.""pk""', sql)
 "
+django__django-11905,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-11905.py b/tests/test_repro_agent_django__django-11905.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11905.py
+@@ -0,0 +1,25 @@
++from django.db import connection, models
++from django.test import TransactionTestCase
++
++
++class LookupTests(TransactionTestCase):
++    available_apps = []
++
++    def test_isnull_lookup_rejects_non_boolean_rhs(self):
++        class IsNullModel(models.Model):
++            nullable_text = models.TextField(null=True)
++
++            class Meta:
++                app_label = 'repro_agent'
++
++        with connection.schema_editor() as editor:
++            editor.create_model(IsNullModel)
++        try:
++            IsNullModel.objects.create(nullable_text=None)
++
++            msg = 'The QuerySet value for an isnull lookup must be True or False.'
++            with self.assertRaisesMessage(ValueError, msg):
++                list(IsNullModel.objects.filter(nullable_text__isnull='false'))
++        finally:
++            with connection.schema_editor() as editor:
++                editor.delete_model(IsNullModel)
+"
+django__django-11999,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-11999.py b/tests/test_repro_agent_django__django-11999.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11999.py
+@@ -0,0 +1,20 @@
++from django.db import models
++from django.test import SimpleTestCase
++from django.test.utils import isolate_apps
++
++
++class GetFieldDisplayOverrideTests(SimpleTestCase):
++
++    @isolate_apps()
++    def test_custom_get_field_display_method_is_not_overridden(self):
++        class FooBar(models.Model):
++            foo_bar = models.CharField(choices=[(1, 'foo'), (2, 'bar')])
++
++            class Meta:
++                app_label = 'test_repro_agent'
++
++            def get_foo_bar_display(self):
++                return 'something'
++
++        instance = FooBar(foo_bar=1)
++        self.assertEqual(instance.get_foo_bar_display(), 'something')
+"
+django__django-12184,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-12184.py b/tests/test_repro_agent_django__django-12184.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12184.py
+@@ -0,0 +1,20 @@
++from django.http import HttpResponse
++from django.test import SimpleTestCase, override_settings
++from django.urls import re_path
++
++
++def modules(request, format='html'):
++    return HttpResponse(format)
++
++
++urlpatterns = [
++    re_path(r'^module/(?P<format>(html|json|xml))?/?$', modules, name='modules'),
++]
++
++
++@override_settings(ROOT_URLCONF=__name__)
++class OptionalNamedURLParamTests(SimpleTestCase):
++    def test_optional_named_url_param_uses_default_when_missing(self):
++        response = self.client.get('/module/')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response.content, b'html')
+"
+django__django-12308,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-12308.py b/tests/test_repro_agent_django__django-12308.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12308.py
+@@ -0,0 +1,17 @@
++import json
++
++from django.contrib.admin.utils import display_for_field
++from django.db import models
++from django.test import SimpleTestCase
++
++
++class JSONFieldDisplayForFieldTests(SimpleTestCase):
++    empty_value_display = ""-empty-""
++
++    def test_jsonfield_readonly_display_uses_json_representation(self):
++        value = {""foo"": ""bar""}
++
++        self.assertEqual(
++            display_for_field(value, models.JSONField(), self.empty_value_display),
++            json.dumps(value),
++        )
+"
+django__django-12497,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-12497.py b/tests/test_repro_agent_django__django-12497.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-12497.py
+@@ -0,0 +1,55 @@
++from django.core.checks import Error
++from django.db import models
++from django.test.testcases import SimpleTestCase
++from django.test.utils import isolate_apps
++
++
++@isolate_apps('invalid_models_tests')
++class RelativeFieldTests(SimpleTestCase):
++    def test_ambiguous_relationship_model(self):
++        class Person(models.Model):
++            class Meta:
++                app_label = 'invalid_models_tests'
++
++        class Group(models.Model):
++            field = models.ManyToManyField(
++                'Person',
++                through='AmbiguousRelationship',
++                related_name='tertiary',
++            )
++
++            class Meta:
++                app_label = 'invalid_models_tests'
++
++        class AmbiguousRelationship(models.Model):
++            first_person = models.ForeignKey(
++                Person,
++                models.CASCADE,
++                related_name='first',
++            )
++            second_person = models.ForeignKey(
++                Person,
++                models.CASCADE,
++                related_name='second',
++            )
++            second_model = models.ForeignKey(Group, models.CASCADE)
++
++            class Meta:
++                app_label = 'invalid_models_tests'
++
++        field = Group._meta.get_field('field')
++        self.assertEqual(field.check(from_model=Group), [
++            Error(
++                ""The model is used as an intermediate model by ""
++                ""'invalid_models_tests.Group.field', but it has more than one ""
++                ""foreign key to 'Person', which is ambiguous. You must specify ""
++                ""which foreign key Django should use via the through_fields ""
++                ""keyword argument."",
++                hint=(
++                    'If you want to create a recursive relationship, use '
++                    'ManyToManyField(""self"", through=""AmbiguousRelationship"").'
++                ),
++                obj=field,
++                id='fields.E335',
++            ),
++        ])
+"

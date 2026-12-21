@@ -237,3 +237,117 @@ index 0000000..e69de29
 +
 +            self.assertEqual(checks.run_checks(app_configs=app_configs), [])
 "
+django__django-11815,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-11815.py b/tests/test_repro_agent_django__django-11815.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11815.py
+@@ -0,0 +1,24 @@
++import enum
++
++from django.db import models
++from django.db.migrations.writer import MigrationWriter
++from django.test import SimpleTestCase
++from django.utils.translation import gettext_lazy as _
++
++
++class MigrationWriterEnumDefaultTests(SimpleTestCase):
++    def test_enum_default_serializes_member_name(self):
++        class Status(enum.Enum):
++            GOOD = _(""Good"")
++            BAD = _(""Bad"")
++
++        # Give the enum a stable, importable module path for migration serialization.
++        Status.__module__ = ""migrations.test_writer""
++
++        field = models.CharField(default=Status.GOOD, max_length=128)
++        serialized = MigrationWriter.serialize(field)[0]
++
++        self.assertEqual(
++            serialized,
++            ""models.CharField(default=migrations.test_writer.Status['GOOD'], max_length=128)"",
++        )
+"
+django__django-11910,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-11910.py b/tests/test_repro_agent_django__django-11910.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11910.py
+@@ -0,0 +1,76 @@
++from django.db import migrations, models
++from django.db.migrations.autodetector import MigrationAutodetector
++from django.db.migrations.questioner import MigrationQuestioner
++from django.db.migrations.state import ModelState, ProjectState
++from django.test import SimpleTestCase
++
++
++class ForeignKeyRenamePrimaryKeyTests(SimpleTestCase):
++    def make_project_state(self, model_states):
++        state = ProjectState()
++        for model_state in model_states:
++            state.add_model(model_state.clone())
++        return state
++
++    def test_rename_primary_key_does_not_generate_fk_alterfield(self):
++        """"""
++        Renaming a primary key should not force an unrelated ForeignKey that
++        still points at the default primary key to be serialized with a stale
++        to_field, nor should it generate an extra AlterField.
++        """"""
++        before = [
++            ModelState(
++                ""app"",
++                ""ModelA"",
++                [
++                    (""field_wrong"", models.CharField(""field1"", max_length=50, primary_key=True)),
++                ],
++            ),
++            ModelState(
++                ""app"",
++                ""ModelB"",
++                [
++                    (""id"", models.AutoField(primary_key=True)),
++                    (
++                        ""field_fk"",
++                        models.ForeignKey(""app.ModelA"", models.CASCADE, blank=True, null=True),
++                    ),
++                ],
++            ),
++        ]
++        after = [
++            ModelState(
++                ""app"",
++                ""ModelA"",
++                [
++                    (""field_fixed"", models.CharField(""field1"", max_length=50, primary_key=True)),
++                ],
++            ),
++            ModelState(
++                ""app"",
++                ""ModelB"",
++                [
++                    (""id"", models.AutoField(primary_key=True)),
++                    (
++                        ""field_fk"",
++                        models.ForeignKey(""app.ModelA"", models.CASCADE, blank=True, null=True),
++                    ),
++                ],
++            ),
++        ]
++
++        changes = MigrationAutodetector(
++            self.make_project_state(before),
++            self.make_project_state(after),
++            MigrationQuestioner({""ask_rename"": True}),
++        )._detect_changes()
++
++        self.assertEqual(set(changes), {""app""})
++        self.assertEqual(len(changes[""app""]), 1)
++
++        migration = changes[""app""][0]
++        self.assertEqual(len(migration.operations), 1)
++        self.assertIsInstance(migration.operations[0], migrations.RenameField)
++        self.assertEqual(migration.operations[0].model_name, ""modela"")
++        self.assertEqual(migration.operations[0].old_name, ""field_wrong"")
++        self.assertEqual(migration.operations[0].new_name, ""field_fixed"")
+"
