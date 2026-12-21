@@ -1341,3 +1341,158 @@ index 0000000..e69de29
 +        self.assertEqual(decoded.message, ""Here is a message"")
 +        self.assertEqual(decoded.extra_tags, """")
 "
+django__django-15498,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15498.py b/tests/test_repro_agent_django__django-15498.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15498.py
+@@ -0,0 +1,29 @@
++import mimetypes
++from os import path
++
++from django.test import SimpleTestCase, override_settings
++
++from view_tests.urls import media_dir
++
++
++@override_settings(DEBUG=True, ROOT_URLCONF=""view_tests.urls"")
++class EmptyIfModifiedSinceTests(SimpleTestCase):
++    def test_empty_if_modified_since_is_ignored(self):
++        response = self.client.get(
++            ""/site_media/file.txt"",
++            HTTP_IF_MODIFIED_SINCE="""",
++        )
++
++        file_path = path.join(media_dir, ""file.txt"")
++        with open(file_path, ""rb"") as fp:
++            file_content = fp.read()
++
++        response_content = b"""".join(response)
++
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(response_content, file_content)
++        self.assertEqual(len(file_content), int(response.headers[""Content-Length""]))
++        self.assertEqual(
++            mimetypes.guess_type(file_path)[0] or ""application/octet-stream"",
++            response.headers[""Content-Type""],
++        )
+"
+django__django-15781,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-15781.py b/tests/test_repro_agent_django__django-15781.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15781.py
+@@ -0,0 +1,47 @@
++import os
++
++from admin_scripts.tests import AdminScriptTestCase
++
++
++class ManagementCommandHelpFormattingTests(AdminScriptTestCase):
++    def test_multiline_help_preserved_in_manage_help(self):
++        self.write_settings(
++            ""settings.py"",
++            apps=[
++                ""django.contrib.auth"",
++                ""django.contrib.contenttypes"",
++                ""tzkt_app"",
++            ],
++        )
++
++        app_dir = os.path.join(self.test_dir, ""tzkt_app"")
++        management_dir = os.path.join(app_dir, ""management"")
++        commands_dir = os.path.join(management_dir, ""commands"")
++        os.makedirs(commands_dir, exist_ok=True)
++
++        for package_dir in (app_dir, management_dir, commands_dir):
++            with open(os.path.join(package_dir, ""__init__.py""), ""w""):
++                pass
++
++        with open(os.path.join(commands_dir, ""tzkt_import.py""), ""w"") as f:
++            f.write(
++                ""from django.core.management.base import BaseCommand\n""
++                ""\n""
++                ""\n""
++                ""class Command(BaseCommand):\n""
++                ""    help = (\n""
++                ""        \""Import a contract from tzkt.\\n\\n\""\n""
++                ""        \""Example usage:\\n\""\n""
++                ""        \""\\t./manage.py tzkt_import foo bar\""\n""
++                ""    )\n""
++            )
++
++        out, err = self.run_manage([""help"", ""tzkt_import""])
++
++        self.assertIn(
++            ""Import a contract from tzkt.\n\n""
++            ""Example usage:\n""
++            ""\t./manage.py tzkt_import foo bar"",
++            out,
++        )
++        self.assertNoOutput(err)
+"
+django__django-15814,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-15814.py b/tests/test_repro_agent_django__django-15814.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-15814.py
+@@ -0,0 +1,58 @@
++""""""
++Regression test for QuerySet.only() after select_related() on proxy models.
++
++This test exercises the proxy-model path described in the issue:
++select_related(""custom"").only(""custom__name"") should materialize the related
++proxy instance without crashing and should preserve the concrete PK.
++""""""
++
++from django.db import connection, models
++from django.test import TransactionTestCase
++
++
++class SelectRelatedOnlyProxyModelTests(TransactionTestCase):
++    available_apps = [""django.contrib.contenttypes""]
++
++    def test_only_after_select_related_on_proxy_model(self):
++        class CustomModel(models.Model):
++            name = models.CharField(max_length=16)
++
++            class Meta:
++                app_label = ""contenttypes""
++
++        class ProxyCustomModel(CustomModel):
++            class Meta:
++                app_label = ""contenttypes""
++                proxy = True
++
++        class AnotherModel(models.Model):
++            custom = models.ForeignKey(
++                ProxyCustomModel,
++                on_delete=models.SET_NULL,
++                null=True,
++                blank=True,
++            )
++
++            class Meta:
++                app_label = ""contenttypes""
++
++        with connection.schema_editor() as editor:
++            editor.create_model(CustomModel)
++            editor.create_model(AnotherModel)
++
++        try:
++            custom = ProxyCustomModel.objects.create(name=""custom"")
++            AnotherModel.objects.create(custom=custom)
++
++            objs = list(
++                AnotherModel.objects.select_related(""custom"").only(""custom__name"")
++            )
++
++            self.assertEqual(len(objs), 1)
++            self.assertIsInstance(objs[0].custom, ProxyCustomModel)
++            self.assertEqual(objs[0].custom.pk, custom.pk)
++            self.assertEqual(objs[0].custom.name, ""custom"")
++        finally:
++            with connection.schema_editor() as editor:
++                editor.delete_model(AnotherModel)
++                editor.delete_model(CustomModel)
+"
