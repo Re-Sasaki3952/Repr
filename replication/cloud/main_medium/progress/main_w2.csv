@@ -1735,3 +1735,23 @@ index 0000000..e69de29
 +    assert np.isnan(rect.get_x())
 +    assert np.isnan(rect.get_height())
 "
+matplotlib__matplotlib-24970,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-24970.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-24970.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-24970.py
+@@ -0,0 +1,13 @@
++import warnings
++
++import numpy as np
++import matplotlib.pyplot as plt
++
++
++def test_get_cmap_empty_uint8_array_no_deprecation_warning():
++    with warnings.catch_warnings(record=True) as caught_warnings:
++        warnings.simplefilter(""always"")
++        result = plt.get_cmap()(np.empty((0,), dtype=np.uint8))
++
++    assert caught_warnings == []
++    assert result.shape == (0, 4)
+"

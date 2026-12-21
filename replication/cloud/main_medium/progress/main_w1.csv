@@ -1987,3 +1987,37 @@ index 0000000..e69de29
 +    fig_test.canvas.draw()
 +    fig_ref.canvas.draw()
 "
+matplotlib__matplotlib-23987,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23987.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23987.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23987.py
+@@ -0,0 +1,27 @@
++import warnings
++
++import numpy as np
++import matplotlib.pyplot as plt
++
++
++def test_constrained_layout_false_does_not_attach_layout_engine():
++    a = np.linspace(0, 2 * np.pi, 100)
++    b = np.sin(a)
++    c = np.cos(a)
++
++    fig, ax = plt.subplots(1, 2, figsize=(8, 2), constrained_layout=False)
++    ax[0].plot(a, b)
++    ax[1].plot(a, c)
++
++    # `constrained_layout=False` should mean no constrained layout engine is
++    # attached, so subplots_adjust should work normally and emit no warning.
++    assert fig.get_layout_engine() is None
++
++    with warnings.catch_warnings(record=True) as recorded:
++        warnings.simplefilter(""always"")
++        fig.subplots_adjust(wspace=0)
++
++    assert recorded == []
++    assert fig.subplotpars.wspace == 0
++
++    plt.close(fig)
+"

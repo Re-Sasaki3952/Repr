@@ -1849,3 +1849,29 @@ index 0000000..e69de29
 +    else:
 +        assert version_info >= ""0.0.0""
 "
+matplotlib__matplotlib-23562,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23562.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23562.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23562.py
+@@ -0,0 +1,19 @@
++import matplotlib.pyplot as plt
++import numpy as np
++
++
++def test_poly3dcollection_get_facecolors_before_draw():
++    y, x = np.ogrid[1:10:100j, 1:10:100j]
++    z2 = np.cos(x) ** 3 - np.sin(y) ** 2
++
++    fig = plt.figure()
++    try:
++        ax = fig.add_subplot(111, projection=""3d"")
++        surf = ax.plot_surface(x, y, z2, cmap=""hot"")
++
++        # This should work immediately, without requiring a draw/projection
++        # pass to initialize the 2D facecolor cache.
++        facecolors = surf.get_facecolors()
++        assert facecolors.size > 0
++    finally:
++        plt.close(fig)
+"
