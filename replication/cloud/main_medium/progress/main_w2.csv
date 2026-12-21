@@ -1859,3 +1859,55 @@ index 0000000..e69de29
 +    assert g.axes.shape == (4, 4)
 +    assert len(g.diag_axes) == 4
 "
+pydata__xarray-4248,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/xarray/tests/test_repro_agent_pydata__xarray-4248.py b/xarray/tests/test_repro_agent_pydata__xarray-4248.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/xarray/tests/test_repro_agent_pydata__xarray-4248.py
+@@ -0,0 +1,23 @@
++import numpy as np
++import pytest
++import xarray as xr
++
++pint = pytest.importorskip(""pint"")
++unit_registry = pint.UnitRegistry(force_ndarray=True)
++
++# Use custom units so the expected unit strings are stable across pint versions.
++unit_registry.define(""widget = [length]"")
++unit_registry.define(""gizmo = [length]"")
++
++
++def test_dataset_repr_shows_units_in_overview():
++    ds = xr.Dataset(
++        data_vars={""rainfall"": (""x"", np.arange(3) * unit_registry.widget)},
++        coords={""y"": (""x"", np.arange(3) * unit_registry.gizmo)},
++    )
++
++    with xr.set_options(display_width=200):
++        r = repr(ds)
++
++    assert f""rainfall, in {str(unit_registry.widget)}"" in r
++    assert f""y, in {str(unit_registry.gizmo)}"" in r
+"
+pylint-dev__pylint-5859,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_pylint-dev__pylint-5859.py b/tests/test_repro_agent_pylint-dev__pylint-5859.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_pylint-dev__pylint-5859.py
+@@ -0,0 +1,15 @@
++from pylint.checkers import misc
++from pylint.testutils import CheckerTestCase, MessageTest, _tokenize_str, set_config
++
++
++class TestFixme(CheckerTestCase):
++    CHECKER_CLASS = misc.EncodingChecker
++
++    @set_config(notes=[""YES"", ""???""])
++    def test_custom_notes_accept_punctuation_only_tag(self) -> None:
++        code = ""# YES: yes\n# ???: no\n""
++        with self.assertAddsMessages(
++            MessageTest(msg_id=""fixme"", line=1, args=""YES: yes"", col_offset=1),
++            MessageTest(msg_id=""fixme"", line=2, args=""???: no"", col_offset=1),
++        ):
++            self.checker.process_tokens(_tokenize_str(code))
+"

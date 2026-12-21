@@ -2161,3 +2161,43 @@ index 0000000..e69de29
 +    )
 +    assert any(line.startswith(""test.local"") and ""static"" in line for line in lines)
 "
+pydata__xarray-4094,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/xarray/tests/test_repro_agent_pydata__xarray-4094.py b/xarray/tests/test_repro_agent_pydata__xarray-4094.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/xarray/tests/test_repro_agent_pydata__xarray-4094.py
+@@ -0,0 +1,12 @@
++import numpy as np
++import xarray as xr
++
++
++def test_to_unstacked_dataset_single_dim_variables_roundtrip():
++    arr = xr.DataArray(np.arange(3), coords=[(""x"", [0, 1, 2])])
++    ds = xr.Dataset({""a"": arr, ""b"": arr})
++
++    stacked = ds.to_stacked_array(""y"", sample_dims=[""x""])
++    unstacked = stacked.to_unstacked_dataset(""y"")
++
++    xr.testing.assert_identical(ds, unstacked)
+"
+pydata__xarray-5131,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/xarray/tests/test_repro_agent_pydata__xarray-5131.py b/xarray/tests/test_repro_agent_pydata__xarray-5131.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/xarray/tests/test_repro_agent_pydata__xarray-5131.py
+@@ -0,0 +1,14 @@
++import numpy as np
++import xarray as xr
++
++
++def test_dataset_groupby_repr_has_no_trailing_whitespace():
++    ds = xr.Dataset(
++        {""foo"": ((""x"", ""y""), np.random.rand(4, 3))},
++        coords={""x"": [10, 20, 30, 40], ""letters"": (""x"", list(""abba""))},
++    )
++
++    assert str(ds.groupby(""letters"")) == (
++        ""DatasetGroupBy, grouped over 'letters'\n""
++        ""2 groups with labels 'a', 'b'.""
++    )
+"
