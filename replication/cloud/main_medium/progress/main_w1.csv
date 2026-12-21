@@ -1852,3 +1852,60 @@ index 0000000..e69de29
 +                        ""Squashed migration should not emit RemovedInDjango51Warning."",
 +                    )
 "
+django__django-17051,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-17051.py b/tests/test_repro_agent_django__django-17051.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-17051.py
+@@ -0,0 +1,50 @@
++from django.db import connection, models
++from django.test import TransactionTestCase, skipUnlessDBFeature
++
++
++class BulkCreateUpdateConflictsTests(TransactionTestCase):
++    available_apps = []
++
++    @skipUnlessDBFeature(
++        ""supports_update_conflicts"",
++        ""supports_update_conflicts_with_target"",
++        ""can_return_rows_from_bulk_insert"",
++    )
++    def test_bulk_create_update_conflicts_populates_pk(self):
++        class UpsertConflict(models.Model):
++            number = models.IntegerField(unique=True)
++            rank = models.IntegerField()
++            name = models.CharField(max_length=15)
++
++            class Meta:
++                app_label = ""test_repro_agent_django__django_17051""
++
++        with connection.schema_editor() as editor:
++            editor.create_model(UpsertConflict)
++        try:
++            existing = UpsertConflict.objects.create(
++                number=1,
++                rank=1,
++                name=""old"",
++            )
++            conflicting_object = UpsertConflict(
++                number=1,
++                rank=2,
++                name=""new"",
++            )
++
++            UpsertConflict.objects.bulk_create(
++                [conflicting_object],
++                update_conflicts=True,
++                update_fields=[""name"", ""rank""],
++                unique_fields=[""number""],
++            )
++
++            self.assertEqual(conflicting_object.pk, existing.pk)
++
++            existing.refresh_from_db()
++            self.assertEqual(existing.name, ""new"")
++            self.assertEqual(existing.rank, 2)
++        finally:
++            with connection.schema_editor() as editor:
++                editor.delete_model(UpsertConflict)
+"
