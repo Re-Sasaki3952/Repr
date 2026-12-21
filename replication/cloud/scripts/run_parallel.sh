@@ -15,6 +15,7 @@ REPO=${REPO:-/home/user/isenglab/reproagent}
 LOGDIR=$RUNNER_DIR/logs
 mkdir -p "$LOGDIR" "$RUNNER_DIR/state"
 
+export MPL_DOWNLOAD_CACHE=${MPL_DOWNLOAD_CACHE:-/home/user/runner2/mpl-cache}   # freetype tarball for matplotlib builds (sha256-named)
 export REPRO_REASONING_EFFORT=${REPRO_REASONING_EFFORT:-medium}
 export EXTRA_CA_BUNDLE=${EXTRA_CA_BUNDLE:-/root/.ccr/ca-bundle.crt}     # proxy CA for docker builds
 export NODE_EXTRA_CA_CERTS=${NODE_EXTRA_CA_CERTS:-$EXTRA_CA_BUNDLE}      # npx (MCP server) through the proxy
@@ -30,15 +31,15 @@ clean_old_eval_images() {
   for img in $(docker images --format '{{.Repository}}:{{.Tag}}' | grep '^exec\.eval\.'); do
     echo "$used" | grep -qx "$img" && continue
     created=$(date -d "$(docker image inspect -f '{{.Created}}' "$img")" +%s 2>/dev/null) || continue
-    [ $((now - created)) -gt 1800 ] && docker rmi "$img" >/dev/null 2>&1
+    [ $((now - created)) -gt 600 ] && docker rmi "$img" >/dev/null 2>&1
   done
   # Env images (one per repo version, ~4GB each) are reused across instances; drop the
   # unused ones only when free disk gets low (they are rebuilt if needed again).
-  if [ "$(df -BG --output=avail / | tail -1 | tr -dc '0-9')" -lt "${MIN_FREE_GB:-15}" ]; then
+  if [ "$(df -BG --output=avail / | tail -1 | tr -dc '0-9')" -lt "${MIN_FREE_GB:-25}" ]; then
     for img in $(docker images --format '{{.Repository}}' | grep '^exec\.env\.'); do
       docker ps --format '{{.Image}}' | grep -q "^exec\.eval\.${img#exec.env.}\." && continue
       created=$(date -d "$(docker image inspect -f '{{.Created}}' "$img")" +%s 2>/dev/null) || continue
-      [ $((now - created)) -gt 1800 ] && docker rmi "$img" >/dev/null 2>&1
+      [ $((now - created)) -gt 600 ] && docker rmi "$img" >/dev/null 2>&1
     done
     echo "$(date -Is) low disk: pruned unused env images, free=$(df -BG --output=avail / | tail -1)" >> "$LOGDIR/all.log"
   fi
@@ -52,10 +53,26 @@ worker() {
       if [ -d "$REPO/outputs/$id" ] || [ -f "$RUNNER_DIR/state/$id.done" ]; then
         echo "$(date -Is) skip $id" >> "$LOGDIR/worker$w.log"
       else
-        echo "$(date -Is) start $id" >> "$LOGDIR/worker$w.log"
-        (cd "$REPO" && timeout 3h uv run python -m src.main \
-            --instance-ids "$id" --csv-filename "${TAG}_w$w.csv") > "$LOGDIR/$id.log" 2>&1
-        rc=$?
+        while [ "$(df -BG --output=avail / | tail -1 | tr -dc '0-9')" -lt "${MIN_START_GB:-12}" ]; do
+          clean_old_eval_images; sleep 60
+        done
+        for attempt in 1 2 3; do
+          echo "$(date -Is) start $id (attempt $attempt)" >> "$LOGDIR/worker$w.log"
+          (cd "$REPO" && timeout 3h uv run python -m src.main \
+              --instance-ids "$id" --csv-filename "${TAG}_w$w.csv") > "$LOGDIR/$id.log" 2>&1
+          rc=$?
+          # env image builds of parallel workers can run out of memory (exit 137); the
+          # image usually exists once the other build finishes, so wait and retry
+          grep -qE 'Docker image build failed' "$LOGDIR/$id.log" || break
+          [ "$attempt" -lt 3 ] && { echo "$(date -Is) retry $id after build failure" >> "$LOGDIR/worker$w.log"; sleep $((RANDOM % 120 + 120)); }
+        done
+        if grep -qE 'Docker image build failed|No space left on device' "$LOGDIR/$id.log"; then
+          # not a real result: leave it without a done marker so resume.sh retries it
+          echo "$(date -Is) build_failed $id (free=$(df -BG --output=avail / | tail -1 | tr -d ' '))" >> "$LOGDIR/worker$w.log"
+          mv "$LOGDIR/$id.log" "$LOGDIR/$id.build_failed.log"
+          clean_old_eval_images
+          i=$((i + 1)); continue
+        fi
         echo "$rc" > "$RUNNER_DIR/state/$id.done"
         grep -q 'Error getting MCP tools' "$LOGDIR/$id.log" && echo "mcp_error" >> "$RUNNER_DIR/state/$id.done"
         grep -q 'with tree-sitter' "$LOGDIR/$id.log" && echo "tree_sitter_error" >> "$RUNNER_DIR/state/$id.done"

@@ -10,6 +10,7 @@ TAG=$1; RUN_ID=$2; shift 2
 REPO=${REPO:-/home/user/isenglab/reproagent}
 MODEL_NAME=${MODEL_NAME:-ReProAgent_gpt-5.4-mini-medium}
 EVAL_WORKERS=${EVAL_WORKERS:-2}
+export MPL_DOWNLOAD_CACHE=${MPL_DOWNLOAD_CACHE:-/home/user/runner2/mpl-cache}   # freetype tarball for matplotlib builds (sha256-named)
 export EXTRA_CA_BUNDLE=${EXTRA_CA_BUNDLE:-/root/.ccr/ca-bundle.crt}
 export OPENAI_API_KEY=${OPENAI_API_KEY:-sk-dummy}
 export HF_HUB_DISABLE_XET=1

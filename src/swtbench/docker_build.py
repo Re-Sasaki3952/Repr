@@ -143,6 +143,30 @@ def _inject_extra_ca(dockerfile: str, build_dir: Path) -> str:
     return "\n".join([lines[0]] + injected + lines[1:])
 
 
+def _inject_mpl_cache(dockerfile: str, build_dir: Path, setup_scripts: dict) -> str:
+    """
+    When MPL_DOWNLOAD_CACHE points to a directory of files named by their sha256
+    (matplotlib's download-cache layout), copy it to ~/.cache/matplotlib in images
+    whose setup scripts mention matplotlib. matplotlib's setupext checks that cache
+    (and the sha256) before downloading freetype/qhull, and its own downloads verify
+    TLS against certifi only, which fails behind a TLS-intercepting proxy. The files
+    are the same tarballs, so the built environment does not change. No-op when unset.
+    """
+    cache = os.environ.get("MPL_DOWNLOAD_CACHE")
+    if not cache or not os.path.isdir(cache):
+        return dockerfile
+    if not any("matplotlib" in str(s) for s in setup_scripts.values()):
+        return dockerfile
+    lines = dockerfile.lstrip("\n").split("\n")
+    if not lines or not lines[0].startswith("FROM"):
+        return dockerfile
+    dst = build_dir / "mpl-cache"
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(cache, dst)
+    return "\n".join([lines[0], "COPY ./mpl-cache/ /root/.cache/matplotlib/"] + lines[1:])
+
+
 def build_image(
         image_name: str,
         setup_scripts: dict,
@@ -166,6 +190,7 @@ def build_image(
         nocache (bool): Whether to use the cache when building
     """
     dockerfile = _inject_extra_ca(dockerfile, build_dir)
+    dockerfile = _inject_mpl_cache(dockerfile, build_dir, setup_scripts)
     # Create a logger for the build process
     logger = setup_logger(image_name, build_dir / "build_image.log", "w")
     logger.info(
