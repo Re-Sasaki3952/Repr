@@ -21,6 +21,7 @@ export EXTRA_CA_BUNDLE=${EXTRA_CA_BUNDLE:-/root/.ccr/ca-bundle.crt}     # proxy 
 export NODE_EXTRA_CA_CERTS=${NODE_EXTRA_CA_CERTS:-$EXTRA_CA_BUNDLE}      # npx (MCP server) through the proxy
 export OPENAI_API_KEY=${OPENAI_API_KEY:-sk-dummy}                        # real key is injected by the proxy
 export HF_HUB_DISABLE_XET=1
+export REPRO_COMPAT_ENVS=${REPRO_COMPAT_ENVS:-047fc5e6316acbe3027f27,fc8235bb41fea90b41065e}   # sklearn/pylint envs hit qt-main / pip>=25.3 drift
 
 clean_old_eval_images() {
   # Remove per-instance eval images that no container uses and that are older

@@ -167,6 +167,26 @@ def _inject_mpl_cache(dockerfile: str, build_dir: Path, setup_scripts: dict) -> 
     return "\n".join([lines[0], "COPY ./mpl-cache/ /root/.cache/matplotlib/"] + lines[1:])
 
 
+def _inject_compat_fixes(dockerfile: str, image_name: str) -> str:
+    """Work around upstream package drift for the env hashes listed in
+    REPRO_COMPAT_ENVS (comma separated). Other images are left unchanged.
+    - qt-main's conda activate script reads QT_XCB_GL_INTEGRATION under
+      `set -u`; define it (empty) so activation does not abort.
+    - pip>=25.3 dropped the legacy `setup.py develop` fallback, which breaks
+      `pip install -e .` for old setuptools backends; pin pip<25.3.
+    """
+    envs = [e for e in os.environ.get("REPRO_COMPAT_ENVS", "").split(",") if e]
+    if not envs or not any(e in image_name for e in envs):
+        return dockerfile
+    lines = dockerfile.lstrip("\n").split("\n")
+    if not lines or not lines[0].startswith("FROM"):
+        return dockerfile
+    extra = ['ENV QT_XCB_GL_INTEGRATION=""']
+    if image_name.startswith("exec.eval."):
+        extra.append('RUN /opt/miniconda3/envs/testbed/bin/python -m pip install "pip<25.3"')
+    return "\n".join([lines[0]] + extra + lines[1:])
+
+
 def build_image(
         image_name: str,
         setup_scripts: dict,
@@ -191,6 +211,7 @@ def build_image(
     """
     dockerfile = _inject_extra_ca(dockerfile, build_dir)
     dockerfile = _inject_mpl_cache(dockerfile, build_dir, setup_scripts)
+    dockerfile = _inject_compat_fixes(dockerfile, image_name)
     # Create a logger for the build process
     logger = setup_logger(image_name, build_dir / "build_image.log", "w")
     logger.info(

@@ -14,6 +14,7 @@ export MPL_DOWNLOAD_CACHE=${MPL_DOWNLOAD_CACHE:-/home/user/runner2/mpl-cache}   
 export EXTRA_CA_BUNDLE=${EXTRA_CA_BUNDLE:-/root/.ccr/ca-bundle.crt}
 export OPENAI_API_KEY=${OPENAI_API_KEY:-sk-dummy}
 export HF_HUB_DISABLE_XET=1
+export REPRO_COMPAT_ENVS=${REPRO_COMPAT_ENVS:-047fc5e6316acbe3027f27,fc8235bb41fea90b41065e}   # sklearn/pylint envs hit qt-main / pip>=25.3 drift
 cd "$REPO" || exit 1
 
 merged=outputs/${RUN_ID}.csv
