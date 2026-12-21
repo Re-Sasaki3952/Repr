@@ -2257,3 +2257,69 @@ index 0000000..e69de29
 +    assert app.env.titles['mypackage'].astext() == 'mypackage2'
 +    assert 'mypackage2' in app.env.tocs['index'].astext()
 "
+sphinx-doc__sphinx-8506,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/tests/test_repro_agent_sphinx-doc__sphinx-8506.py b/tests/test_repro_agent_sphinx-doc__sphinx-8506.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_sphinx-doc__sphinx-8506.py
+@@ -0,0 +1,18 @@
++def test_option_directive_accepts_bracketed_syntax(app, warning):
++    from sphinx.testing import restructuredtext
++
++    text = (
++        "".. program:: qemu\n""
++        ""\n""
++        "".. option:: [enable=]PATTERN\n""
++        ""\n""
++        ""   Immediately enable events matching *PATTERN*\n""
++    )
++
++    restructuredtext.parse(app, text)
++
++    # Correct behavior: accept bracketed option syntax verbatim, without warning.
++    assert warning.getvalue() == """"
++
++    std = app.env.get_domain(""std"")
++    assert (""qemu"", ""[enable=]PATTERN"") in std.progoptions
+"
+sphinx-doc__sphinx-8713,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/tests/test_repro_agent_sphinx-doc__sphinx-8713.py b/tests/test_repro_agent_sphinx-doc__sphinx-8713.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_sphinx-doc__sphinx-8713.py
+@@ -0,0 +1,34 @@
++""""""Regression test for napoleon_use_param affecting Other Parameters.""""""
++
++from textwrap import dedent
++
++from sphinx.ext.napoleon import Config
++from sphinx.ext.napoleon.docstring import NumpyDocstring
++
++
++def test_other_parameters_honors_napoleon_use_param():
++    docstring = dedent(
++        """"""\
++        Parameters
++        ----------
++        x : int
++
++        Other Parameters
++        ----------------
++        y : float
++        """"""
++    )
++
++    actual = str(NumpyDocstring(docstring, config=Config(napoleon_use_param=True)))
++
++    expected = dedent(
++        """"""\
++        :param x:
++        :type x: int
++
++        :param y:
++        :type y: float
++        """"""
++    )
++
++    assert actual == expected
+"
