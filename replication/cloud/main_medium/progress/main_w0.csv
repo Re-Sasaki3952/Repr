@@ -2325,3 +2325,84 @@ index 0000000..e69de29
 +
 +    assert_array_equal(transformed, expected)
 "
+scikit-learn__scikit-learn-13439,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-13439.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-13439.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-13439.py
+@@ -0,0 +1,16 @@
++from sklearn import svm
++from sklearn.feature_selection import SelectKBest, f_regression
++from sklearn.pipeline import Pipeline
++from sklearn.utils.testing import assert_equal
++
++
++def test_pipeline_len_and_full_slice():
++    pipe = Pipeline([
++        ('anova', SelectKBest(f_regression, k=5)),
++        ('svc', svm.SVC(kernel='linear')),
++    ])
++
++    assert_equal(len(pipe), 2)
++
++    pipe_slice = pipe[:len(pipe)]
++    assert_equal(pipe_slice.steps, pipe.steps)
+"
+scikit-learn__scikit-learn-13584,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-13584.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-13584.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-13584.py
+@@ -0,0 +1,15 @@
++import numpy as np
++
++from sklearn import set_config
++from sklearn.linear_model import LogisticRegressionCV
++
++
++def test_print_changed_only_with_vector_parameter_repr():
++    try:
++        set_config(print_changed_only=True)
++
++        clf = LogisticRegressionCV(Cs=np.array([0.1, 1]))
++
++        assert repr(clf) == ""LogisticRegressionCV(Cs=array([0.1, 1. ]))""
++    finally:
++        set_config(print_changed_only=False)
+"
+scikit-learn__scikit-learn-14092,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-14092.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-14092.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-14092.py
+@@ -0,0 +1,29 @@
++import numpy as np
++
++from sklearn.model_selection import GridSearchCV
++from sklearn.neighbors import KNeighborsClassifier, NeighborhoodComponentsAnalysis
++from sklearn.pipeline import Pipeline
++
++
++def test_gridsearchcv_with_nca_accepts_numpy_scalars():
++    # Regression test for overly strict scalar validation in NCA.
++    rng = np.random.RandomState(0)
++    X = np.vstack([rng.randn(10, 4) - 2.0, rng.randn(10, 4) + 2.0])
++    y = np.array([0] * 10 + [1] * 10)
++
++    pipe = Pipeline([
++        (""nca"", NeighborhoodComponentsAnalysis(init=""identity"",
++                                               random_state=0,
++                                               max_iter=5)),
++        (""knn"", KNeighborsClassifier()),
++    ])
++
++    param_grid = {
++        ""nca__tol"": [0.1, 1],          # integer should be accepted for tol
++        ""nca__n_components"": np.arange(1, 3),  # NumPy ints should be accepted
++    }
++
++    gs = GridSearchCV(pipe, param_grid=param_grid, error_score=""raise"", cv=2)
++    gs.fit(X, y)
++
++    assert gs.best_estimator_ is not None
+"
