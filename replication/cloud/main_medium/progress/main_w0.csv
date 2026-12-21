@@ -98,3 +98,142 @@ index 0000000..e69de29
 +        self.assertIn(""case when status in ('accepted', 'verification')"", sql)
 +        self.assertIn(""case when status not in ('accepted', 'verification')"", sql)
 "
+django__django-11049,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-11049.py b/tests/test_repro_agent_django__django-11049.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11049.py
+@@ -0,0 +1,17 @@
++from django.core import exceptions
++from django.db import models
++from django.test import SimpleTestCase
++
++
++class TestValidation(SimpleTestCase):
++
++    def test_invalid_string(self):
++        field = models.DurationField()
++        with self.assertRaises(exceptions.ValidationError) as cm:
++            field.clean('not a datetime', None)
++        self.assertEqual(cm.exception.code, 'invalid')
++        self.assertEqual(
++            cm.exception.message % cm.exception.params,
++            ""'not a datetime' value has an invalid format. ""
++            ""It must be in [DD] [[HH:]MM:]ss[.uuuuuu] format."",
++        )
+"
+django__django-11179,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-11179.py b/tests/test_repro_agent_django__django-11179.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11179.py
+@@ -0,0 +1,20 @@
++from django.contrib.sessions.models import Session
++from django.test import TestCase
++from django.utils import timezone
++
++
++class FastDeletePKClearingRegressionTests(TestCase):
++    def test_delete_clears_pk_for_fast_deleted_instance(self):
++        obj = Session.objects.create(
++            session_key=""repro-fast-delete-pk-clear"",
++            session_data=""{}"",
++            expire_date=timezone.now(),
++        )
++        original_pk = obj.pk
++
++        deleted, deleted_objects = obj.delete()
++
++        self.assertEqual(deleted, 1)
++        self.assertEqual(deleted_objects[Session._meta.label], 1)
++        self.assertFalse(Session.objects.filter(pk=original_pk).exists())
++        self.assertIsNone(obj.pk)
+"
+django__django-11564,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-11564.py b/tests/test_repro_agent_django__django-11564.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11564.py
+@@ -0,0 +1,25 @@
++from django.template import Context, Engine
++from django.test import SimpleTestCase, override_settings
++from django.test.utils import override_script_prefix
++
++
++@override_settings(INSTALLED_APPS=[], MEDIA_URL='/media/', STATIC_URL='/static/')
++class StaticTagTests(SimpleTestCase):
++    def test_static_and_media_prefix_include_script_name(self):
++        engine = Engine(
++            libraries={'static': 'django.templatetags.static'},
++        )
++        template = engine.from_string(
++            '{% load static %}'
++            '{% get_static_prefix %}|'
++            '{% get_media_prefix %}|'
++            '{% static ""admin/base.css"" %}'
++        )
++
++        with override_script_prefix('/prefix/'):
++            output = template.render(Context())
++
++        self.assertEqual(
++            output,
++            '/prefix/static/|/prefix/media/|/prefix/static/admin/base.css',
++        )
+"
+django__django-11630,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-11630.py b/tests/test_repro_agent_django__django-11630.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11630.py
+@@ -0,0 +1,49 @@
++from django.core import checks
++from django.db import models
++from django.test import SimpleTestCase
++from django.test.utils import isolate_apps, override_settings, override_system_checks
++
++
++class TestRouter:
++    def allow_migrate(self, db, app_label, model_name=None, **hints):
++        if app_label == 'base':
++            return db == 'default'
++        if app_label == 'app2':
++            return db == 'other'
++        return None
++
++
++class FakeAppConfig:
++    def __init__(self, label, models):
++        self.label = label
++        self._models = models
++
++    def get_models(self, include_auto_created=False, include_swapped=False):
++        return self._models
++
++
++@override_settings(DATABASE_ROUTERS=[TestRouter()])
++@override_system_checks([checks.model_checks.check_all_models])
++class DuplicateDBTableAcrossDatabasesTests(SimpleTestCase):
++    def test_same_db_table_on_different_databases_is_allowed(self):
++        with isolate_apps():
++            class ModelName(models.Model):
++                class Meta:
++                    app_label = 'base'
++                    db_table = 'table_name'
++
++            base_model = ModelName
++
++            class ModelName(models.Model):
++                class Meta:
++                    app_label = 'app2'
++                    db_table = 'table_name'
++
++            app2_model = ModelName
++
++            app_configs = [
++                FakeAppConfig('base', [base_model]),
++                FakeAppConfig('app2', [app2_model]),
++            ]
++
++            self.assertEqual(checks.run_checks(app_configs=app_configs), [])
+"

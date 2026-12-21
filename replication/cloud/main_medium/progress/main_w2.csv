@@ -100,3 +100,126 @@ index 0000000..e69de29
 +
 +        mocked_collect_sql.assert_called_once()
 "
+django__django-11133,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-11133.py b/tests/test_repro_agent_django__django-11133.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11133.py
+@@ -0,0 +1,8 @@
++from django.http import HttpResponse
++from django.test import SimpleTestCase
++
++
++class HttpResponseMemoryviewTests(SimpleTestCase):
++    def test_memoryview_content(self):
++        response = HttpResponse(memoryview(b""My Content""))
++        self.assertEqual(response.content, b""My Content"")
+"
+django__django-11422,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-11422.py b/tests/test_repro_agent_django__django-11422.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11422.py
+@@ -0,0 +1,27 @@
++import sys
++import tempfile
++from pathlib import Path
++from types import ModuleType
++from unittest import mock
++
++from django.test import SimpleTestCase
++from django.utils import autoreload
++
++
++class TestIterModulesAndFiles(SimpleTestCase):
++    def test_manage_py_is_tracked_as_a_python_module_file(self):
++        with tempfile.TemporaryDirectory() as tmpdir:
++            manage_py = Path(tmpdir) / ""manage.py""
++            manage_py.write_text(""print('sth')\n"")
++
++            main_module = ModuleType(""__main__"")
++            main_module.__file__ = str(manage_py)
++
++            try:
++                with mock.patch.dict(sys.modules, {""__main__"": main_module}):
++                    autoreload.iter_modules_and_files.cache_clear()
++                    watched_files = autoreload.iter_all_python_module_files()
++
++                self.assertIn(manage_py.resolve(), watched_files)
++            finally:
++                autoreload.iter_modules_and_files.cache_clear()
+"
+django__django-11620,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_django__django-11620.py b/tests/test_repro_agent_django__django-11620.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11620.py
+@@ -0,0 +1,24 @@
++from django.http import Http404
++from django.test import SimpleTestCase
++from django.test.utils import override_settings
++
++from urlpatterns.converters import DynamicConverter
++
++
++@override_settings(DEBUG=True, ROOT_URLCONF='urlpatterns.path_dynamic_urls')
++class ConversionExceptionHttp404Tests(SimpleTestCase):
++    def test_resolve_http404_in_converter_renders_technical_404(self):
++        original_to_python = DynamicConverter._dynamic_to_python
++
++        def raises_http404(value):
++            raise Http404('Testing technical 404.')
++
++        DynamicConverter._dynamic_to_python = raises_http404
++        try:
++            response = self.client.get('/dynamic/abc/')
++        finally:
++            DynamicConverter._dynamic_to_python = original_to_python
++
++        self.assertEqual(response.status_code, 404)
++        self.assertContains(response, 'Raised by:', status_code=404)
++        self.assertContains(response, 'Testing technical 404.', status_code=404)
+"
+django__django-11797,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_django__django-11797.py b/tests/test_repro_agent_django__django-11797.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_django__django-11797.py
+@@ -0,0 +1,36 @@
++from unittest import mock
++
++from django.contrib.auth import get_user_model
++from django.db import connection
++from django.db.models import Max
++from django.test import TestCase
++
++
++class ExactLookupSubqueryGroupByRegressionTests(TestCase):
++    def test_exact_lookup_sliced_subquery_keeps_group_by_email(self):
++        """"""
++        Regression test for the sliced-subquery exact lookup bug.
++
++        The RHS subquery is an aggregate query grouped by email. When it's used
++        in an exact lookup, Django must not rewrite that subquery to select the
++        primary key and collapse GROUP BY to id/pk.
++        """"""
++        User = get_user_model()
++
++        inner_qs = (
++            User.objects.filter(email__isnull=True)
++            .values(""email"")
++            .annotate(m=Max(""id""))
++            .values(""m"")[:1]
++        )
++
++        # Force the GROUP BY collapse optimization to be considered so the bug
++        # is exercised consistently on SQLite as well.
++        with mock.patch.object(type(connection.features), ""allows_group_by_pk"", True), \
++             mock.patch.object(type(connection.features), ""allows_group_by_selected_pks"", True):
++            sql = str(User.objects.filter(id=inner_qs).query)
++
++        self.assertIn(""GROUP BY"", sql)
++        self.assertIn('GROUP BY U0.""email""', sql)
++        self.assertNotIn('GROUP BY U0.""id""', sql)
++        self.assertNotIn('GROUP BY U0.""pk""', sql)
+"
