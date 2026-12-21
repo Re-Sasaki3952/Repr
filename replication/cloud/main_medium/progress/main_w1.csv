@@ -2021,3 +2021,21 @@ index 0000000..e69de29
 +
 +    plt.close(fig)
 "
+matplotlib__matplotlib-24334,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-24334.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-24334.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-24334.py
+@@ -0,0 +1,11 @@
++import matplotlib.pyplot as plt
++import pytest
++
++
++def test_set_xticks_invalid_text_kwargs_without_labels():
++    fig, ax = plt.subplots()
++    try:
++        with pytest.raises(TypeError, match=""unexpected keyword argument""):
++            ax.set_xticks([0, 1], foobar=""baz"")
++    finally:
++        plt.close(fig)
+"

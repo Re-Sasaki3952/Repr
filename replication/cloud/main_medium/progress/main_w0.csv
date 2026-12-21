@@ -1875,3 +1875,26 @@ index 0000000..e69de29
 +    finally:
 +        plt.close(fig)
 "
+matplotlib__matplotlib-23964,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23964.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23964.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-23964.py
+@@ -0,0 +1,16 @@
++import io
++
++from matplotlib.figure import Figure
++
++
++def test_ps_backend_multiline_empty_line_epsilon():
++    fig = Figure()
++    ax = fig.add_subplot(111)
++    ax.annotate(""\nLower label"", xy=(0, 0))
++
++    buf = io.BytesIO()
++    fig.savefig(buf, format=""eps"")
++
++    data = buf.getvalue()
++    assert data.startswith(b""%!PS"")
++    assert len(data) > 0
+"
