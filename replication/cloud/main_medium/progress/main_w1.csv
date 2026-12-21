@@ -2068,3 +2068,96 @@ index 0000000..e69de29
 +
 +    plt.close(fig)
 "
+matplotlib__matplotlib-26020,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-26020.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-26020.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-26020.py
+@@ -0,0 +1,19 @@
++import matplotlib.pyplot as plt
++from matplotlib.axes import Axes as MatplotlibAxes
++
++from mpl_toolkits.axes_grid1 import AxesGrid
++
++
++def test_axesgrid_with_non_default_axes_class():
++    fig = plt.figure()
++
++    # Use Matplotlib's standard Axes class rather than mpl_toolkits.axes_grid1.mpl_axes.Axes.
++    # This exercises the bug where Grid.set_label_mode() unconditionally assumes
++    # ax.axis is dict-like and subscriptable.
++    axes_class = (MatplotlibAxes, {})
++
++    grid = AxesGrid(fig, 111, nrows_ncols=(1, 1), axes_class=axes_class)
++
++    assert isinstance(grid[0], MatplotlibAxes)
++    fig.canvas.draw()
++    plt.close(fig)
+"
+mwaskom__seaborn-3190,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/tests/test_repro_agent_mwaskom__seaborn-3190.py b/tests/test_repro_agent_mwaskom__seaborn-3190.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_mwaskom__seaborn-3190.py
+@@ -0,0 +1,9 @@
++import seaborn.objects as so
++
++
++def test_boolean_color_mapping_defaults_to_nominal():
++    p = so.Plot([""a"", ""b""], [1, 2], color=[True, False]).add(so.Bar()).plot()
++
++    assert hasattr(p, ""_figure"")
++    assert p._figure is not None
++    assert len(p._figure.axes) == 1
+"
+pallets__flask-5063,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_pallets__flask-5063.py b/tests/test_repro_agent_pallets__flask-5063.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_pallets__flask-5063.py
+@@ -0,0 +1,44 @@
++from click.testing import CliRunner
++
++from flask import Blueprint
++from flask import Flask
++from flask.cli import FlaskGroup
++
++
++def test_routes_shows_domain_for_subdomains():
++    app = Flask(__name__)
++    app.config[""SERVER_NAME""] = ""test.local""
++
++    admin_blueprint = Blueprint(""admin_blueprint"", __name__)
++    test_subdomain_blueprint = Blueprint(""test_subdomain_blueprint"", __name__)
++
++    @admin_blueprint.route(""/home"", endpoint=""home"")
++    def admin_home():
++        return ""admin""
++
++    @test_subdomain_blueprint.route(""/home"", endpoint=""home"")
++    def test_home():
++        return ""test""
++
++    app.register_blueprint(admin_blueprint, url_prefix="""", subdomain=""admin"")
++    app.register_blueprint(test_subdomain_blueprint, url_prefix="""", subdomain=""test"")
++
++    result = CliRunner().invoke(FlaskGroup(create_app=lambda: app), [""routes""])
++    assert result.exit_code == 0
++
++    lines = [line for line in result.output.splitlines() if line.strip()]
++
++    header = next(line for line in lines if line.startswith(""Domain""))
++    assert ""Endpoint"" in header
++    assert ""Methods"" in header
++    assert ""Rule"" in header
++
++    assert any(
++        line.startswith(""admin.test.local"") and ""admin_blueprint.home"" in line
++        for line in lines
++    )
++    assert any(
++        line.startswith(""test.test.local"") and ""test_subdomain_blueprint.home"" in line
++        for line in lines
++    )
++    assert any(line.startswith(""test.local"") and ""static"" in line for line in lines)
+"
