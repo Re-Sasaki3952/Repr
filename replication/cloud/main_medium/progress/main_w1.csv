@@ -2765,3 +2765,66 @@ index 0000000..e69de29
 +    assert '_struct.Struct' not in content
 +    assert 'reference target not found: Struct' not in warning.getvalue()
 "
+sphinx-doc__sphinx-8801,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/tests/test_repro_agent_sphinx-doc__sphinx-8801.py b/tests/test_repro_agent_sphinx-doc__sphinx-8801.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_sphinx-doc__sphinx-8801.py
+@@ -0,0 +1,56 @@
++""""""
++Regression test for sphinx-doc/sphinx#8801.
++
++An inherited annotation-only attribute in a superclass should be documented
++normally by autodoc when :members: and :inherited-members: are enabled.
++""""""
++
++from textwrap import dedent
++
++import pytest
++
++from .test_ext_autodoc import do_autodoc
++
++
++@pytest.mark.sphinx('html', testroot='ext-autodoc')
++def test_inherited_annotation_only_member_is_documented(app):
++    (app.srcdir / 'target' / 'repro_sphinx_8801.py').write_text(dedent('''\
++        class Foo:
++            """"""docstring""""""
++            attr1: int  #: docstring
++
++
++        class Bar(Foo):
++            """"""docstring""""""
++            attr2: str  #: docstring
++        '''))
++
++    actual = do_autodoc(
++        app,
++        'class',
++        'target.repro_sphinx_8801.Bar',
++        {'members': None, 'inherited-members': None},
++    )
++
++    assert list(actual) == [
++        '',
++        '.. py:class:: Bar()',
++        '   :module: target.repro_sphinx_8801',
++        '',
++        '   docstring',
++        '',
++        '',
++        '   .. py:attribute:: Bar.attr1',
++        '      :module: target.repro_sphinx_8801',
++        '      :type: int',
++        '',
++        '      docstring',
++        '',
++        '',
++        '   .. py:attribute:: Bar.attr2',
++        '      :module: target.repro_sphinx_8801',
++        '      :type: str',
++        '',
++        '      docstring',
++        '',
++    ]
+"
