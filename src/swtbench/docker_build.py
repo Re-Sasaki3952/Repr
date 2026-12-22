@@ -176,6 +176,9 @@ def _inject_compat_fixes(dockerfile: str, image_name: str) -> str:
       and the second activation in eval.sh then aborts before any test runs.
     - pip>=25.3 dropped the legacy `setup.py develop` fallback, which breaks
       `pip install -e .` for old setuptools backends; pin pip<25.3.
+    - setuptools>=80 turns `setup.py develop` into an isolated pip build, so the
+      install step of every test run recompiles scikit-learn from scratch and hits
+      the 300 s limit; pin setuptools<80 in that env (the pylint env is pure Python).
     """
     envs = [e for e in os.environ.get("REPRO_COMPAT_ENVS", "").split(",") if e]
     if not envs or not any(e in image_name for e in envs):
@@ -185,7 +188,10 @@ def _inject_compat_fixes(dockerfile: str, image_name: str) -> str:
         return dockerfile
     extra = ['ENV QT_XCB_GL_INTEGRATION=none']
     if image_name.startswith("exec.eval."):
-        extra.append('RUN /opt/miniconda3/envs/testbed/bin/python -m pip install "pip<25.3"')
+        pins = '"pip<25.3"'
+        if "047fc5e6316acbe3027f27" in image_name:
+            pins += ' "setuptools<80"'
+        extra.append(f'RUN /opt/miniconda3/envs/testbed/bin/python -m pip install {pins}')
     return "\n".join([lines[0]] + extra + lines[1:])
 
 
