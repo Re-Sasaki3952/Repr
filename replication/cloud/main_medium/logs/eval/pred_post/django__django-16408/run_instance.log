@@ -1,0 +1,41 @@
+2026-12-22 04:10:36,805 - WARNING - Starting evaluation at 1797912636.804977
+2026-12-22 04:10:36,970 - INFO - Creating container for django__django-16408...
+2026-12-22 04:10:36,988 - INFO - Container for django__django-16408 created: 282e07964087f4530d18102e8feb112309e069dbabee3253733c43d644844b44
+2026-12-22 04:10:37,094 - INFO - Container for django__django-16408 started: 282e07964087f4530d18102e8feb112309e069dbabee3253733c43d644844b44
+2026-12-22 04:10:37,588 - INFO - Git diff before:
+
+2026-12-22 04:10:37,588 - INFO - Eval script for django__django-16408 written to eval.sh, now applying to container...
+2026-12-22 04:10:41,532 - INFO - Test output for django__django-16408 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-16408/test_output.txt
+2026-12-22 04:10:41,607 - INFO - Git diff after:
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index 7c433b3f06..c07076d54a 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -1274,6 +1274,9 @@ class SQLCompiler:
+                 if from_obj:
+                     final_field.remote_field.set_cached_value(from_obj, obj)
+ 
++            def local_setter_noop(obj, from_obj):
++                pass
++
+             def remote_setter(name, obj, from_obj):
+                 setattr(from_obj, name, obj)
+ 
+@@ -1295,7 +1298,11 @@ class SQLCompiler:
+                         "model": model,
+                         "field": final_field,
+                         "reverse": True,
+-                        "local_setter": partial(local_setter, final_field),
++                        "local_setter": (
++                            partial(local_setter, final_field)
++                            if len(joins) <= 2
++                            else local_setter_noop
++                        ),
+                         "remote_setter": partial(remote_setter, name),
+                         "from_parent": from_parent,
+                     }
+2026-12-22 04:10:41,607 - INFO - Git diff changed after running eval script
+2026-12-22 04:10:41,607 - INFO - Attempting to stop container exec.eval.x86_64.9097b18874f4d0ac315ef2.2472190058da8a7f288144.140142208110320...
+2026-12-22 04:10:56,787 - INFO - Attempting to remove container exec.eval.x86_64.9097b18874f4d0ac315ef2.2472190058da8a7f288144.140142208110320...
+2026-12-22 04:10:56,832 - INFO - Container exec.eval.x86_64.9097b18874f4d0ac315ef2.2472190058da8a7f288144.140142208110320 removed.
+2026-12-22 04:10:56,832 - WARNING - End of eval at 1797912656.832182

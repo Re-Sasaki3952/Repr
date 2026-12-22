@@ -1,0 +1,30 @@
+2026-12-22 03:00:01,364 - WARNING - Starting evaluation at 1797908401.3641691
+2026-12-22 03:00:01,551 - INFO - Creating container for django__django-13925...
+2026-12-22 03:00:01,570 - INFO - Container for django__django-13925 created: 35beaae5d6c6bfa3195c75932d145c45c38b224de24380420b1542280ddf9b4f
+2026-12-22 03:00:01,661 - INFO - Container for django__django-13925 started: 35beaae5d6c6bfa3195c75932d145c45c38b224de24380420b1542280ddf9b4f
+2026-12-22 03:00:02,349 - INFO - Git diff before:
+
+2026-12-22 03:00:02,349 - INFO - Eval script for django__django-13925 written to eval.sh, now applying to container...
+2026-12-22 03:00:05,938 - INFO - Test output for django__django-13925 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-13925/test_output.txt
+2026-12-22 03:00:06,004 - INFO - Git diff after:
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 4038859cfa..2428218696 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -1299,6 +1299,11 @@ class Model(metaclass=ModelBase):
+     def _check_default_pk(cls):
+         if (
+             cls._meta.pk.auto_created and
++            # Inherited PKs are checked in parents models.
++            not (
++                isinstance(cls._meta.pk, OneToOneField) and
++                cls._meta.pk.remote_field.parent_link
++            ) and
+             not settings.is_overridden('DEFAULT_AUTO_FIELD') and
+             not cls._meta.app_config._is_default_auto_field_overridden
+         ):
+2026-12-22 03:00:06,005 - INFO - Git diff changed after running eval script
+2026-12-22 03:00:06,005 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.af67c5ddb19d224b480540.140142209662464...
+2026-12-22 03:00:21,325 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.af67c5ddb19d224b480540.140142209662464...
+2026-12-22 03:00:21,369 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.af67c5ddb19d224b480540.140142209662464 removed.
+2026-12-22 03:00:21,369 - WARNING - End of eval at 1797908421.3698766

@@ -1,0 +1,33 @@
+2026-12-22 08:08:17,600 - WARNING - Starting evaluation at 1797926897.600392
+2026-12-22 08:08:17,757 - INFO - Creating container for pytest-dev__pytest-8906...
+2026-12-22 08:08:17,775 - INFO - Container for pytest-dev__pytest-8906 created: ff5209ba0d27f00ab394cf5bee056622ce1fd06c67c88388fedaccf1363c9917
+2026-12-22 08:08:17,876 - INFO - Container for pytest-dev__pytest-8906 started: ff5209ba0d27f00ab394cf5bee056622ce1fd06c67c88388fedaccf1363c9917
+2026-12-22 08:08:17,981 - INFO - Git diff before:
+
+2026-12-22 08:08:17,981 - INFO - Eval script for pytest-dev__pytest-8906 written to eval.sh, now applying to container...
+2026-12-22 08:08:21,186 - INFO - Test output for pytest-dev__pytest-8906 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pytest-dev__pytest-8906/test_output.txt
+2026-12-22 08:08:21,246 - INFO - Git diff after:
+diff --git a/src/_pytest/python.py b/src/_pytest/python.py
+index 79dfb7320..8e8d2f38d 100644
+--- a/src/_pytest/python.py
++++ b/src/_pytest/python.py
+@@ -608,10 +608,10 @@ class Module(nodes.File, PyCollector):
+             if e.allow_module_level:
+                 raise
+             raise self.CollectError(
+-                "Using pytest.skip outside of a test is not allowed. "
+-                "To decorate a test function, use the @pytest.mark.skip "
+-                "or @pytest.mark.skipif decorators instead, and to skip a "
+-                "module use `pytestmark = pytest.mark.{skip,skipif}."
++                "Using pytest.skip outside of a test will skip the entire module. "
++                "If that's your intention, pass `allow_module_level=True`. "
++                "If you want to skip a specific test or an entire class, "
++                "use the @pytest.mark.skip or @pytest.mark.skipif decorators."
+             ) from e
+         self.config.pluginmanager.consider_module(mod)
+         return mod
+2026-12-22 08:08:21,246 - INFO - Git diff changed after running eval script
+2026-12-22 08:08:21,246 - INFO - Attempting to stop container exec.eval.x86_64.f4028624418b912e4444d5.f450bac883b12330e0396e.140142208436800...
+2026-12-22 08:08:36,348 - INFO - Attempting to remove container exec.eval.x86_64.f4028624418b912e4444d5.f450bac883b12330e0396e.140142208436800...
+2026-12-22 08:08:36,370 - INFO - Container exec.eval.x86_64.f4028624418b912e4444d5.f450bac883b12330e0396e.140142208436800 removed.
+2026-12-22 08:08:36,370 - WARNING - End of eval at 1797926916.3702722

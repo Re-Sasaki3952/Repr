@@ -1,0 +1,51 @@
+2026-12-22 04:44:16,592 - WARNING - Starting evaluation at 1797914656.592322
+2026-12-22 04:44:16,777 - INFO - Creating container for matplotlib__matplotlib-22835...
+2026-12-22 04:44:16,799 - INFO - Container for matplotlib__matplotlib-22835 created: 23a3f4b48e78acc028d9dde09116638ffd95bc5b9f8d5c2ce1fa67203d0e1864
+2026-12-22 04:44:16,910 - INFO - Container for matplotlib__matplotlib-22835 started: 23a3f4b48e78acc028d9dde09116638ffd95bc5b9f8d5c2ce1fa67203d0e1864
+2026-12-22 04:44:17,924 - INFO - Git diff before:
+
+2026-12-22 04:44:17,924 - INFO - Eval script for matplotlib__matplotlib-22835 written to eval.sh, now applying to container...
+2026-12-22 04:45:10,915 - INFO - Test output for matplotlib__matplotlib-22835 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-22835/test_output.txt
+2026-12-22 04:45:10,973 - INFO - Git diff after:
+diff --git a/lib/matplotlib/artist.py b/lib/matplotlib/artist.py
+index 1f33b9d3ec..24a60fd4d1 100644
+--- a/lib/matplotlib/artist.py
++++ b/lib/matplotlib/artist.py
+@@ -12,6 +12,7 @@ import numpy as np
+ 
+ import matplotlib as mpl
+ from . import _api, cbook
++from .colors import BoundaryNorm
+ from .cm import ScalarMappable
+ from .path import Path
+ from .transforms import (Bbox, IdentityTransform, Transform, TransformedBbox,
+@@ -1303,10 +1304,20 @@ class Artist:
+                 return "[]"
+             normed = self.norm(data)
+             if np.isfinite(normed):
+-                # Midpoints of neighboring color intervals.
+-                neighbors = self.norm.inverse(
+-                    (int(self.norm(data) * n) + np.array([0, 1])) / n)
+-                delta = abs(neighbors - data).max()
++                if isinstance(self.norm, BoundaryNorm):
++                    # not an invertible normalization mapping
++                    cur_idx = np.argmin(np.abs(self.norm.boundaries - data))
++                    neigh_idx = max(0, cur_idx - 1)
++                    # use max diff to prevent delta == 0
++                    delta = np.diff(
++                        self.norm.boundaries[neigh_idx:cur_idx + 2]
++                    ).max()
++
++                else:
++                    # Midpoints of neighboring color intervals.
++                    neighbors = self.norm.inverse(
++                        (int(normed * n) + np.array([0, 1])) / n)
++                    delta = abs(neighbors - data).max()
+                 g_sig_digits = cbook._g_sig_digits(data, delta)
+             else:
+                 g_sig_digits = 3  # Consistent with default below.
+2026-12-22 04:45:10,973 - INFO - Git diff changed after running eval script
+2026-12-22 04:45:10,973 - INFO - Attempting to stop container exec.eval.x86_64.5d1bd3cec2f8291fa72ed0.3f1e63f9230dde19e048c3.140142208113152...
+2026-12-22 04:45:26,122 - INFO - Attempting to remove container exec.eval.x86_64.5d1bd3cec2f8291fa72ed0.3f1e63f9230dde19e048c3.140142208113152...
+2026-12-22 04:45:26,149 - INFO - Container exec.eval.x86_64.5d1bd3cec2f8291fa72ed0.3f1e63f9230dde19e048c3.140142208113152 removed.
+2026-12-22 04:45:26,149 - WARNING - End of eval at 1797914726.1497211

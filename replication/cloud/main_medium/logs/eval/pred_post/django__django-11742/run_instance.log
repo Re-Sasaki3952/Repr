@@ -1,0 +1,67 @@
+2026-12-22 01:37:37,218 - WARNING - Starting evaluation at 1797903457.2182
+2026-12-22 01:37:37,392 - INFO - Creating container for django__django-11742...
+2026-12-22 01:37:37,415 - INFO - Container for django__django-11742 created: b4eb94177e0a60303a446c94921f93dcec15203b7c24b788dff646c7e50602ba
+2026-12-22 01:37:37,510 - INFO - Container for django__django-11742 started: b4eb94177e0a60303a446c94921f93dcec15203b7c24b788dff646c7e50602ba
+2026-12-22 01:37:38,031 - INFO - Git diff before:
+
+2026-12-22 01:37:38,032 - INFO - Eval script for django__django-11742 written to eval.sh, now applying to container...
+2026-12-22 01:37:42,504 - INFO - Test output for django__django-11742 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-11742/test_output.txt
+2026-12-22 01:37:42,561 - INFO - Git diff after:
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 9ce46e3f73..b55d41bb85 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -257,6 +257,7 @@ class Field(RegisterLookupMixin):
+                 )
+             ]
+ 
++        choice_max_length = 0
+         # Expect [group_name, [value, display]]
+         for choices_group in self.choices:
+             try:
+@@ -270,16 +271,32 @@ class Field(RegisterLookupMixin):
+                     for value, human_name in group_choices
+                 ):
+                     break
++                if self.max_length is not None and group_choices:
++                    choice_max_length = max(
++                        choice_max_length,
++                        *(len(value) for value, _ in group_choices if isinstance(value, str)),
++                    )
+             except (TypeError, ValueError):
+                 # No groups, choices in the form [value, display]
+                 value, human_name = group_name, group_choices
+                 if not is_value(value) or not is_value(human_name):
+                     break
++                if self.max_length is not None and isinstance(value, str):
++                    choice_max_length = max(choice_max_length, len(value))
+ 
+             # Special case: choices=['ab']
+             if isinstance(choices_group, str):
+                 break
+         else:
++            if self.max_length is not None and choice_max_length > self.max_length:
++                return [
++                    checks.Error(
++                        "'max_length' is too small to fit the longest value "
++                        "in 'choices' (%d characters)." % choice_max_length,
++                        obj=self,
++                        id='fields.E009',
++                    ),
++                ]
+             return []
+ 
+         return [
+2026-12-22 01:37:42,561 - INFO - Git diff changed after running eval script
+2026-12-22 01:37:42,561 - INFO - Attempting to stop container exec.eval.x86_64.ee2ad6945f237e9160354f.c053af0055ebdfbbbdf6c1.140674483843344...
+2026-12-22 01:37:57,734 - INFO - Attempting to remove container exec.eval.x86_64.ee2ad6945f237e9160354f.c053af0055ebdfbbbdf6c1.140674483843344...
+2026-12-22 01:37:57,779 - INFO - Container exec.eval.x86_64.ee2ad6945f237e9160354f.c053af0055ebdfbbbdf6c1.140674483843344 removed.
+2026-12-22 01:37:57,779 - WARNING - End of eval at 1797903477.7791615
+2026-12-22 02:35:41,277 - WARNING - Starting evaluation at 1797906941.2775638
+2026-12-22 02:35:41,287 - WARNING - Starting evaluation at 1797906941.2874982
+2026-12-22 02:35:41,295 - WARNING - Starting evaluation at 1797906941.2953525
+2026-12-22 02:35:41,302 - WARNING - Starting evaluation at 1797906941.3022459
+2026-12-22 02:35:41,309 - WARNING - Starting evaluation at 1797906941.309589
+2026-12-22 09:46:22,644 - INFO - Grading answer for django__django-11742...
+2026-12-22 09:46:22,651 - INFO - report: {'django__django-11742': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 0.6923076923076923, 'coverage_gold': 1.0, 'coverage_base': 0.23076923076923078, 'coverage_delta_pred': 0.6923076923076923, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_repro_agent_django__django-11742 (unittest.loader._FailedTest)']}, 'tests_pred': {'FAIL_TO_PASS': ['test_max_length_too_small_for_choices (test_repro_agent_django__django-11742.CharFieldTests)'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_choices_named_group (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_choices_in_max_length (invalid_models_tests.test_ordinary_fields.CharFieldTests)'], 'PASS_TO_PASS': ['test_choices_containing_lazy (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_pillow_installed (invalid_models_tests.test_ordinary_fields.ImageFieldTests)', 'test_primary_key (invalid_models_tests.test_ordinary_fields.FileFieldTests)', 'test_non_iterable_choices (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_valid_case (invalid_models_tests.test_ordinary_fields.AutoFieldTests)', 'test_valid_field (invalid_models_tests.test_ordinary_fields.DecimalFieldTests)', 'test_forbidden_files_and_folders (invalid_models_tests.test_ordinary_fields.FilePathFieldTests)', 'test_non_nullable_blank (invalid_models_tests.test_ordinary_fields.GenericIPAddressFieldTests)', 'test_fix_default_value (invalid_models_tests.test_ordinary_fields.DateTimeFieldTests)', 'test_required_attributes (invalid_models_tests.test_ordinary_fields.DecimalFieldTests)', 'test_primary_key (invalid_models_tests.test_ordinary_fields.AutoFieldTests)', 'test_str_max_length_value (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_non_iterable_choices_two_letters (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_fix_default_value (invalid_models_tests.test_ordinary_fields.TimeFieldTests)', 'test_upload_to_callable_not_checked (invalid_models_tests.test_ordinary_fields.FileFieldTests)', 'test_fix_default_value_tz (invalid_models_tests.test_ordinary_fields.DateTimeFieldTests)', 'test_bad_max_length_value (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_choices_named_group_bad_structure (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_bad_validators (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_bad_values_of_max_digits_and_decimal_places (invalid_models_tests.test_ordinary_fields.DecimalFieldTests)', 'test_valid_default_case (invalid_models_tests.test_ordinary_fields.FileFieldTests)', 'test_choices_named_group_non_pairs (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_upload_to_starts_with_slash (invalid_models_tests.test_ordinary_fields.FileFieldTests)', 'test_valid_case (invalid_models_tests.test_ordinary_fields.FileFieldTests)', 'test_str_max_length_type (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_lazy_choices (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_valid_field (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_fix_default_value_tz (invalid_models_tests.test_ordinary_fields.TimeFieldTests)', 'test_negative_max_digits_and_decimal_places (invalid_models_tests.test_ordinary_fields.DecimalFieldTests)', 'test_missing_max_length (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_max_length_warning (invalid_models_tests.test_ordinary_fields.AutoFieldTests)', 'test_str_default_value (invalid_models_tests.test_ordinary_fields.BinaryFieldTests)', 'test_iterable_of_iterable_choices (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_negative_max_length (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_decimal_places_greater_than_max_digits (invalid_models_tests.test_ordinary_fields.DecimalFieldTests)', 'test_fix_default_value (invalid_models_tests.test_ordinary_fields.DateFieldTests)', 'test_bad_db_index_value (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_choices_containing_non_pairs (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_fix_default_value_tz (invalid_models_tests.test_ordinary_fields.DateFieldTests)', 'test_valid_default_value (invalid_models_tests.test_ordinary_fields.BinaryFieldTests)', 'test_auto_now_and_auto_now_add_raise_error (invalid_models_tests.test_ordinary_fields.DateFieldTests)', 'test_choices_named_group_lazy (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_max_length_warning (invalid_models_tests.test_ordinary_fields.IntegerFieldTests)'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_too_long_char_field_under_mysql (invalid_models_tests.test_ordinary_fields.CharFieldTests)', 'test_max_length_warning (invalid_models_tests.test_ordinary_fields.TextFieldTests)']}}}
+Result for django__django-11742: resolved: True

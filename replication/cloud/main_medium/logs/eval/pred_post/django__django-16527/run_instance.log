@@ -1,0 +1,27 @@
+2026-12-22 04:10:36,855 - WARNING - Starting evaluation at 1797912636.8558505
+2026-12-22 04:10:37,006 - INFO - Creating container for django__django-16527...
+2026-12-22 04:10:37,023 - INFO - Container for django__django-16527 created: 879e259811d0d8e70a0a2731bf15b902a8e002a85213e4a456627de89d0066a2
+2026-12-22 04:10:37,107 - INFO - Container for django__django-16527 started: 879e259811d0d8e70a0a2731bf15b902a8e002a85213e4a456627de89d0066a2
+2026-12-22 04:10:37,603 - INFO - Git diff before:
+
+2026-12-22 04:10:37,603 - INFO - Eval script for django__django-16527 written to eval.sh, now applying to container...
+2026-12-22 04:10:42,224 - INFO - Test output for django__django-16527 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-16527/test_output.txt
+2026-12-22 04:10:42,288 - INFO - Git diff after:
+diff --git a/django/contrib/admin/templatetags/admin_modify.py b/django/contrib/admin/templatetags/admin_modify.py
+index 9df4b7aadb..0e3046ae5a 100644
+--- a/django/contrib/admin/templatetags/admin_modify.py
++++ b/django/contrib/admin/templatetags/admin_modify.py
+@@ -100,7 +100,7 @@ def submit_row(context):
+                 and context.get("show_delete", True)
+             ),
+             "show_save_as_new": not is_popup
+-            and has_change_permission
++            and has_add_permission
+             and change
+             and save_as,
+             "show_save_and_add_another": can_save_and_add_another,
+2026-12-22 04:10:42,288 - INFO - Git diff changed after running eval script
+2026-12-22 04:10:42,288 - INFO - Attempting to stop container exec.eval.x86_64.9097b18874f4d0ac315ef2.a4edadb6fbe1ce83df5084.140142208109456...
+2026-12-22 04:10:57,433 - INFO - Attempting to remove container exec.eval.x86_64.9097b18874f4d0ac315ef2.a4edadb6fbe1ce83df5084.140142208109456...
+2026-12-22 04:10:57,481 - INFO - Container exec.eval.x86_64.9097b18874f4d0ac315ef2.a4edadb6fbe1ce83df5084.140142208109456 removed.
+2026-12-22 04:10:57,481 - WARNING - End of eval at 1797912657.4815547

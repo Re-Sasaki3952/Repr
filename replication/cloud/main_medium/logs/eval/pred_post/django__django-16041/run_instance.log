@@ -1,0 +1,40 @@
+2026-12-22 09:55:20,548 - WARNING - Starting evaluation at 1797933320.5489013
+2026-12-22 09:55:20,714 - INFO - Creating container for django__django-16041...
+2026-12-22 09:55:20,738 - INFO - Container for django__django-16041 created: debcca9d79ed6f600288e350f53f24e74c206941a729e0e7ed7de19ee5d42929
+2026-12-22 09:55:20,844 - INFO - Container for django__django-16041 started: debcca9d79ed6f600288e350f53f24e74c206941a729e0e7ed7de19ee5d42929
+2026-12-22 09:55:21,436 - INFO - Git diff before:
+
+2026-12-22 09:55:21,436 - INFO - Eval script for django__django-16041 written to eval.sh, now applying to container...
+2026-12-22 09:55:25,254 - INFO - Test output for django__django-16041 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-16041/test_output.txt
+2026-12-22 09:55:25,321 - INFO - Git diff after:
+diff --git a/django/forms/formsets.py b/django/forms/formsets.py
+index 57676428ff..f14e1aae83 100644
+--- a/django/forms/formsets.py
++++ b/django/forms/formsets.py
+@@ -257,14 +257,15 @@ class BaseFormSet(RenderableFormMixin):
+ 
+     @property
+     def empty_form(self):
+-        form = self.form(
+-            auto_id=self.auto_id,
+-            prefix=self.add_prefix("__prefix__"),
+-            empty_permitted=True,
+-            use_required_attribute=False,
++        form_kwargs = {
+             **self.get_form_kwargs(None),
+-            renderer=self.renderer,
+-        )
++            "auto_id": self.auto_id,
++            "prefix": self.add_prefix("__prefix__"),
++            "empty_permitted": True,
++            "use_required_attribute": False,
++            "renderer": self.renderer,
++        }
++        form = self.form(**form_kwargs)
+         self.add_fields(form, None)
+         return form
+2026-12-22 09:55:25,321 - INFO - Git diff changed after running eval script
+2026-12-22 09:55:25,321 - INFO - Attempting to stop container exec.eval.x86_64.8985b3936436978ec949e1.764f360aa8f3218c95adc2.139741101837632...
+2026-12-22 09:55:40,471 - INFO - Attempting to remove container exec.eval.x86_64.8985b3936436978ec949e1.764f360aa8f3218c95adc2.139741101837632...
+2026-12-22 09:55:40,549 - INFO - Container exec.eval.x86_64.8985b3936436978ec949e1.764f360aa8f3218c95adc2.139741101837632 removed.
+2026-12-22 09:55:40,549 - WARNING - End of eval at 1797933340.5499337

@@ -1,0 +1,25 @@
+2026-12-22 08:02:01,348 - WARNING - Starting evaluation at 1797926521.3483524
+2026-12-22 08:02:01,519 - INFO - Creating container for pytest-dev__pytest-7168...
+2026-12-22 08:02:01,537 - INFO - Container for pytest-dev__pytest-7168 created: b6b7b94d3183225ce22ee05d4033817c00e6c82b6661664db5d2275a67b8f844
+2026-12-22 08:02:01,621 - INFO - Container for pytest-dev__pytest-7168 started: b6b7b94d3183225ce22ee05d4033817c00e6c82b6661664db5d2275a67b8f844
+2026-12-22 08:02:01,741 - INFO - Git diff before:
+
+2026-12-22 08:02:01,741 - INFO - Eval script for pytest-dev__pytest-7168 written to eval.sh, now applying to container...
+2026-12-22 08:02:04,878 - INFO - Test output for pytest-dev__pytest-7168 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pytest-dev__pytest-7168/test_output.txt
+2026-12-22 08:02:04,936 - INFO - Git diff after:
+diff --git a/src/_pytest/_io/saferepr.py b/src/_pytest/_io/saferepr.py
+index 23af4d0bb..47a00de60 100644
+--- a/src/_pytest/_io/saferepr.py
++++ b/src/_pytest/_io/saferepr.py
+@@ -20,7 +20,7 @@ def _format_repr_exception(exc: BaseException, obj: Any) -> str:
+     except BaseException as exc:
+         exc_info = "unpresentable exception ({})".format(_try_repr_or_str(exc))
+     return "<[{} raised in repr()] {} object at 0x{:x}>".format(
+-        exc_info, obj.__class__.__name__, id(obj)
++        exc_info, type(obj).__name__, id(obj)
+     )
+2026-12-22 08:02:04,936 - INFO - Git diff changed after running eval script
+2026-12-22 08:02:04,936 - INFO - Attempting to stop container exec.eval.x86_64.bfa0b4daea744b5aaefba0.e5c37915ba0feb81b13141.140142208436224...
+2026-12-22 08:02:20,061 - INFO - Attempting to remove container exec.eval.x86_64.bfa0b4daea744b5aaefba0.e5c37915ba0feb81b13141.140142208436224...
+2026-12-22 08:02:20,082 - INFO - Container exec.eval.x86_64.bfa0b4daea744b5aaefba0.e5c37915ba0feb81b13141.140142208436224 removed.
+2026-12-22 08:02:20,082 - WARNING - End of eval at 1797926540.0824902

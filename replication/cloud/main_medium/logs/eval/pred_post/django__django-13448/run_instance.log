@@ -1,0 +1,44 @@
+2026-12-22 02:46:28,348 - WARNING - Starting evaluation at 1797907588.3482995
+2026-12-22 02:46:28,505 - INFO - Creating container for django__django-13448...
+2026-12-22 02:46:28,535 - INFO - Container for django__django-13448 created: 700c798e1005909ca52731b6c6611fbc1eeb8242201fd3b25adc599f132e4c08
+2026-12-22 02:46:28,632 - INFO - Container for django__django-13448 started: 700c798e1005909ca52731b6c6611fbc1eeb8242201fd3b25adc599f132e4c08
+2026-12-22 02:46:29,319 - INFO - Git diff before:
+
+2026-12-22 02:46:29,320 - INFO - Eval script for django__django-13448 written to eval.sh, now applying to container...
+2026-12-22 02:46:34,252 - INFO - Test output for django__django-13448 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-13448/test_output.txt
+2026-12-22 02:46:34,335 - INFO - Git diff after:
+diff --git a/django/db/backends/base/creation.py b/django/db/backends/base/creation.py
+index 503f7f56fd..48a4a6994e 100644
+--- a/django/db/backends/base/creation.py
++++ b/django/db/backends/base/creation.py
+@@ -58,7 +58,14 @@ class BaseDatabaseCreation:
+         settings.DATABASES[self.connection.alias]["NAME"] = test_database_name
+         self.connection.settings_dict["NAME"] = test_database_name
+ 
+-        if self.connection.settings_dict['TEST']['MIGRATE']:
++        try:
++            if self.connection.settings_dict['TEST']['MIGRATE'] is False:
++                # Disable migrations for all apps.
++                old_migration_modules = settings.MIGRATION_MODULES
++                settings.MIGRATION_MODULES = {
++                    app.label: None
++                    for app in apps.get_app_configs()
++                }
+             # We report migrate messages at one level lower than that
+             # requested. This ensures we don't get flooded with messages during
+             # testing (unless you really ask to be flooded).
+@@ -69,6 +76,9 @@ class BaseDatabaseCreation:
+                 database=self.connection.alias,
+                 run_syncdb=True,
+             )
++        finally:
++            if self.connection.settings_dict['TEST']['MIGRATE'] is False:
++                settings.MIGRATION_MODULES = old_migration_modules
+ 
+         # We then serialize the current state of the database into a string
+         # and store it on the connection. This slightly horrific process is so people
+2026-12-22 02:46:34,335 - INFO - Git diff changed after running eval script
+2026-12-22 02:46:34,335 - INFO - Attempting to stop container exec.eval.x86_64.f904a9d2e0f61fc0d70077.30ac28e638b67f9090350d.140142208083264...
+2026-12-22 02:46:49,487 - INFO - Attempting to remove container exec.eval.x86_64.f904a9d2e0f61fc0d70077.30ac28e638b67f9090350d.140142208083264...
+2026-12-22 02:46:49,554 - INFO - Container exec.eval.x86_64.f904a9d2e0f61fc0d70077.30ac28e638b67f9090350d.140142208083264 removed.
+2026-12-22 02:46:49,554 - WARNING - End of eval at 1797907609.5543613

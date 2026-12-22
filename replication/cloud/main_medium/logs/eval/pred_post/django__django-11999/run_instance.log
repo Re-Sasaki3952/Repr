@@ -1,0 +1,41 @@
+2026-12-22 01:45:46,886 - WARNING - Starting evaluation at 1797903946.886055
+2026-12-22 01:45:47,020 - INFO - Creating container for django__django-11999...
+2026-12-22 01:45:47,040 - INFO - Container for django__django-11999 created: 2cbd3592c114dc888694d38a51c6f1af49c1cb9ecdd354864a3c93c7eee5b5db
+2026-12-22 01:45:47,141 - INFO - Container for django__django-11999 started: 2cbd3592c114dc888694d38a51c6f1af49c1cb9ecdd354864a3c93c7eee5b5db
+2026-12-22 01:45:47,652 - INFO - Git diff before:
+
+2026-12-22 01:45:47,652 - INFO - Eval script for django__django-11999 written to eval.sh, now applying to container...
+2026-12-22 01:45:51,791 - INFO - Test output for django__django-11999 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-11999/test_output.txt
+2026-12-22 01:45:51,852 - INFO - Git diff after:
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index ee45bb941e..fe550169bd 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -763,8 +763,12 @@ class Field(RegisterLookupMixin):
+             if not getattr(cls, self.attname, None):
+                 setattr(cls, self.attname, self.descriptor_class(self))
+         if self.choices is not None:
+-            setattr(cls, 'get_%s_display' % self.name,
+-                    partialmethod(cls._get_FIELD_display, field=self))
++            if not hasattr(cls, 'get_%s_display' % self.name):
++                setattr(
++                    cls,
++                    'get_%s_display' % self.name,
++                    partialmethod(cls._get_FIELD_display, field=self),
++                )
+ 
+     def get_filter_kwargs_for_object(self, obj):
+         """
+2026-12-22 01:45:51,852 - INFO - Git diff changed after running eval script
+2026-12-22 01:45:51,852 - INFO - Attempting to stop container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.f0188e3b8c1ac7e384d01c.140674483846704...
+2026-12-22 01:46:06,979 - INFO - Attempting to remove container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.f0188e3b8c1ac7e384d01c.140674483846704...
+2026-12-22 01:46:07,018 - INFO - Container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.f0188e3b8c1ac7e384d01c.140674483846704 removed.
+2026-12-22 01:46:07,019 - WARNING - End of eval at 1797903967.0190282
+2026-12-22 02:35:41,742 - WARNING - Starting evaluation at 1797906941.7428825
+2026-12-22 02:35:41,790 - WARNING - Starting evaluation at 1797906941.7905447
+2026-12-22 02:35:41,800 - WARNING - Starting evaluation at 1797906941.8008518
+2026-12-22 02:35:41,813 - WARNING - Starting evaluation at 1797906941.8134367
+2026-12-22 02:35:41,821 - WARNING - Starting evaluation at 1797906941.8216197
+2026-12-22 09:46:22,686 - INFO - Grading answer for django__django-11999...
+2026-12-22 09:46:22,692 - INFO - report: {'django__django-11999': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 1.0, 'coverage_gold': 1.0, 'coverage_base': 1.0, 'coverage_delta_pred': 0.42857142857142855, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_repro_agent_django__django-11999 (unittest.loader._FailedTest)']}, 'tests_pred': {'FAIL_TO_PASS': ['test_custom_get_field_display_method_is_not_overridden (test_repro_agent_django__django-11999.GetFieldDisplayOverrideTests)'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_overriding_FIELD_display (model_fields.tests.GetFieldDisplayTests)'], 'PASS_TO_PASS': ['test_get_choices (model_fields.tests.GetChoicesLimitChoicesToTests)', 'test_lazy_strings_not_evaluated (model_fields.tests.GetChoicesTests)', 'test_field_instance_is_picklable (model_fields.tests.BasicFieldTests)', 'test_field_repr_nested (model_fields.tests.BasicFieldTests)', 'test_empty_choices (model_fields.tests.GetChoicesTests)', 'test_blank_in_grouped_choices (model_fields.tests.GetChoicesTests)', 'test_empty_iterator_choices (model_fields.tests.GetFieldDisplayTests)', 'test_choices_form_class (model_fields.tests.BasicFieldTests)', 'test_field_verbose_name (model_fields.tests.BasicFieldTests)', 'test_check (model_fields.tests.ChoicesTests)', 'test_flatchoices (model_fields.tests.ChoicesTests)', 'test_invalid_choice (model_fields.tests.ChoicesTests)', 'test_show_hidden_initial (model_fields.tests.BasicFieldTests)', 'test_get_FIELD_display_translated (model_fields.tests.GetFieldDisplayTests)', 'test_formfield_disabled (model_fields.tests.BasicFieldTests)', 'test_get_choices (model_fields.tests.GetChoicesOrderingTests)', 'test_get_choices_default_ordering (model_fields.tests.GetChoicesOrderingTests)', 'test_deconstruct_nested_field (model_fields.tests.BasicFieldTests)', 'test_get_choices_reverse_related_field (model_fields.tests.GetChoicesLimitChoicesToTests)', 'test_field_name (model_fields.tests.BasicFieldTests)', 'test_choices_and_field_display (model_fields.tests.GetFieldDisplayTests)', 'test_field_str (model_fields.tests.BasicFieldTests)', 'test_field_ordering (model_fields.tests.BasicFieldTests)', 'test_iterator_choices (model_fields.tests.GetFieldDisplayTests)', 'test_get_choices_reverse_related_field_default_ordering (model_fields.tests.GetChoicesOrderingTests)', 'test_choices (model_fields.tests.ChoicesTests)', 'test_formfield (model_fields.tests.ChoicesTests)', 'test_blank_in_choices (model_fields.tests.GetChoicesTests)', 'test_get_choices_reverse_related_field (model_fields.tests.GetChoicesOrderingTests)', 'test_field_repr (model_fields.tests.BasicFieldTests)'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for django__django-11999: resolved: True

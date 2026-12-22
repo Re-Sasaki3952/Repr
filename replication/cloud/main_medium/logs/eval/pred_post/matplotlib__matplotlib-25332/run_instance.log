@@ -1,0 +1,37 @@
+2026-12-22 06:21:04,937 - WARNING - Starting evaluation at 1797920464.937531
+2026-12-22 06:21:05,100 - INFO - Creating container for matplotlib__matplotlib-25332...
+2026-12-22 06:21:05,120 - INFO - Container for matplotlib__matplotlib-25332 created: 0a79b8d483af79d3b7e24c8e6235b3b453b6495049c938535f624d8fec4fc3e5
+2026-12-22 06:21:05,212 - INFO - Container for matplotlib__matplotlib-25332 started: 0a79b8d483af79d3b7e24c8e6235b3b453b6495049c938535f624d8fec4fc3e5
+2026-12-22 06:21:06,083 - INFO - Git diff before:
+
+2026-12-22 06:21:06,083 - INFO - Eval script for matplotlib__matplotlib-25332 written to eval.sh, now applying to container...
+2026-12-22 06:21:58,905 - INFO - Test output for matplotlib__matplotlib-25332 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-25332/test_output.txt
+2026-12-22 06:21:58,977 - INFO - Git diff after:
+diff --git a/lib/matplotlib/cbook.py b/lib/matplotlib/cbook.py
+index c9699b2e21..1a64331e20 100644
+--- a/lib/matplotlib/cbook.py
++++ b/lib/matplotlib/cbook.py
+@@ -788,6 +788,19 @@ class Grouper:
+     def __init__(self, init=()):
+         self._mapping = {weakref.ref(x): [weakref.ref(x)] for x in init}
+ 
++    def __getstate__(self):
++        return {
++            **vars(self),
++            # Convert weak refs to strong ones.
++            "_mapping": {k(): [v() for v in vs] for k, vs in self._mapping.items()},
++        }
++
++    def __setstate__(self, state):
++        vars(self).update(state)
++        # Convert strong refs to weak ones.
++        self._mapping = {weakref.ref(k): [*map(weakref.ref, vs)]
++                         for k, vs in self._mapping.items()}
++
+     def __contains__(self, item):
+         return weakref.ref(item) in self._mapping
+2026-12-22 06:21:58,977 - INFO - Git diff changed after running eval script
+2026-12-22 06:21:58,977 - INFO - Attempting to stop container exec.eval.x86_64.45d329a5421c635267e2be.c8bfd9fb5e1821594b276a.140142208107056...
+2026-12-22 06:22:14,119 - INFO - Attempting to remove container exec.eval.x86_64.45d329a5421c635267e2be.c8bfd9fb5e1821594b276a.140142208107056...
+2026-12-22 06:22:14,151 - INFO - Container exec.eval.x86_64.45d329a5421c635267e2be.c8bfd9fb5e1821594b276a.140142208107056 removed.
+2026-12-22 06:22:14,151 - WARNING - End of eval at 1797920534.1517165

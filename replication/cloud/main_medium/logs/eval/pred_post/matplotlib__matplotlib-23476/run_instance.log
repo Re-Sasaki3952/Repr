@@ -1,0 +1,27 @@
+2026-12-22 05:07:16,702 - WARNING - Starting evaluation at 1797916036.7028682
+2026-12-22 05:07:16,889 - INFO - Creating container for matplotlib__matplotlib-23476...
+2026-12-22 05:07:16,912 - INFO - Container for matplotlib__matplotlib-23476 created: cb3fa032fce286f46ee67fad3b31d7b21884bc4ae9e2d1549de1f04370bf66b9
+2026-12-22 05:07:17,023 - INFO - Container for matplotlib__matplotlib-23476 started: cb3fa032fce286f46ee67fad3b31d7b21884bc4ae9e2d1549de1f04370bf66b9
+2026-12-22 05:07:17,889 - INFO - Git diff before:
+
+2026-12-22 05:07:17,889 - INFO - Eval script for matplotlib__matplotlib-23476 written to eval.sh, now applying to container...
+2026-12-22 05:08:05,295 - INFO - Test output for matplotlib__matplotlib-23476 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-23476/test_output.txt
+2026-12-22 05:08:05,358 - INFO - Git diff after:
+diff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py
+index c55864243a..6516816ed6 100644
+--- a/lib/matplotlib/figure.py
++++ b/lib/matplotlib/figure.py
+@@ -3023,6 +3023,9 @@ class Figure(FigureBase):
+         # Set cached renderer to None -- it can't be pickled.
+         state["_cachedRenderer"] = None
+ 
++        # discard any changes to the dpi due to pixel ratio changes
++        state["_dpi"] = state.get('_original_dpi', state['_dpi'])
++
+         # add version information to the state
+         state['__mpl_version__'] = mpl.__version__
+2026-12-22 05:08:05,358 - INFO - Git diff changed after running eval script
+2026-12-22 05:08:05,358 - INFO - Attempting to stop container exec.eval.x86_64.5d1bd3cec2f8291fa72ed0.04efd27105d76427e0bd36.140142208110896...
+2026-12-22 05:08:20,620 - INFO - Attempting to remove container exec.eval.x86_64.5d1bd3cec2f8291fa72ed0.04efd27105d76427e0bd36.140142208110896...
+2026-12-22 05:08:20,656 - INFO - Container exec.eval.x86_64.5d1bd3cec2f8291fa72ed0.04efd27105d76427e0bd36.140142208110896 removed.
+2026-12-22 05:08:20,656 - WARNING - End of eval at 1797916100.6564407

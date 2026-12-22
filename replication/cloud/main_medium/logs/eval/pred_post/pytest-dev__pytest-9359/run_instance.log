@@ -1,0 +1,30 @@
+2026-12-22 08:10:27,793 - WARNING - Starting evaluation at 1797927027.7934687
+2026-12-22 08:10:27,932 - INFO - Creating container for pytest-dev__pytest-9359...
+2026-12-22 08:10:27,951 - INFO - Container for pytest-dev__pytest-9359 created: a034c34df8611b4de91bcfa9b17078139891e80c5e8c44a0a4b4d6e633a13ede
+2026-12-22 08:10:28,040 - INFO - Container for pytest-dev__pytest-9359 started: a034c34df8611b4de91bcfa9b17078139891e80c5e8c44a0a4b4d6e633a13ede
+2026-12-22 08:10:28,160 - INFO - Git diff before:
+
+2026-12-22 08:10:28,160 - INFO - Eval script for pytest-dev__pytest-9359 written to eval.sh, now applying to container...
+2026-12-22 08:10:30,769 - INFO - Test output for pytest-dev__pytest-9359 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pytest-dev__pytest-9359/test_output.txt
+2026-12-22 08:10:30,817 - INFO - Git diff after:
+diff --git a/src/_pytest/_code/source.py b/src/_pytest/_code/source.py
+index 6f54057c0..208cfb800 100644
+--- a/src/_pytest/_code/source.py
++++ b/src/_pytest/_code/source.py
+@@ -149,6 +149,11 @@ def get_statement_startend2(lineno: int, node: ast.AST) -> Tuple[int, Optional[i
+     values: List[int] = []
+     for x in ast.walk(node):
+         if isinstance(x, (ast.stmt, ast.ExceptHandler)):
++            # Before Python 3.8, the lineno of a decorated class or function pointed at the decorator.
++            # Since Python 3.8, the lineno points to the class/def, so need to include the decorators.
++            if isinstance(x, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
++                for d in x.decorator_list:
++                    values.append(d.lineno - 1)
+             values.append(x.lineno - 1)
+             for name in ("finalbody", "orelse"):
+                 val: Optional[List[ast.stmt]] = getattr(x, name, None)
+2026-12-22 08:10:30,817 - INFO - Git diff changed after running eval script
+2026-12-22 08:10:30,818 - INFO - Attempting to stop container exec.eval.x86_64.f4028624418b912e4444d5.feb0285c3695c0ac69be21.140142208436944...
+2026-12-22 08:10:46,111 - INFO - Attempting to remove container exec.eval.x86_64.f4028624418b912e4444d5.feb0285c3695c0ac69be21.140142208436944...
+2026-12-22 08:10:46,130 - INFO - Container exec.eval.x86_64.f4028624418b912e4444d5.feb0285c3695c0ac69be21.140142208436944 removed.
+2026-12-22 08:10:46,130 - WARNING - End of eval at 1797927046.1307895

@@ -1,0 +1,34 @@
+2026-12-22 01:27:10,650 - WARNING - Starting evaluation at 1797902830.6502695
+2026-12-22 01:27:10,787 - INFO - Creating container for django__django-11179...
+2026-12-22 01:27:10,805 - INFO - Container for django__django-11179 created: 23fea0d14717c9e7de5f1b17670554faf69e9362540fa40412b397bd8677cbbe
+2026-12-22 01:27:10,910 - INFO - Container for django__django-11179 started: 23fea0d14717c9e7de5f1b17670554faf69e9362540fa40412b397bd8677cbbe
+2026-12-22 01:27:11,408 - INFO - Git diff before:
+
+2026-12-22 01:27:11,409 - INFO - Eval script for django__django-11179 written to eval.sh, now applying to container...
+2026-12-22 01:27:17,148 - INFO - Test output for django__django-11179 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-11179/test_output.txt
+2026-12-22 01:27:17,216 - INFO - Git diff after:
+diff --git a/django/db/models/deletion.py b/django/db/models/deletion.py
+index 92fe4affb9..3a462f1c4c 100644
+--- a/django/db/models/deletion.py
++++ b/django/db/models/deletion.py
+@@ -277,6 +277,7 @@ class Collector:
+             if self.can_fast_delete(instance):
+                 with transaction.mark_for_rollback_on_error():
+                     count = sql.DeleteQuery(model).delete_batch([instance.pk], self.using)
++                setattr(instance, model._meta.pk.attname, None)
+                 return count, {model._meta.label: count}
+ 
+         with transaction.atomic(using=self.using, savepoint=False):
+2026-12-22 01:27:17,216 - INFO - Git diff changed after running eval script
+2026-12-22 01:27:17,216 - INFO - Attempting to stop container exec.eval.x86_64.ee2ad6945f237e9160354f.e82c5018e95ecf046149b3.140674483845984...
+2026-12-22 01:27:32,353 - INFO - Attempting to remove container exec.eval.x86_64.ee2ad6945f237e9160354f.e82c5018e95ecf046149b3.140674483845984...
+2026-12-22 01:27:32,397 - INFO - Container exec.eval.x86_64.ee2ad6945f237e9160354f.e82c5018e95ecf046149b3.140674483845984 removed.
+2026-12-22 01:27:32,397 - WARNING - End of eval at 1797902852.3979766
+2026-12-22 02:35:40,636 - WARNING - Starting evaluation at 1797906940.6361704
+2026-12-22 02:35:40,644 - WARNING - Starting evaluation at 1797906940.644927
+2026-12-22 02:35:40,652 - WARNING - Starting evaluation at 1797906940.65219
+2026-12-22 02:35:40,662 - WARNING - Starting evaluation at 1797906940.6627514
+2026-12-22 02:35:40,672 - WARNING - Starting evaluation at 1797906940.6727018
+2026-12-22 09:46:22,584 - INFO - Grading answer for django__django-11179...
+2026-12-22 09:46:22,588 - INFO - report: {'django__django-11179': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 1.0, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 1.0, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_repro_agent_django__django-11179 (unittest.loader._FailedTest)']}, 'tests_pred': {'FAIL_TO_PASS': ['test_delete_clears_pk_for_fast_deleted_instance (test_repro_agent_django__django-11179.FastDeletePKClearingRegressionTests)'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_fast_delete_joined_qs (delete.tests.FastDeleteTests)', 'test_fast_delete_instance_set_pk_none (delete.tests.FastDeleteTests)'], 'PASS_TO_PASS': ['test_large_delete_related (delete.tests.DeletionTests)', 'test_bulk (delete.tests.DeletionTests)', 'test_can_defer_constraint_checks (delete.tests.DeletionTests)', 'test_cascade_from_child (delete.tests.OnDeleteTests)', 'test_do_nothing_qscount (delete.tests.OnDeleteTests)', 'test_large_delete (delete.tests.DeletionTests)', 'test_model_delete_returns_num_rows (delete.tests.DeletionTests)', 'test_fast_delete_qs (delete.tests.FastDeleteTests)', 'test_setnull_from_parent (delete.tests.OnDeleteTests)', 'test_fast_delete_fk (delete.tests.FastDeleteTests)', 'test_cascade (delete.tests.OnDeleteTests)', 'test_instance_update (delete.tests.DeletionTests)', 'test_o2o_setnull (delete.tests.OnDeleteTests)', 'test_fast_delete_revm2m (delete.tests.FastDeleteTests)', 'test_setdefault (delete.tests.OnDeleteTests)', 'test_m2m (delete.tests.DeletionTests)', 'test_setnull_from_child (delete.tests.OnDeleteTests)', 'test_auto_nullable (delete.tests.OnDeleteTests)', 'test_deletion_order (delete.tests.DeletionTests)', 'test_setnull (delete.tests.OnDeleteTests)', 'test_delete_with_keeping_parents_relationships (delete.tests.DeletionTests)', 'test_queryset_delete_returns_num_rows (delete.tests.DeletionTests)', 'test_fast_delete_large_batch (delete.tests.FastDeleteTests)', 'test_fast_delete_m2m (delete.tests.FastDeleteTests)', 'test_delete_with_keeping_parents (delete.tests.DeletionTests)', 'test_fast_delete_empty_no_update_can_self_select (delete.tests.FastDeleteTests)', 'test_hidden_related (delete.tests.DeletionTests)', 'test_proxied_model_duplicate_queries (delete.tests.DeletionTests)', 'test_fast_delete_inheritance (delete.tests.FastDeleteTests)', 'test_cascade_nullable (delete.tests.OnDeleteTests)', 'test_setdefault_none (delete.tests.OnDeleteTests)', 'test_inheritance_cascade_down (delete.tests.OnDeleteTests)', 'test_protect (delete.tests.OnDeleteTests)', 'test_inheritance_cascade_up (delete.tests.OnDeleteTests)', 'test_auto (delete.tests.OnDeleteTests)', 'test_setvalue (delete.tests.OnDeleteTests)', 'test_cascade_from_parent (delete.tests.OnDeleteTests)', 'test_do_nothing (delete.tests.OnDeleteTests)', 'test_relational_post_delete_signals_happen_before_parent_object (delete.tests.DeletionTests)'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_cannot_defer_constraint_checks (delete.tests.DeletionTests)']}}}
+Result for django__django-11179: resolved: True

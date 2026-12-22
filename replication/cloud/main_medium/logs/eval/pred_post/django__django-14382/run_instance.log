@@ -1,0 +1,30 @@
+2026-12-22 03:09:18,836 - WARNING - Starting evaluation at 1797908958.8360739
+2026-12-22 03:09:19,024 - INFO - Creating container for django__django-14382...
+2026-12-22 03:09:19,048 - INFO - Container for django__django-14382 created: 79419d302d4b6c69e7ce6c710ad690d2ed2da7bb064319cf2ecbb8dd837e9cf4
+2026-12-22 03:09:19,160 - INFO - Container for django__django-14382 started: 79419d302d4b6c69e7ce6c710ad690d2ed2da7bb064319cf2ecbb8dd837e9cf4
+2026-12-22 03:09:19,704 - INFO - Git diff before:
+
+2026-12-22 03:09:19,704 - INFO - Eval script for django__django-14382 written to eval.sh, now applying to container...
+2026-12-22 03:09:23,955 - INFO - Test output for django__django-14382 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14382/test_output.txt
+2026-12-22 03:09:24,040 - INFO - Git diff after:
+diff --git a/django/core/management/templates.py b/django/core/management/templates.py
+index 8dc6068286..8607ca8542 100644
+--- a/django/core/management/templates.py
++++ b/django/core/management/templates.py
+@@ -73,9 +73,9 @@ class TemplateCommand(BaseCommand):
+             except OSError as e:
+                 raise CommandError(e)
+         else:
+-            if app_or_project == 'app':
+-                self.validate_name(os.path.basename(target), 'directory')
+             top_dir = os.path.abspath(os.path.expanduser(target))
++            if app_or_project == 'app':
++                self.validate_name(os.path.basename(top_dir), 'directory')
+             if not os.path.exists(top_dir):
+                 raise CommandError("Destination directory '%s' does not "
+                                    "exist, please create it first." % top_dir)
+2026-12-22 03:09:24,041 - INFO - Git diff changed after running eval script
+2026-12-22 03:09:24,041 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.0422f17e63d9b3c50c8d5c.140142209647488...
+2026-12-22 03:09:39,189 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.0422f17e63d9b3c50c8d5c.140142209647488...
+2026-12-22 03:09:39,232 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.0422f17e63d9b3c50c8d5c.140142209647488 removed.
+2026-12-22 03:09:39,232 - WARNING - End of eval at 1797908979.232318

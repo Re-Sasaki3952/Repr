@@ -1,0 +1,27 @@
+2026-12-22 03:13:35,985 - WARNING - Starting evaluation at 1797909215.9850624
+2026-12-22 03:13:36,153 - INFO - Creating container for django__django-14534...
+2026-12-22 03:13:36,174 - INFO - Container for django__django-14534 created: 0fc72da122cc5032ffcc3d8aedb94becb4474c2b335032fe51ae2dadbc4002e5
+2026-12-22 03:13:36,287 - INFO - Container for django__django-14534 started: 0fc72da122cc5032ffcc3d8aedb94becb4474c2b335032fe51ae2dadbc4002e5
+2026-12-22 03:13:37,037 - INFO - Git diff before:
+
+2026-12-22 03:13:37,038 - INFO - Eval script for django__django-14534 written to eval.sh, now applying to container...
+2026-12-22 03:13:41,481 - INFO - Test output for django__django-14534 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14534/test_output.txt
+2026-12-22 03:13:41,551 - INFO - Git diff after:
+diff --git a/django/forms/boundfield.py b/django/forms/boundfield.py
+index 2ff8b0ee26..a061f15f87 100644
+--- a/django/forms/boundfield.py
++++ b/django/forms/boundfield.py
+@@ -277,7 +277,7 @@ class BoundWidget:
+ 
+     @property
+     def id_for_label(self):
+-        return 'id_%s_%s' % (self.data['name'], self.data['index'])
++        return self.data['attrs'].get('id')
+ 
+     @property
+     def choice_label(self):
+2026-12-22 03:13:41,551 - INFO - Git diff changed after running eval script
+2026-12-22 03:13:41,551 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.1adce44ecac470a4349ac0.140142209659296...
+2026-12-22 03:13:56,728 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.1adce44ecac470a4349ac0.140142209659296...
+2026-12-22 03:13:56,762 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.1adce44ecac470a4349ac0.140142209659296 removed.
+2026-12-22 03:13:56,762 - WARNING - End of eval at 1797909236.7622516

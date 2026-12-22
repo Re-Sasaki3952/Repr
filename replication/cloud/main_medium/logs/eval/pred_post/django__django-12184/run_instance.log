@@ -1,0 +1,36 @@
+2026-12-22 01:51:16,747 - WARNING - Starting evaluation at 1797904276.74795
+2026-12-22 01:51:16,884 - INFO - Creating container for django__django-12184...
+2026-12-22 01:51:16,901 - INFO - Container for django__django-12184 created: bed9af797912d150d016186d9a6ab0f8bde88395b1ee8e306c403dac536669a4
+2026-12-22 01:51:17,001 - INFO - Container for django__django-12184 started: bed9af797912d150d016186d9a6ab0f8bde88395b1ee8e306c403dac536669a4
+2026-12-22 01:51:17,481 - INFO - Git diff before:
+
+2026-12-22 01:51:17,481 - INFO - Eval script for django__django-12184 written to eval.sh, now applying to container...
+2026-12-22 01:51:21,674 - INFO - Test output for django__django-12184 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-12184/test_output.txt
+2026-12-22 01:51:21,733 - INFO - Git diff after:
+diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py
+index 2d4610aac4..120e0396af 100644
+--- a/django/urls/resolvers.py
++++ b/django/urls/resolvers.py
+@@ -158,8 +158,9 @@ class RegexPattern(CheckURLMixin):
+             # If there are any named groups, use those as kwargs, ignoring
+             # non-named groups. Otherwise, pass all non-named arguments as
+             # positional arguments.
+-            kwargs = {k: v for k, v in match.groupdict().items() if v is not None}
++            kwargs = match.groupdict()
+             args = () if kwargs else match.groups()
++            kwargs = {k: v for k, v in kwargs.items() if v is not None}
+             return path[match.end():], args, kwargs
+         return None
+2026-12-22 01:51:21,733 - INFO - Git diff changed after running eval script
+2026-12-22 01:51:21,733 - INFO - Attempting to stop container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.9cd6e3c5cfa110e1712cc8.140674483844400...
+2026-12-22 01:51:36,936 - INFO - Attempting to remove container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.9cd6e3c5cfa110e1712cc8.140674483844400...
+2026-12-22 01:51:36,989 - INFO - Container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.9cd6e3c5cfa110e1712cc8.140674483844400 removed.
+2026-12-22 01:51:36,989 - WARNING - End of eval at 1797904296.9892855
+2026-12-22 02:35:41,910 - WARNING - Starting evaluation at 1797906941.910017
+2026-12-22 02:35:41,918 - WARNING - Starting evaluation at 1797906941.918553
+2026-12-22 02:35:42,060 - WARNING - Starting evaluation at 1797906942.0600958
+2026-12-22 02:35:42,068 - WARNING - Starting evaluation at 1797906942.0682843
+2026-12-22 02:35:42,078 - WARNING - Starting evaluation at 1797906942.0785744
+2026-12-22 09:46:22,701 - INFO - Grading answer for django__django-12184...
+2026-12-22 09:46:22,706 - INFO - report: {'django__django-12184': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 1.0, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 1.0, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_repro_agent_django__django-12184 (unittest.loader._FailedTest)']}, 'tests_pred': {'FAIL_TO_PASS': ['test_optional_named_url_param_uses_default_when_missing (test_repro_agent_django__django-12184.OptionalNamedURLParamTests)'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_re_path_with_optional_parameter (urlpatterns.tests.SimplifiedURLTests)', 'test_re_path_with_missing_optional_parameter (urlpatterns.tests.SimplifiedURLTests)'], 'PASS_TO_PASS': ['test_path_lookup_with_multiple_parameters (urlpatterns.tests.SimplifiedURLTests)', 'test_resolve_value_error_means_no_match (urlpatterns.tests.ConversionExceptionTests)', 'test_reverse_value_error_propagates (urlpatterns.tests.ConversionExceptionTests)', 'test_non_identifier_parameter_name_causes_exception (urlpatterns.tests.ParameterRestrictionTests)', 'test_path_reverse_without_parameter (urlpatterns.tests.SimplifiedURLTests)', 'test_allows_non_ascii_but_valid_identifiers (urlpatterns.tests.ParameterRestrictionTests)', 'test_converter_resolve (urlpatterns.tests.SimplifiedURLTests)', 'test_space_in_route (urlpatterns.tests.SimplifiedURLTests)', 'test_converter_reverse_with_second_layer_instance_namespace (urlpatterns.tests.SimplifiedURLTests)', 'test_matching_urls (urlpatterns.tests.ConverterTests)', 'test_path_lookup_with_typed_parameters (urlpatterns.tests.SimplifiedURLTests)', 'test_resolve_type_error_propagates (urlpatterns.tests.ConversionExceptionTests)', 'test_path_lookup_with_inclusion (urlpatterns.tests.SimplifiedURLTests)', 'test_path_lookup_with_empty_string_inclusion (urlpatterns.tests.SimplifiedURLTests)', 'test_nonmatching_urls (urlpatterns.tests.ConverterTests)', 'test_path_lookup_with_double_inclusion (urlpatterns.tests.SimplifiedURLTests)', 'test_path_lookup_without_parameters (urlpatterns.tests.SimplifiedURLTests)', 'test_path_inclusion_is_reversible (urlpatterns.tests.SimplifiedURLTests)', 'test_two_variable_at_start_of_path_pattern (urlpatterns.tests.SimplifiedURLTests)', 'test_path_inclusion_is_matchable (urlpatterns.tests.SimplifiedURLTests)', 'test_path_reverse_with_parameter (urlpatterns.tests.SimplifiedURLTests)', 'test_re_path (urlpatterns.tests.SimplifiedURLTests)', 'test_invalid_converter (urlpatterns.tests.SimplifiedURLTests)', 'test_converter_reverse (urlpatterns.tests.SimplifiedURLTests)'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for django__django-12184: resolved: True

@@ -1,0 +1,49 @@
+2026-12-22 09:50:08,616 - WARNING - Starting evaluation at 1797933008.616122
+2026-12-22 09:50:08,809 - INFO - Creating container for django__django-14752...
+2026-12-22 09:50:08,838 - INFO - Container for django__django-14752 created: e51a5c77d7d218599217c9d9dcfae070f0c98ab681c059e6d2224b48e183f727
+2026-12-22 09:50:08,941 - INFO - Container for django__django-14752 started: e51a5c77d7d218599217c9d9dcfae070f0c98ab681c059e6d2224b48e183f727
+2026-12-22 09:50:09,523 - INFO - Git diff before:
+
+2026-12-22 09:50:09,523 - INFO - Eval script for django__django-14752 written to eval.sh, now applying to container...
+2026-12-22 09:50:14,695 - INFO - Test output for django__django-14752 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14752/test_output.txt
+2026-12-22 09:50:14,770 - INFO - Git diff after:
+diff --git a/django/contrib/admin/views/autocomplete.py b/django/contrib/admin/views/autocomplete.py
+index 3903e4c98c..26aff083b6 100644
+--- a/django/contrib/admin/views/autocomplete.py
++++ b/django/contrib/admin/views/autocomplete.py
+@@ -11,7 +11,8 @@ class AutocompleteJsonView(BaseListView):
+ 
+     def get(self, request, *args, **kwargs):
+         """
+-        Return a JsonResponse with search results of the form:
++        Return a JsonResponse with search results as defined in
++        serialize_result(), by default:
+         {
+             results: [{id: "123" text: "foo"}],
+             pagination: {more: true}
+@@ -26,12 +27,19 @@ class AutocompleteJsonView(BaseListView):
+         context = self.get_context_data()
+         return JsonResponse({
+             'results': [
+-                {'id': str(getattr(obj, to_field_name)), 'text': str(obj)}
++                self.serialize_result(obj, to_field_name)
+                 for obj in context['object_list']
+             ],
+             'pagination': {'more': context['page_obj'].has_next()},
+         })
+ 
++    def serialize_result(self, obj, to_field_name):
++        """
++        Convert the provided model object to a dictionary that is added to the
++        results list.
++        """
++        return {'id': str(getattr(obj, to_field_name)), 'text': str(obj)}
++
+     def get_paginator(self, *args, **kwargs):
+         """Use the ModelAdmin's paginator."""
+         return self.model_admin.get_paginator(self.request, *args, **kwargs)
+2026-12-22 09:50:14,770 - INFO - Git diff changed after running eval script
+2026-12-22 09:50:14,770 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.157f5f37e8bba7e9e1212b.139741099681520...
+2026-12-22 09:50:29,973 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.157f5f37e8bba7e9e1212b.139741099681520...
+2026-12-22 09:50:30,019 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.157f5f37e8bba7e9e1212b.139741099681520 removed.
+2026-12-22 09:50:30,019 - WARNING - End of eval at 1797933030.019742

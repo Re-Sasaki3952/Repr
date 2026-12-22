@@ -1,0 +1,49 @@
+2026-12-22 08:46:11,139 - WARNING - Starting evaluation at 1797929171.1393626
+2026-12-22 08:46:11,291 - INFO - Creating container for scikit-learn__scikit-learn-13497...
+2026-12-22 08:46:11,346 - INFO - Container for scikit-learn__scikit-learn-13497 created: 377cecb72d73dc9fb110be6516a5192f5c06720836b5e510f6e6ea98d9ea32b3
+2026-12-22 08:46:11,459 - INFO - Container for scikit-learn__scikit-learn-13497 started: 377cecb72d73dc9fb110be6516a5192f5c06720836b5e510f6e6ea98d9ea32b3
+2026-12-22 08:46:11,659 - INFO - Git diff before:
+
+2026-12-22 08:46:11,660 - INFO - Eval script for scikit-learn__scikit-learn-13497 written to eval.sh, now applying to container...
+2026-12-22 08:46:14,437 - INFO - Test output for scikit-learn__scikit-learn-13497 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/scikit-learn__scikit-learn-13497/test_output.txt
+2026-12-22 08:46:14,494 - INFO - Git diff after:
+diff --git a/sklearn/feature_selection/mutual_info_.py b/sklearn/feature_selection/mutual_info_.py
+index d5d1b7fb59..2085352a23 100644
+--- a/sklearn/feature_selection/mutual_info_.py
++++ b/sklearn/feature_selection/mutual_info_.py
+@@ -10,7 +10,7 @@ from ..neighbors import NearestNeighbors
+ from ..preprocessing import scale
+ from ..utils import check_random_state
+ from ..utils.fixes import _astype_copy_false
+-from ..utils.validation import check_X_y
++from ..utils.validation import check_array, check_X_y
+ from ..utils.multiclass import check_classification_targets
+ 
+ 
+@@ -247,14 +247,16 @@ def _estimate_mi(X, y, discrete_features='auto', discrete_target=False,
+     X, y = check_X_y(X, y, accept_sparse='csc', y_numeric=not discrete_target)
+     n_samples, n_features = X.shape
+ 
+-    if discrete_features == 'auto':
+-        discrete_features = issparse(X)
+-
+-    if isinstance(discrete_features, bool):
++    if isinstance(discrete_features, (str, bool)):
++        if isinstance(discrete_features, str):
++            if discrete_features == 'auto':
++                discrete_features = issparse(X)
++            else:
++                raise ValueError("Invalid string value for discrete_features.")
+         discrete_mask = np.empty(n_features, dtype=bool)
+         discrete_mask.fill(discrete_features)
+     else:
+-        discrete_features = np.asarray(discrete_features)
++        discrete_features = check_array(discrete_features, ensure_2d=False)
+         if discrete_features.dtype != 'bool':
+             discrete_mask = np.zeros(n_features, dtype=bool)
+             discrete_mask[discrete_features] = True
+2026-12-22 08:46:14,495 - INFO - Git diff changed after running eval script
+2026-12-22 08:46:14,495 - INFO - Attempting to stop container exec.eval.x86_64.437918b9cd24690e5e9c56.4e213a9c15884ffe3dea8a.140142208438528...
+2026-12-22 08:46:29,629 - INFO - Attempting to remove container exec.eval.x86_64.437918b9cd24690e5e9c56.4e213a9c15884ffe3dea8a.140142208438528...
+2026-12-22 08:46:29,660 - INFO - Container exec.eval.x86_64.437918b9cd24690e5e9c56.4e213a9c15884ffe3dea8a.140142208438528 removed.
+2026-12-22 08:46:29,660 - WARNING - End of eval at 1797929189.6604915

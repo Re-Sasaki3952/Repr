@@ -1,0 +1,114 @@
+2026-12-22 05:47:41,570 - WARNING - Starting evaluation at 1797918461.5702784
+2026-12-22 05:47:41,702 - INFO - Creating container for matplotlib__matplotlib-24265...
+2026-12-22 05:47:41,720 - INFO - Container for matplotlib__matplotlib-24265 created: 1e6ef917d507996848edb33ef202f59a9c24ba1075e24781e4df61f4347437c5
+2026-12-22 05:47:41,799 - INFO - Container for matplotlib__matplotlib-24265 started: 1e6ef917d507996848edb33ef202f59a9c24ba1075e24781e4df61f4347437c5
+2026-12-22 05:47:42,677 - INFO - Git diff before:
+
+2026-12-22 05:47:42,677 - INFO - Eval script for matplotlib__matplotlib-24265 written to eval.sh, now applying to container...
+2026-12-22 05:48:26,514 - INFO - Test output for matplotlib__matplotlib-24265 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-24265/test_output.txt
+2026-12-22 05:48:26,580 - INFO - Git diff after:
+diff --git a/lib/matplotlib/style/core.py b/lib/matplotlib/style/core.py
+index fb0a5426e6..16d8af38f6 100644
+--- a/lib/matplotlib/style/core.py
++++ b/lib/matplotlib/style/core.py
+@@ -43,6 +43,32 @@ STYLE_BLACKLIST = {
+     'toolbar', 'timezone', 'figure.max_open_warning',
+     'figure.raise_window', 'savefig.directory', 'tk.window_focus',
+     'docstring.hardcopy', 'date.epoch'}
++_DEPRECATED_SEABORN_STYLES = {
++    s: s.replace("seaborn", "seaborn-v0_8")
++    for s in [
++        "seaborn",
++        "seaborn-bright",
++        "seaborn-colorblind",
++        "seaborn-dark",
++        "seaborn-darkgrid",
++        "seaborn-dark-palette",
++        "seaborn-deep",
++        "seaborn-muted",
++        "seaborn-notebook",
++        "seaborn-paper",
++        "seaborn-pastel",
++        "seaborn-poster",
++        "seaborn-talk",
++        "seaborn-ticks",
++        "seaborn-white",
++        "seaborn-whitegrid",
++    ]
++}
++_DEPRECATED_SEABORN_MSG = (
++    "The seaborn styles shipped by Matplotlib are deprecated since %(since)s, "
++    "as they no longer correspond to the styles shipped by seaborn. However, "
++    "they will remain available as 'seaborn-v0_8-<style>'. Alternatively, "
++    "directly use the seaborn API instead.")
+ 
+ 
+ def _remove_blacklisted_style_params(d, warn=True):
+@@ -113,31 +139,9 @@ def use(style):
+     def fix_style(s):
+         if isinstance(s, str):
+             s = style_alias.get(s, s)
+-            if s in [
+-                "seaborn",
+-                "seaborn-bright",
+-                "seaborn-colorblind",
+-                "seaborn-dark",
+-                "seaborn-darkgrid",
+-                "seaborn-dark-palette",
+-                "seaborn-deep",
+-                "seaborn-muted",
+-                "seaborn-notebook",
+-                "seaborn-paper",
+-                "seaborn-pastel",
+-                "seaborn-poster",
+-                "seaborn-talk",
+-                "seaborn-ticks",
+-                "seaborn-white",
+-                "seaborn-whitegrid",
+-            ]:
+-                _api.warn_deprecated(
+-                    "3.6", message="The seaborn styles shipped by Matplotlib "
+-                    "are deprecated since %(since)s, as they no longer "
+-                    "correspond to the styles shipped by seaborn. However, "
+-                    "they will remain available as 'seaborn-v0_8-<style>'. "
+-                    "Alternatively, directly use the seaborn API instead.")
+-                s = s.replace("seaborn", "seaborn-v0_8")
++            if s in _DEPRECATED_SEABORN_STYLES:
++                _api.warn_deprecated("3.6", message=_DEPRECATED_SEABORN_MSG)
++                s = _DEPRECATED_SEABORN_STYLES[s]
+         return s
+ 
+     for style in map(fix_style, styles):
+@@ -244,17 +248,26 @@ def update_nested_dict(main_dict, new_dict):
+     return main_dict
+ 
+ 
++class _StyleLibrary(dict):
++    def __getitem__(self, key):
++        if key in _DEPRECATED_SEABORN_STYLES:
++            _api.warn_deprecated("3.6", message=_DEPRECATED_SEABORN_MSG)
++            key = _DEPRECATED_SEABORN_STYLES[key]
++
++        return dict.__getitem__(self, key)
++
++
+ # Load style library
+ # ==================
+ _base_library = read_style_directory(BASE_LIBRARY_PATH)
+-library = None
++library = _StyleLibrary()
+ available = []
+ 
+ 
+ def reload_library():
+     """Reload the style library."""
+-    global library
+-    library = update_user_library(_base_library)
++    library.clear()
++    library.update(update_user_library(_base_library))
+     available[:] = sorted(library.keys())
+2026-12-22 05:48:26,580 - INFO - Git diff changed after running eval script
+2026-12-22 05:48:26,580 - INFO - Attempting to stop container exec.eval.x86_64.219abcdbde4f8378e57f0d.5375541cd907e968ada68c.140142208109600...
+2026-12-22 05:48:41,909 - INFO - Attempting to remove container exec.eval.x86_64.219abcdbde4f8378e57f0d.5375541cd907e968ada68c.140142208109600...
+2026-12-22 05:48:41,934 - INFO - Container exec.eval.x86_64.219abcdbde4f8378e57f0d.5375541cd907e968ada68c.140142208109600 removed.
+2026-12-22 05:48:41,934 - WARNING - End of eval at 1797918521.9348211

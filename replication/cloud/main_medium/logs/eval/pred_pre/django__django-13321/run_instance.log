@@ -1,0 +1,44 @@
+2026-12-22 02:16:17,031 - WARNING - Starting evaluation at 1797905777.031169
+2026-12-22 02:16:37,551 - ERROR - Error in evaluating model for django__django-13321: exec.eval.x86_64.f904a9d2e0f61fc0d70077.ad9fb9a941c45cf1bc80f6:latest: failed to export layer: CreateDiff: mount callback failed on /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount3629298199: mount callback failed on /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount3538403129: failed to write compressed diff: failed to create diff tar stream: failed to copy: /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount3538403129/testbed/.git/objects/pack/pack-aae9264bfdc82f28cf7d87f312632f7639a915c5.pack: write /var/lib/docker/containerd/daemon/io.containerd.content.v1.content/ingest/278f0fa98e9e6b1876cb203f3935a9b41d52b8ec9f39675f6c2969cb77bcf044/data: no space left on device
+Check (image_build_logs/instances/exec.eval.x86_64.f904a9d2e0f61fc0d70077.ad9fb9a941c45cf1bc80f6__latest/build_image.log) for more information.
+2026-12-22 02:16:37,590 - INFO - Traceback (most recent call last):
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 259, in build_image
+    for line in response:
+                ^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 103, in docker_build_api
+    raise docker.errors.BuildError(
+docker.errors.BuildError: failed to export layer: CreateDiff: mount callback failed on /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount3629298199: mount callback failed on /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount3538403129: failed to write compressed diff: failed to create diff tar stream: failed to copy: /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount3538403129/testbed/.git/objects/pack/pack-aae9264bfdc82f28cf7d87f312632f7639a915c5.pack: write /var/lib/docker/containerd/daemon/io.containerd.content.v1.content/ingest/278f0fa98e9e6b1876cb203f3935a9b41d52b8ec9f39675f6c2969cb77bcf044/data: no space left on device
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/isenglab/reproagent/src/swtbench/run_evaluation.py", line 223, in run_eval_exec_spec
+    container = start_container(exec_spec, client, logger, build_mode=build_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 864, in start_container
+    container = build_container(exec_spec, client, logger, exec_spec.rm_image, exec_spec.force_rebuild, build_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 832, in build_container
+    build_instance_image_from_exec_spec(exec_spec, force_rebuild, build_mode)
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 707, in build_instance_image_from_exec_spec
+    build_image(
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 264, in build_image
+    raise BuildImageError(image_name, str(e), logger) from e
+src.swtbench.docker_build.BuildImageError: exec.eval.x86_64.f904a9d2e0f61fc0d70077.ad9fb9a941c45cf1bc80f6:latest: failed to export layer: CreateDiff: mount callback failed on /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount3629298199: mount callback failed on /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount3538403129: failed to write compressed diff: failed to create diff tar stream: failed to copy: /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount3538403129/testbed/.git/objects/pack/pack-aae9264bfdc82f28cf7d87f312632f7639a915c5.pack: write /var/lib/docker/containerd/daemon/io.containerd.content.v1.content/ingest/278f0fa98e9e6b1876cb203f3935a9b41d52b8ec9f39675f6c2969cb77bcf044/data: no space left on device
+Check (image_build_logs/instances/exec.eval.x86_64.f904a9d2e0f61fc0d70077.ad9fb9a941c45cf1bc80f6__latest/build_image.log) for more information.
+
+2026-12-22 02:16:37,628 - WARNING - End of eval at 1797905797.628286
+2026-12-22 02:41:54,146 - WARNING - Starting evaluation at 1797907314.1467466
+2026-12-22 02:42:27,007 - INFO - Creating container for django__django-13321...
+2026-12-22 02:42:27,036 - INFO - Container for django__django-13321 created: 0811a13e739596c4a848f2dbc94b36fdb762b4cc747c1a425d07ffb905ede822
+2026-12-22 02:42:27,152 - INFO - Container for django__django-13321 started: 0811a13e739596c4a848f2dbc94b36fdb762b4cc747c1a425d07ffb905ede822
+2026-12-22 02:42:27,771 - INFO - Git diff before:
+
+2026-12-22 02:42:27,771 - INFO - Eval script for django__django-13321 written to eval.sh, now applying to container...
+2026-12-22 02:42:33,832 - INFO - Test output for django__django-13321 written to run_instance_swt_logs/main_eval/pred_pre__ReProAgent_gpt-5.4-mini-medium/django__django-13321/test_output.txt
+2026-12-22 02:42:33,921 - INFO - Git diff after:
+
+2026-12-22 02:42:33,921 - INFO - Attempting to stop container exec.eval.x86_64.f904a9d2e0f61fc0d70077.ad9fb9a941c45cf1bc80f6.140142208074288...
+2026-12-22 02:42:49,070 - INFO - Attempting to remove container exec.eval.x86_64.f904a9d2e0f61fc0d70077.ad9fb9a941c45cf1bc80f6.140142208074288...
+2026-12-22 02:42:49,138 - INFO - Container exec.eval.x86_64.f904a9d2e0f61fc0d70077.ad9fb9a941c45cf1bc80f6.140142208074288 removed.
+2026-12-22 02:42:49,138 - WARNING - End of eval at 1797907369.138489

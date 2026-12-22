@@ -1,0 +1,65 @@
+2026-12-22 01:09:39,596 - WARNING - Starting evaluation at 1797901779.5961847
+2026-12-22 01:09:39,742 - INFO - Creating container for astropy__astropy-14365...
+2026-12-22 01:09:39,765 - INFO - Container for astropy__astropy-14365 created: 6b765fd3a6d0e6490125853a8f4903c11aa54db67e302e82fb4f78d9a8a8f877
+2026-12-22 01:09:39,865 - INFO - Container for astropy__astropy-14365 started: 6b765fd3a6d0e6490125853a8f4903c11aa54db67e302e82fb4f78d9a8a8f877
+2026-12-22 01:09:40,164 - INFO - Git diff before:
+diff --git a/pyproject.toml b/pyproject.toml
+index 287a356a08..f2ee6c47cc 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,5 +1,5 @@
+ [build-system]
+-requires = ["setuptools",
++requires = ["setuptools==68.0.0",
+             "setuptools_scm>=6.2",
+             "wheel",
+             "cython==0.29.30",
+2026-12-22 01:09:40,165 - INFO - Eval script for astropy__astropy-14365 written to eval.sh, now applying to container...
+2026-12-22 01:10:12,894 - INFO - Test output for astropy__astropy-14365 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/astropy__astropy-14365/test_output.txt
+2026-12-22 01:10:12,947 - INFO - Git diff after:
+diff --git a/astropy/io/ascii/qdp.py b/astropy/io/ascii/qdp.py
+index 83a4f004aa..5324dc81cc 100644
+--- a/astropy/io/ascii/qdp.py
++++ b/astropy/io/ascii/qdp.py
+@@ -68,7 +68,7 @@ def _line_type(line, delimiter=None):
+     _new_re = rf"NO({sep}NO)+"
+     _data_re = rf"({_decimal_re}|NO|[-+]?nan)({sep}({_decimal_re}|NO|[-+]?nan))*)"
+     _type_re = rf"^\s*((?P<command>{_command_re})|(?P<new>{_new_re})|(?P<data>{_data_re})?\s*(\!(?P<comment>.*))?\s*$"
+-    _line_type_re = re.compile(_type_re)
++    _line_type_re = re.compile(_type_re, re.IGNORECASE)
+     line = line.strip()
+     if not line:
+         return "comment"
+@@ -306,7 +306,7 @@ def _get_tables_from_qdp_file(qdp_file, input_colnames=None, delimiter=None):
+ 
+             values = []
+             for v in line.split(delimiter):
+-                if v == "NO":
++                if v.upper() == "NO":
+                     values.append(np.ma.masked)
+                 else:
+                     # Understand if number is int or float
+diff --git a/pyproject.toml b/pyproject.toml
+index 287a356a08..f2ee6c47cc 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,5 +1,5 @@
+ [build-system]
+-requires = ["setuptools",
++requires = ["setuptools==68.0.0",
+             "setuptools_scm>=6.2",
+             "wheel",
+             "cython==0.29.30",
+2026-12-22 01:10:12,947 - INFO - Git diff changed after running eval script
+2026-12-22 01:10:12,947 - INFO - Attempting to stop container exec.eval.x86_64.13bad202ba417fcce45d9d.c240587e3a15f6a0aeb6fc.140674487497264...
+2026-12-22 01:10:28,065 - INFO - Attempting to remove container exec.eval.x86_64.13bad202ba417fcce45d9d.c240587e3a15f6a0aeb6fc.140674487497264...
+2026-12-22 01:10:28,118 - INFO - Container exec.eval.x86_64.13bad202ba417fcce45d9d.c240587e3a15f6a0aeb6fc.140674487497264 removed.
+2026-12-22 01:10:28,118 - WARNING - End of eval at 1797901828.118672
+2026-12-22 02:35:40,295 - WARNING - Starting evaluation at 1797906940.2954435
+2026-12-22 02:35:40,304 - WARNING - Starting evaluation at 1797906940.304157
+2026-12-22 02:35:40,311 - WARNING - Starting evaluation at 1797906940.3112676
+2026-12-22 02:35:40,318 - WARNING - Starting evaluation at 1797906940.3182864
+2026-12-22 02:35:40,324 - WARNING - Starting evaluation at 1797906940.324381
+2026-12-22 09:46:22,489 - INFO - Grading answer for astropy__astropy-14365...
+2026-12-22 09:46:22,502 - INFO - report: {'astropy__astropy-14365': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 0.75, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 0.75, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['file']}, 'tests_pred': {'FAIL_TO_PASS': ['astropy/tests/test_repro_agent_astropy__astropy-14365.py::test_ascii_qdp_accepts_lowercase_read_serr'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['astropy/io/ascii/tests/test_qdp.py::test_roundtrip[True]'], 'PASS_TO_PASS': ['astropy/io/ascii/tests/test_qdp.py::test_roundtrip_example', 'astropy/io/ascii/tests/test_qdp.py::test_roundtrip[False]', 'astropy/io/ascii/tests/test_qdp.py::test_roundtrip_example_comma', 'astropy/io/ascii/tests/test_qdp.py::test_get_lines_from_qdp', 'astropy/io/ascii/tests/test_qdp.py::test_read_write_simple_specify_name', 'astropy/io/ascii/tests/test_qdp.py::test_read_write_simple', 'astropy/io/ascii/tests/test_qdp.py::test_read_example', 'astropy/io/ascii/tests/test_qdp.py::test_get_tables_from_qdp_file'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for astropy__astropy-14365: resolved: True

@@ -1,0 +1,46 @@
+2026-12-22 04:20:16,919 - WARNING - Starting evaluation at 1797913216.9196851
+2026-12-22 04:22:30,937 - ERROR - Error in evaluating model for matplotlib__matplotlib-18869: exec.env.x86_64.657279c2e5581771ccbc6f:latest: failed to export layer: CreateDiff: mount callback failed on /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount4022163162: mount callback failed on /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount3483490975: failed to commit: rename /var/lib/docker/containerd/daemon/io.containerd.content.v1.content/ingest/bbac50fbd0f776cfd6110400ba61ed9d390cafc571fa11458be135bc01e4e217/data /var/lib/docker/containerd/daemon/io.containerd.content.v1.content/blobs/sha256/5b80e2a31acf5bba8010afc16b3cf9fdec316f46e3636675abf5b2e0cbe0be9f: no such file or directory
+Check (image_build_logs/base/exec.env.x86_64.657279c2e5581771ccbc6f__latest/build_image.log) for more information.
+2026-12-22 04:22:30,991 - INFO - Traceback (most recent call last):
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 259, in build_image
+    for line in response:
+                ^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 103, in docker_build_api
+    raise docker.errors.BuildError(
+docker.errors.BuildError: failed to export layer: CreateDiff: mount callback failed on /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount4022163162: mount callback failed on /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount3483490975: failed to commit: rename /var/lib/docker/containerd/daemon/io.containerd.content.v1.content/ingest/bbac50fbd0f776cfd6110400ba61ed9d390cafc571fa11458be135bc01e4e217/data /var/lib/docker/containerd/daemon/io.containerd.content.v1.content/blobs/sha256/5b80e2a31acf5bba8010afc16b3cf9fdec316f46e3636675abf5b2e0cbe0be9f: no such file or directory
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/isenglab/reproagent/src/swtbench/run_evaluation.py", line 223, in run_eval_exec_spec
+    container = start_container(exec_spec, client, logger, build_mode=build_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 864, in start_container
+    container = build_container(exec_spec, client, logger, exec_spec.rm_image, exec_spec.force_rebuild, build_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 832, in build_container
+    build_instance_image_from_exec_spec(exec_spec, force_rebuild, build_mode)
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 661, in build_instance_image_from_exec_spec
+    build_env_image_from_exec_spec(exec_spec, force_rebuild, build_mode=build_mode)
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 418, in build_env_image_from_exec_spec
+    build_image(
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 264, in build_image
+    raise BuildImageError(image_name, str(e), logger) from e
+src.swtbench.docker_build.BuildImageError: exec.env.x86_64.657279c2e5581771ccbc6f:latest: failed to export layer: CreateDiff: mount callback failed on /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount4022163162: mount callback failed on /var/lib/docker/containerd/daemon/tmpmounts/containerd-mount3483490975: failed to commit: rename /var/lib/docker/containerd/daemon/io.containerd.content.v1.content/ingest/bbac50fbd0f776cfd6110400ba61ed9d390cafc571fa11458be135bc01e4e217/data /var/lib/docker/containerd/daemon/io.containerd.content.v1.content/blobs/sha256/5b80e2a31acf5bba8010afc16b3cf9fdec316f46e3636675abf5b2e0cbe0be9f: no such file or directory
+Check (image_build_logs/base/exec.env.x86_64.657279c2e5581771ccbc6f__latest/build_image.log) for more information.
+
+2026-12-22 04:22:31,044 - WARNING - End of eval at 1797913351.0443168
+2026-12-22 09:57:02,494 - WARNING - Starting evaluation at 1797933422.4943836
+2026-12-22 10:03:59,329 - INFO - Creating container for matplotlib__matplotlib-18869...
+2026-12-22 10:03:59,356 - INFO - Container for matplotlib__matplotlib-18869 created: 916c36e1e72d14133dffe71b430838dd722dd56f7270fe16dc2a30b91f6c19c0
+2026-12-22 10:03:59,484 - INFO - Container for matplotlib__matplotlib-18869 started: 916c36e1e72d14133dffe71b430838dd722dd56f7270fe16dc2a30b91f6c19c0
+2026-12-22 10:04:00,478 - INFO - Git diff before:
+
+2026-12-22 10:04:00,478 - INFO - Eval script for matplotlib__matplotlib-18869 written to eval.sh, now applying to container...
+2026-12-22 10:04:21,027 - INFO - Test output for matplotlib__matplotlib-18869 written to run_instance_swt_logs/main_eval/pred_pre__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-18869/test_output.txt
+2026-12-22 10:04:21,091 - INFO - Git diff after:
+
+2026-12-22 10:04:21,091 - INFO - Attempting to stop container exec.eval.x86_64.657279c2e5581771ccbc6f.5185655446a16826c628ba.139741093696704...
+2026-12-22 10:04:36,240 - INFO - Attempting to remove container exec.eval.x86_64.657279c2e5581771ccbc6f.5185655446a16826c628ba.139741093696704...
+2026-12-22 10:04:36,266 - INFO - Container exec.eval.x86_64.657279c2e5581771ccbc6f.5185655446a16826c628ba.139741093696704 removed.
+2026-12-22 10:04:36,266 - WARNING - End of eval at 1797933876.266757

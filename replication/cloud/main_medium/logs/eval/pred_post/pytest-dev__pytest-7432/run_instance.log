@@ -1,0 +1,28 @@
+2026-12-22 08:04:15,452 - WARNING - Starting evaluation at 1797926655.4529774
+2026-12-22 08:04:15,603 - INFO - Creating container for pytest-dev__pytest-7432...
+2026-12-22 08:04:15,645 - INFO - Container for pytest-dev__pytest-7432 created: db24a3a1fd22671569eb947fbefe45c9281b867c8f6ae4122e68cf7cc103973d
+2026-12-22 08:04:15,737 - INFO - Container for pytest-dev__pytest-7432 started: db24a3a1fd22671569eb947fbefe45c9281b867c8f6ae4122e68cf7cc103973d
+2026-12-22 08:04:15,853 - INFO - Git diff before:
+
+2026-12-22 08:04:15,854 - INFO - Eval script for pytest-dev__pytest-7432 written to eval.sh, now applying to container...
+2026-12-22 08:04:18,923 - INFO - Test output for pytest-dev__pytest-7432 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pytest-dev__pytest-7432/test_output.txt
+2026-12-22 08:04:18,968 - INFO - Git diff after:
+diff --git a/src/_pytest/skipping.py b/src/_pytest/skipping.py
+index 7bd975e5a..591a65df9 100644
+--- a/src/_pytest/skipping.py
++++ b/src/_pytest/skipping.py
+@@ -291,7 +291,8 @@ def pytest_runtest_makereport(item: Item, call: CallInfo[None]):
+             else:
+                 rep.outcome = "passed"
+                 rep.wasxfail = xfailed.reason
+-    elif (
++
++    if (
+         item._store.get(skipped_by_mark_key, True)
+         and rep.skipped
+         and type(rep.longrepr) is tuple
+2026-12-22 08:04:18,968 - INFO - Git diff changed after running eval script
+2026-12-22 08:04:18,968 - INFO - Attempting to stop container exec.eval.x86_64.bfa0b4daea744b5aaefba0.64d7f7c86507f17e222a4c.140142208436512...
+2026-12-22 08:04:34,071 - INFO - Attempting to remove container exec.eval.x86_64.bfa0b4daea744b5aaefba0.64d7f7c86507f17e222a4c.140142208436512...
+2026-12-22 08:04:34,092 - INFO - Container exec.eval.x86_64.bfa0b4daea744b5aaefba0.64d7f7c86507f17e222a4c.140142208436512 removed.
+2026-12-22 08:04:34,092 - WARNING - End of eval at 1797926674.0928757

@@ -1,0 +1,31 @@
+2026-12-22 03:24:26,125 - WARNING - Starting evaluation at 1797909866.125668
+2026-12-22 03:24:26,251 - INFO - Creating container for django__django-14855...
+2026-12-22 03:24:26,267 - INFO - Container for django__django-14855 created: cbc3c4b1dbbbea1134d2fb6cc939016b6c43a4ef04105d66f0b1b7c2964df5b2
+2026-12-22 03:24:26,357 - INFO - Container for django__django-14855 started: cbc3c4b1dbbbea1134d2fb6cc939016b6c43a4ef04105d66f0b1b7c2964df5b2
+2026-12-22 03:24:26,853 - INFO - Git diff before:
+
+2026-12-22 03:24:26,853 - INFO - Eval script for django__django-14855 written to eval.sh, now applying to container...
+2026-12-22 03:24:32,095 - INFO - Test output for django__django-14855 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14855/test_output.txt
+2026-12-22 03:24:32,165 - INFO - Git diff after:
+diff --git a/django/contrib/admin/helpers.py b/django/contrib/admin/helpers.py
+index dd154f72ee..dae626b550 100644
+--- a/django/contrib/admin/helpers.py
++++ b/django/contrib/admin/helpers.py
+@@ -209,7 +209,11 @@ class AdminReadonlyField:
+             remote_field.model._meta.model_name,
+         )
+         try:
+-            url = reverse(url_name, args=[quote(remote_obj.pk)])
++            url = reverse(
++                url_name,
++                args=[quote(remote_obj.pk)],
++                current_app=self.model_admin.admin_site.name,
++            )
+             return format_html('<a href="{}">{}</a>', url, remote_obj)
+         except NoReverseMatch:
+             return str(remote_obj)
+2026-12-22 03:24:32,165 - INFO - Git diff changed after running eval script
+2026-12-22 03:24:32,165 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.063cfb4e90f362a4510422.140142209241824...
+2026-12-22 03:24:47,315 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.063cfb4e90f362a4510422.140142209241824...
+2026-12-22 03:24:47,367 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.063cfb4e90f362a4510422.140142209241824 removed.
+2026-12-22 03:24:47,368 - WARNING - End of eval at 1797909887.3679976

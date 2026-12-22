@@ -1,0 +1,25 @@
+2026-12-22 07:54:04,007 - WARNING - Starting evaluation at 1797926044.007327
+2026-12-22 07:54:04,174 - INFO - Creating container for pytest-dev__pytest-5227...
+2026-12-22 07:54:04,196 - INFO - Container for pytest-dev__pytest-5227 created: 3b39875518064d24599c841b3bf170d8f319ede9644b842a628a353e2721ab98
+2026-12-22 07:54:04,293 - INFO - Container for pytest-dev__pytest-5227 started: 3b39875518064d24599c841b3bf170d8f319ede9644b842a628a353e2721ab98
+2026-12-22 07:54:04,380 - INFO - Git diff before:
+
+2026-12-22 07:54:04,380 - INFO - Eval script for pytest-dev__pytest-5227 written to eval.sh, now applying to container...
+2026-12-22 07:54:07,255 - INFO - Test output for pytest-dev__pytest-5227 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pytest-dev__pytest-5227/test_output.txt
+2026-12-22 07:54:07,292 - INFO - Git diff after:
+diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py
+index 757cb2797..08670d2b2 100644
+--- a/src/_pytest/logging.py
++++ b/src/_pytest/logging.py
+@@ -15,7 +15,7 @@ from _pytest.compat import dummy_context_manager
+ from _pytest.config import create_terminal_writer
+ from _pytest.pathlib import Path
+ 
+-DEFAULT_LOG_FORMAT = "%(filename)-25s %(lineno)4d %(levelname)-8s %(message)s"
++DEFAULT_LOG_FORMAT = "%(levelname)-8s %(name)s:%(filename)s:%(lineno)d %(message)s"
+ DEFAULT_LOG_DATE_FORMAT = "%H:%M:%S"
+2026-12-22 07:54:07,292 - INFO - Git diff changed after running eval script
+2026-12-22 07:54:07,292 - INFO - Attempting to stop container exec.eval.x86_64.09889d34f5e9cb2bb80279.a57abea8fc47b26119060c.140142208435648...
+2026-12-22 07:54:22,414 - INFO - Attempting to remove container exec.eval.x86_64.09889d34f5e9cb2bb80279.a57abea8fc47b26119060c.140142208435648...
+2026-12-22 07:54:22,439 - INFO - Container exec.eval.x86_64.09889d34f5e9cb2bb80279.a57abea8fc47b26119060c.140142208435648 removed.
+2026-12-22 07:54:22,439 - WARNING - End of eval at 1797926062.4392772

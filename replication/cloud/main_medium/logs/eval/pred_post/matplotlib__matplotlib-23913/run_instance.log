@@ -1,0 +1,47 @@
+2026-12-22 05:26:54,941 - WARNING - Starting evaluation at 1797917214.9418106
+2026-12-22 05:26:55,154 - INFO - Creating container for matplotlib__matplotlib-23913...
+2026-12-22 05:26:55,182 - INFO - Container for matplotlib__matplotlib-23913 created: ed128f76d343e821364d3ff2d40dc1f7f6b5a069677429523b4fb128c9196229
+2026-12-22 05:26:55,293 - INFO - Container for matplotlib__matplotlib-23913 started: ed128f76d343e821364d3ff2d40dc1f7f6b5a069677429523b4fb128c9196229
+2026-12-22 05:26:56,303 - INFO - Git diff before:
+
+2026-12-22 05:26:56,303 - INFO - Eval script for matplotlib__matplotlib-23913 written to eval.sh, now applying to container...
+2026-12-22 05:27:40,225 - INFO - Test output for matplotlib__matplotlib-23913 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-23913/test_output.txt
+2026-12-22 05:27:40,281 - INFO - Git diff after:
+diff --git a/lib/matplotlib/legend.py b/lib/matplotlib/legend.py
+index 9e5b903d59..20d4a76e0d 100644
+--- a/lib/matplotlib/legend.py
++++ b/lib/matplotlib/legend.py
+@@ -286,6 +286,9 @@ handler_map : dict or None
+     The custom dictionary mapping instances or types to a legend
+     handler. This *handler_map* updates the default handler map
+     found at `matplotlib.legend.Legend.get_legend_handler_map`.
++
++draggable : bool, default: False
++    Whether the legend can be dragged with the mouse.
+ """)
+ 
+ 
+@@ -342,7 +345,8 @@ class Legend(Artist):
+         title_fontproperties=None,  # properties for the legend title
+         alignment="center",       # control the alignment within the legend box
+         *,
+-        ncol=1  # synonym for ncols (backward compatibility)
++        ncol=1,  # synonym for ncols (backward compatibility)
++        draggable=False  # whether the legend can be dragged with the mouse
+     ):
+         """
+         Parameters
+@@ -537,7 +541,9 @@ class Legend(Artist):
+             title_prop_fp.set_size(title_fontsize)
+ 
+         self.set_title(title, prop=title_prop_fp)
++
+         self._draggable = None
++        self.set_draggable(state=draggable)
+ 
+         # set the text color
+2026-12-22 05:27:40,281 - INFO - Git diff changed after running eval script
+2026-12-22 05:27:40,281 - INFO - Attempting to stop container exec.eval.x86_64.219abcdbde4f8378e57f0d.3d8a7a01e1682f47da5fdb.140142208111472...
+2026-12-22 05:27:55,415 - INFO - Attempting to remove container exec.eval.x86_64.219abcdbde4f8378e57f0d.3d8a7a01e1682f47da5fdb.140142208111472...
+2026-12-22 05:27:55,457 - INFO - Container exec.eval.x86_64.219abcdbde4f8378e57f0d.3d8a7a01e1682f47da5fdb.140142208111472 removed.
+2026-12-22 05:27:55,457 - WARNING - End of eval at 1797917275.4575746

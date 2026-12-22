@@ -1,0 +1,41 @@
+2026-12-22 08:53:00,645 - WARNING - Starting evaluation at 1797929580.6450453
+2026-12-22 08:53:00,774 - INFO - Creating container for scikit-learn__scikit-learn-14087...
+2026-12-22 08:53:00,789 - INFO - Container for scikit-learn__scikit-learn-14087 created: c68e46235acd337649b5fea0ffb721695bc0fb6ed8557f8e844bfb6b373aba97
+2026-12-22 08:53:00,867 - INFO - Container for scikit-learn__scikit-learn-14087 started: c68e46235acd337649b5fea0ffb721695bc0fb6ed8557f8e844bfb6b373aba97
+2026-12-22 08:53:01,086 - INFO - Git diff before:
+
+2026-12-22 08:53:01,087 - INFO - Eval script for scikit-learn__scikit-learn-14087 written to eval.sh, now applying to container...
+2026-12-22 08:53:04,301 - INFO - Test output for scikit-learn__scikit-learn-14087 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/scikit-learn__scikit-learn-14087/test_output.txt
+2026-12-22 08:53:04,358 - INFO - Git diff after:
+diff --git a/sklearn/linear_model/logistic.py b/sklearn/linear_model/logistic.py
+index 1999f1dae7..a8b83759ba 100644
+--- a/sklearn/linear_model/logistic.py
++++ b/sklearn/linear_model/logistic.py
+@@ -2170,7 +2170,7 @@ class LogisticRegressionCV(LogisticRegression, BaseEstimator,
+                 # Take the best scores across every fold and the average of
+                 # all coefficients corresponding to the best scores.
+                 best_indices = np.argmax(scores, axis=1)
+-                if self.multi_class == 'ovr':
++                if multi_class == 'ovr':
+                     w = np.mean([coefs_paths[i, best_indices[i], :]
+                                  for i in range(len(folds))], axis=0)
+                 else:
+@@ -2180,8 +2180,11 @@ class LogisticRegressionCV(LogisticRegression, BaseEstimator,
+                 best_indices_C = best_indices % len(self.Cs_)
+                 self.C_.append(np.mean(self.Cs_[best_indices_C]))
+ 
+-                best_indices_l1 = best_indices // len(self.Cs_)
+-                self.l1_ratio_.append(np.mean(l1_ratios_[best_indices_l1]))
++                if self.penalty == 'elasticnet':
++                    best_indices_l1 = best_indices // len(self.Cs_)
++                    self.l1_ratio_.append(np.mean(l1_ratios_[best_indices_l1]))
++                else:
++                    self.l1_ratio_.append(None)
+ 
+             if multi_class == 'multinomial':
+                 self.C_ = np.tile(self.C_, n_classes)
+2026-12-22 08:53:04,358 - INFO - Git diff changed after running eval script
+2026-12-22 08:53:04,358 - INFO - Attempting to stop container exec.eval.x86_64.437918b9cd24690e5e9c56.3f631b80b3b1e3612fd63e.140142208438960...
+2026-12-22 08:53:19,526 - INFO - Attempting to remove container exec.eval.x86_64.437918b9cd24690e5e9c56.3f631b80b3b1e3612fd63e.140142208438960...
+2026-12-22 08:53:19,549 - INFO - Container exec.eval.x86_64.437918b9cd24690e5e9c56.3f631b80b3b1e3612fd63e.140142208438960 removed.
+2026-12-22 08:53:19,549 - WARNING - End of eval at 1797929599.5499182

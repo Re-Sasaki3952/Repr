@@ -1,0 +1,27 @@
+2026-12-22 03:38:38,673 - WARNING - Starting evaluation at 1797910718.6732204
+2026-12-22 03:38:38,847 - INFO - Creating container for django__django-15388...
+2026-12-22 03:38:38,868 - INFO - Container for django__django-15388 created: dbec04664c0a81c48c007cf6728064b5cd054acba9c7fb305fc5330617be8477
+2026-12-22 03:38:38,979 - INFO - Container for django__django-15388 started: dbec04664c0a81c48c007cf6728064b5cd054acba9c7fb305fc5330617be8477
+2026-12-22 03:38:39,525 - INFO - Git diff before:
+
+2026-12-22 03:38:39,525 - INFO - Eval script for django__django-15388 written to eval.sh, now applying to container...
+2026-12-22 03:38:43,754 - INFO - Test output for django__django-15388 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-15388/test_output.txt
+2026-12-22 03:38:43,826 - INFO - Git diff after:
+diff --git a/django/template/autoreload.py b/django/template/autoreload.py
+index cf1b20ba95..7242d68f2d 100644
+--- a/django/template/autoreload.py
++++ b/django/template/autoreload.py
+@@ -48,6 +48,8 @@ def watch_for_template_changes(sender, **kwargs):
+ 
+ @receiver(file_changed, dispatch_uid='template_loaders_file_changed')
+ def template_changed(sender, file_path, **kwargs):
++    if file_path.suffix == '.py':
++        return
+     for template_dir in get_template_directories():
+         if template_dir in file_path.parents:
+             reset_loaders()
+2026-12-22 03:38:43,826 - INFO - Git diff changed after running eval script
+2026-12-22 03:38:43,826 - INFO - Attempting to stop container exec.eval.x86_64.6b24dca158642bd6288384.bb9a580e1e0b8c40fd1523.140142209512704...
+2026-12-22 03:38:59,015 - INFO - Attempting to remove container exec.eval.x86_64.6b24dca158642bd6288384.bb9a580e1e0b8c40fd1523.140142209512704...
+2026-12-22 03:38:59,068 - INFO - Container exec.eval.x86_64.6b24dca158642bd6288384.bb9a580e1e0b8c40fd1523.140142209512704 removed.
+2026-12-22 03:38:59,068 - WARNING - End of eval at 1797910739.0683591

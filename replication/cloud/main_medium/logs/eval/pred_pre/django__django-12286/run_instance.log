@@ -1,0 +1,44 @@
+2026-12-22 01:52:54,705 - WARNING - Starting evaluation at 1797904374.705416
+2026-12-22 01:53:21,687 - ERROR - Error in evaluating model for django__django-12286: exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.72e2f2b1619002e78b978d:latest: NotFound: content digest sha256:fdf6832bbc587bb5bc929f58449dee719fb4ca968afe82b18d204b30a154ed17: not found
+Check (image_build_logs/instances/exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.72e2f2b1619002e78b978d__latest/build_image.log) for more information.
+2026-12-22 01:53:21,734 - INFO - Traceback (most recent call last):
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 259, in build_image
+    for line in response:
+                ^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 103, in docker_build_api
+    raise docker.errors.BuildError(
+docker.errors.BuildError: NotFound: content digest sha256:fdf6832bbc587bb5bc929f58449dee719fb4ca968afe82b18d204b30a154ed17: not found
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/isenglab/reproagent/src/swtbench/run_evaluation.py", line 223, in run_eval_exec_spec
+    container = start_container(exec_spec, client, logger, build_mode=build_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 864, in start_container
+    container = build_container(exec_spec, client, logger, exec_spec.rm_image, exec_spec.force_rebuild, build_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 832, in build_container
+    build_instance_image_from_exec_spec(exec_spec, force_rebuild, build_mode)
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 707, in build_instance_image_from_exec_spec
+    build_image(
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 264, in build_image
+    raise BuildImageError(image_name, str(e), logger) from e
+src.swtbench.docker_build.BuildImageError: exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.72e2f2b1619002e78b978d:latest: NotFound: content digest sha256:fdf6832bbc587bb5bc929f58449dee719fb4ca968afe82b18d204b30a154ed17: not found
+Check (image_build_logs/instances/exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.72e2f2b1619002e78b978d__latest/build_image.log) for more information.
+
+2026-12-22 01:53:21,776 - WARNING - End of eval at 1797904401.776867
+2026-12-22 02:35:42,087 - WARNING - Starting evaluation at 1797906942.0871978
+2026-12-22 02:37:02,154 - INFO - Creating container for django__django-12286...
+2026-12-22 02:37:02,180 - INFO - Container for django__django-12286 created: 39e11b6ea11d033f0479fc5d260edec6c5c64ee50eb3c9d746b912d929e39985
+2026-12-22 02:37:02,263 - INFO - Container for django__django-12286 started: 39e11b6ea11d033f0479fc5d260edec6c5c64ee50eb3c9d746b912d929e39985
+2026-12-22 02:37:02,799 - INFO - Git diff before:
+
+2026-12-22 02:37:02,799 - INFO - Eval script for django__django-12286 written to eval.sh, now applying to container...
+2026-12-22 02:37:07,348 - INFO - Test output for django__django-12286 written to run_instance_swt_logs/main_eval/pred_pre__ReProAgent_gpt-5.4-mini-medium/django__django-12286/test_output.txt
+2026-12-22 02:37:07,438 - INFO - Git diff after:
+
+2026-12-22 02:37:07,438 - INFO - Attempting to stop container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.72e2f2b1619002e78b978d.140142208078464...
+2026-12-22 02:37:23,017 - INFO - Attempting to remove container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.72e2f2b1619002e78b978d.140142208078464...
+2026-12-22 02:37:25,362 - INFO - Container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.72e2f2b1619002e78b978d.140142208078464 removed.
+2026-12-22 02:37:25,362 - WARNING - End of eval at 1797907045.3623903

@@ -1,0 +1,34 @@
+2026-12-22 02:55:26,561 - WARNING - Starting evaluation at 1797908126.561837
+2026-12-22 02:55:26,709 - INFO - Creating container for django__django-13660...
+2026-12-22 02:55:26,734 - INFO - Container for django__django-13660 created: db31342c54a7f7c1d7db44d1de739e2293c528560d06e6f97d35d8db24b3a758
+2026-12-22 02:55:26,830 - INFO - Container for django__django-13660 started: db31342c54a7f7c1d7db44d1de739e2293c528560d06e6f97d35d8db24b3a758
+2026-12-22 02:55:27,434 - INFO - Git diff before:
+
+2026-12-22 02:55:27,434 - INFO - Eval script for django__django-13660 written to eval.sh, now applying to container...
+2026-12-22 02:55:32,313 - INFO - Test output for django__django-13660 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-13660/test_output.txt
+2026-12-22 02:55:32,390 - INFO - Git diff after:
+diff --git a/django/core/management/commands/shell.py b/django/core/management/commands/shell.py
+index 2b306a579e..3e8a451e3e 100644
+--- a/django/core/management/commands/shell.py
++++ b/django/core/management/commands/shell.py
+@@ -84,13 +84,13 @@ class Command(BaseCommand):
+     def handle(self, **options):
+         # Execute the command and exit.
+         if options['command']:
+-            exec(options['command'])
++            exec(options['command'], globals())
+             return
+ 
+         # Execute stdin if it has anything to read and exit.
+         # Not supported on Windows due to select.select() limitations.
+         if sys.platform != 'win32' and not sys.stdin.isatty() and select.select([sys.stdin], [], [], 0)[0]:
+-            exec(sys.stdin.read())
++            exec(sys.stdin.read(), globals())
+             return
+ 
+         available_shells = [options['interface']] if options['interface'] else self.shells
+2026-12-22 02:55:32,390 - INFO - Git diff changed after running eval script
+2026-12-22 02:55:32,390 - INFO - Attempting to stop container exec.eval.x86_64.f904a9d2e0f61fc0d70077.0302ccd9d89ee114ad7382.140142209651808...
+2026-12-22 02:55:47,544 - INFO - Attempting to remove container exec.eval.x86_64.f904a9d2e0f61fc0d70077.0302ccd9d89ee114ad7382.140142209651808...
+2026-12-22 02:55:47,605 - INFO - Container exec.eval.x86_64.f904a9d2e0f61fc0d70077.0302ccd9d89ee114ad7382.140142209651808 removed.
+2026-12-22 02:55:47,605 - WARNING - End of eval at 1797908147.6058252

@@ -1,0 +1,29 @@
+2026-12-22 09:55:20,194 - WARNING - Starting evaluation at 1797933320.1939864
+2026-12-22 09:55:20,362 - INFO - Creating container for django__django-15061...
+2026-12-22 09:55:20,383 - INFO - Container for django__django-15061 created: 618e381dc565d3b5365793e9f472d80a13d98ca6fc45735f21659caa14280765
+2026-12-22 09:55:20,491 - INFO - Container for django__django-15061 started: 618e381dc565d3b5365793e9f472d80a13d98ca6fc45735f21659caa14280765
+2026-12-22 09:55:21,014 - INFO - Git diff before:
+
+2026-12-22 09:55:21,014 - INFO - Eval script for django__django-15061 written to eval.sh, now applying to container...
+2026-12-22 09:55:24,991 - INFO - Test output for django__django-15061 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-15061/test_output.txt
+2026-12-22 09:55:25,059 - INFO - Git diff after:
+diff --git a/django/forms/widgets.py b/django/forms/widgets.py
+index 00c19e2c55..386b0e7c3f 100644
+--- a/django/forms/widgets.py
++++ b/django/forms/widgets.py
+@@ -849,9 +849,7 @@ class MultiWidget(Widget):
+         return context
+ 
+     def id_for_label(self, id_):
+-        if id_:
+-            id_ += '_0'
+-        return id_
++        return ''
+ 
+     def value_from_datadict(self, data, files, name):
+         return [
+2026-12-22 09:55:25,059 - INFO - Git diff changed after running eval script
+2026-12-22 09:55:25,059 - INFO - Attempting to stop container exec.eval.x86_64.6b24dca158642bd6288384.3aa94e200c3b2eca2a3f14.139741099132832...
+2026-12-22 09:55:40,262 - INFO - Attempting to remove container exec.eval.x86_64.6b24dca158642bd6288384.3aa94e200c3b2eca2a3f14.139741099132832...
+2026-12-22 09:55:40,310 - INFO - Container exec.eval.x86_64.6b24dca158642bd6288384.3aa94e200c3b2eca2a3f14.139741099132832 removed.
+2026-12-22 09:55:40,310 - WARNING - End of eval at 1797933340.3108616

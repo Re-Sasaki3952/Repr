@@ -1,0 +1,60 @@
+2026-12-22 02:11:46,341 - WARNING - Starting evaluation at 1797905506.3418117
+2026-12-22 02:11:46,482 - INFO - Creating container for django__django-13220...
+2026-12-22 02:11:46,499 - INFO - Container for django__django-13220 created: 034841b858dfdea0d1b42bf5d8ad581b1734fb1252e16d29c410705e648e5016
+2026-12-22 02:11:46,604 - INFO - Container for django__django-13220 started: 034841b858dfdea0d1b42bf5d8ad581b1734fb1252e16d29c410705e648e5016
+2026-12-22 02:11:47,080 - INFO - Git diff before:
+
+2026-12-22 02:11:47,080 - INFO - Eval script for django__django-13220 written to eval.sh, now applying to container...
+2026-12-22 02:11:51,424 - INFO - Test output for django__django-13220 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-13220/test_output.txt
+2026-12-22 02:11:51,486 - INFO - Git diff after:
+diff --git a/django/core/exceptions.py b/django/core/exceptions.py
+index dc084b8692..2b3e55fe49 100644
+--- a/django/core/exceptions.py
++++ b/django/core/exceptions.py
+@@ -1,6 +1,9 @@
+ """
+ Global Django exception and warning classes.
+ """
++import operator
++
++from django.utils.hashable import make_hashable
+ 
+ 
+ class FieldDoesNotExist(Exception):
+@@ -182,6 +185,23 @@ class ValidationError(Exception):
+     def __repr__(self):
+         return 'ValidationError(%s)' % self
+ 
++    def __eq__(self, other):
++        if not isinstance(other, ValidationError):
++            return NotImplemented
++        return hash(self) == hash(other)
++
++    def __hash__(self):
++        # Ignore params and messages ordering.
++        if hasattr(self, 'message'):
++            return hash((
++                self.message,
++                self.code,
++                tuple(sorted(make_hashable(self.params))) if self.params else None,
++            ))
++        if hasattr(self, 'error_dict'):
++            return hash(tuple(sorted(make_hashable(self.error_dict))))
++        return hash(tuple(sorted(self.error_list, key=operator.attrgetter('message'))))
++
+ 
+ class EmptyResultSet(Exception):
+     """A database query predicate is impossible."""
+2026-12-22 02:11:51,486 - INFO - Git diff changed after running eval script
+2026-12-22 02:11:51,486 - INFO - Attempting to stop container exec.eval.x86_64.f904a9d2e0f61fc0d70077.1c004c7e39869680fbeb1a.140674484406368...
+2026-12-22 02:12:06,615 - INFO - Attempting to remove container exec.eval.x86_64.f904a9d2e0f61fc0d70077.1c004c7e39869680fbeb1a.140674484406368...
+2026-12-22 02:12:06,654 - INFO - Container exec.eval.x86_64.f904a9d2e0f61fc0d70077.1c004c7e39869680fbeb1a.140674484406368 removed.
+2026-12-22 02:12:06,654 - WARNING - End of eval at 1797905526.6546052
+2026-12-22 02:39:15,810 - WARNING - Starting evaluation at 1797907155.810351
+2026-12-22 02:39:15,817 - WARNING - Starting evaluation at 1797907155.817896
+2026-12-22 02:39:15,825 - WARNING - Starting evaluation at 1797907155.8259215
+2026-12-22 02:39:15,833 - WARNING - Starting evaluation at 1797907155.8330333
+2026-12-22 02:39:15,840 - WARNING - Starting evaluation at 1797907155.840936
+2026-12-22 09:46:22,810 - INFO - Grading answer for django__django-13220...
+2026-12-22 09:46:22,815 - INFO - report: {'django__django-13220': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'coverage_pred': 0.8666666666666667, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 0.8666666666666667, 'coverage_delta_gold': 1.0, 'added_f2p': 0, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_repro_agent_django__django-13220 (unittest.loader._FailedTest)']}, 'tests_pred': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': ['test_validation_error_equality_is_order_insensitive (test_repro_agent_django__django-13220.TestValidationError)'], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_messages_concatenates_error_dict_values (test_exceptions.test_validation_error.TestValidationError)', 'test_hash_nested (test_exceptions.test_validation_error.TestValidationError)', 'test_eq (test_exceptions.test_validation_error.TestValidationError)', 'test_hash (test_exceptions.test_validation_error.TestValidationError)', 'test_eq_nested (test_exceptions.test_validation_error.TestValidationError)'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for django__django-13220: resolved: False

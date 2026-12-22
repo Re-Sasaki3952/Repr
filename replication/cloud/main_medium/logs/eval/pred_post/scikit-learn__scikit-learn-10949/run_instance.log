@@ -1,0 +1,46 @@
+2026-12-22 08:25:13,983 - WARNING - Starting evaluation at 1797927913.9838712
+2026-12-22 08:25:14,212 - INFO - Creating container for scikit-learn__scikit-learn-10949...
+2026-12-22 08:25:14,238 - INFO - Container for scikit-learn__scikit-learn-10949 created: 2fbcf5850999dd66ac7da520016ce61d4007253c3c66b5c8de396f550b15a693
+2026-12-22 08:25:14,348 - INFO - Container for scikit-learn__scikit-learn-10949 started: 2fbcf5850999dd66ac7da520016ce61d4007253c3c66b5c8de396f550b15a693
+2026-12-22 08:25:14,598 - INFO - Git diff before:
+
+2026-12-22 08:25:14,598 - INFO - Eval script for scikit-learn__scikit-learn-10949 written to eval.sh, now applying to container...
+2026-12-22 08:25:17,970 - INFO - Test output for scikit-learn__scikit-learn-10949 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/scikit-learn__scikit-learn-10949/test_output.txt
+2026-12-22 08:25:18,035 - INFO - Git diff after:
+diff --git a/sklearn/utils/validation.py b/sklearn/utils/validation.py
+index fe1f7236ec..a000d93562 100644
+--- a/sklearn/utils/validation.py
++++ b/sklearn/utils/validation.py
+@@ -466,6 +466,12 @@ def check_array(array, accept_sparse=False, accept_large_sparse=True,
+         # not a data type (e.g. a column named dtype in a pandas DataFrame)
+         dtype_orig = None
+ 
++    # check if the object contains several dtypes (typically a pandas
++    # DataFrame), and store them. If not, store None.
++    dtypes_orig = None
++    if hasattr(array, "dtypes") and hasattr(array, "__array__"):
++        dtypes_orig = np.array(array.dtypes)
++
+     if dtype_numeric:
+         if dtype_orig is not None and dtype_orig.kind == "O":
+             # if input is object, convert to float.
+@@ -581,6 +587,16 @@ def check_array(array, accept_sparse=False, accept_large_sparse=True,
+     if copy and np.may_share_memory(array, array_orig):
+         array = np.array(array, dtype=dtype, order=order)
+ 
++    if (warn_on_dtype and dtypes_orig is not None and
++            {array.dtype} != set(dtypes_orig)):
++        # if there was at the beginning some other types than the final one
++        # (for instance in a DataFrame that can contain several dtypes) then
++        # some data must have been converted
++        msg = ("Data with input dtype %s were all converted to %s%s."
++               % (', '.join(map(str, sorted(set(dtypes_orig)))), array.dtype,
++                  context))
++        warnings.warn(msg, DataConversionWarning, stacklevel=3)
++
+     return array
+2026-12-22 08:25:18,035 - INFO - Git diff changed after running eval script
+2026-12-22 08:25:18,035 - INFO - Attempting to stop container exec.eval.x86_64.437918b9cd24690e5e9c56.d6a7a45ebf81a78e1611c6.140142208437376...
+2026-12-22 08:25:33,170 - INFO - Attempting to remove container exec.eval.x86_64.437918b9cd24690e5e9c56.d6a7a45ebf81a78e1611c6.140142208437376...
+2026-12-22 08:25:33,192 - INFO - Container exec.eval.x86_64.437918b9cd24690e5e9c56.d6a7a45ebf81a78e1611c6.140142208437376 removed.
+2026-12-22 08:25:33,192 - WARNING - End of eval at 1797927933.1922674

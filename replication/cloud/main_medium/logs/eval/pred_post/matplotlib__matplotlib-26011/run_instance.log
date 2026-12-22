@@ -1,0 +1,37 @@
+2026-12-22 06:45:32,721 - WARNING - Starting evaluation at 1797921932.721712
+2026-12-22 06:45:32,856 - INFO - Creating container for matplotlib__matplotlib-26011...
+2026-12-22 06:45:32,873 - INFO - Container for matplotlib__matplotlib-26011 created: b7d6f5c87790e51a727a94ed4ad0b6ef89ababbf94d4166863bc7531f01d0969
+2026-12-22 06:45:32,955 - INFO - Container for matplotlib__matplotlib-26011 started: b7d6f5c87790e51a727a94ed4ad0b6ef89ababbf94d4166863bc7531f01d0969
+2026-12-22 06:45:33,798 - INFO - Git diff before:
+
+2026-12-22 06:45:33,798 - INFO - Eval script for matplotlib__matplotlib-26011 written to eval.sh, now applying to container...
+2026-12-22 06:46:29,642 - INFO - Test output for matplotlib__matplotlib-26011 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-26011/test_output.txt
+2026-12-22 06:46:29,710 - INFO - Git diff after:
+diff --git a/lib/matplotlib/axis.py b/lib/matplotlib/axis.py
+index e6e7e29f11..782d8c4acc 100644
+--- a/lib/matplotlib/axis.py
++++ b/lib/matplotlib/axis.py
+@@ -1241,11 +1241,13 @@ class Axis(martist.Artist):
+             self.axes.callbacks.process(f"{name}lim_changed", self.axes)
+             # Call all of the other axes that are shared with this one
+             for other in self._get_shared_axes():
+-                if other is not self.axes:
+-                    other._axis_map[name]._set_lim(
+-                        v0, v1, emit=False, auto=auto)
+-                    if other.figure != self.figure:
+-                        other.figure.canvas.draw_idle()
++                if other is self.axes:
++                    continue
++                other._axis_map[name]._set_lim(v0, v1, emit=False, auto=auto)
++                if emit:
++                    other.callbacks.process(f"{name}lim_changed", other)
++                if other.figure != self.figure:
++                    other.figure.canvas.draw_idle()
+ 
+         self.stale = True
+         return v0, v1
+2026-12-22 06:46:29,710 - INFO - Git diff changed after running eval script
+2026-12-22 06:46:29,710 - INFO - Attempting to stop container exec.eval.x86_64.45d329a5421c635267e2be.7e28c6c330f90c51c48b43.140142208107248...
+2026-12-22 06:46:44,880 - INFO - Attempting to remove container exec.eval.x86_64.45d329a5421c635267e2be.7e28c6c330f90c51c48b43.140142208107248...
+2026-12-22 06:46:44,910 - INFO - Container exec.eval.x86_64.45d329a5421c635267e2be.7e28c6c330f90c51c48b43.140142208107248 removed.
+2026-12-22 06:46:44,911 - WARNING - End of eval at 1797922004.9110303

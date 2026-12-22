@@ -1,0 +1,28 @@
+2026-12-22 07:44:43,117 - WARNING - Starting evaluation at 1797925483.1174664
+2026-12-22 07:44:43,284 - INFO - Creating container for pylint-dev__pylint-6506...
+2026-12-22 07:44:43,300 - INFO - Container for pylint-dev__pylint-6506 created: e18355d544bac2713724a4b6457d7b9ad71547ffdf28a4a98c71927dd976567b
+2026-12-22 07:44:43,394 - INFO - Container for pylint-dev__pylint-6506 started: e18355d544bac2713724a4b6457d7b9ad71547ffdf28a4a98c71927dd976567b
+2026-12-22 07:44:43,527 - INFO - Git diff before:
+
+2026-12-22 07:44:43,528 - INFO - Eval script for pylint-dev__pylint-6506 written to eval.sh, now applying to container...
+2026-12-22 07:44:47,016 - INFO - Test output for pylint-dev__pylint-6506 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pylint-dev__pylint-6506/test_output.txt
+2026-12-22 07:44:47,071 - INFO - Git diff after:
+diff --git a/pylint/config/config_initialization.py b/pylint/config/config_initialization.py
+index 24e453a73..f688c4cf3 100644
+--- a/pylint/config/config_initialization.py
++++ b/pylint/config/config_initialization.py
+@@ -81,8 +81,7 @@ def _config_initialization(
+             unrecognized_options.append(opt[1:])
+     if unrecognized_options:
+         msg = ", ".join(unrecognized_options)
+-        linter.add_message("unrecognized-option", line=0, args=msg)
+-        raise _UnrecognizedOptionError(options=unrecognized_options)
++        linter._arg_parser.error(f"Unrecognized option found: {msg}")
+ 
+     # Set the current module to configuration as we don't know where
+     # the --load-plugins key is coming from
+2026-12-22 07:44:47,071 - INFO - Git diff changed after running eval script
+2026-12-22 07:44:47,071 - INFO - Attempting to stop container exec.eval.x86_64.efca49fa1fde6067d6f416.ba01bc2dc73fe434f4d565.140142208434784...
+2026-12-22 07:45:02,292 - INFO - Attempting to remove container exec.eval.x86_64.efca49fa1fde6067d6f416.ba01bc2dc73fe434f4d565.140142208434784...
+2026-12-22 07:45:02,313 - INFO - Container exec.eval.x86_64.efca49fa1fde6067d6f416.ba01bc2dc73fe434f4d565.140142208434784 removed.
+2026-12-22 07:45:02,313 - WARNING - End of eval at 1797925502.313471

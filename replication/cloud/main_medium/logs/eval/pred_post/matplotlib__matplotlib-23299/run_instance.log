@@ -1,0 +1,37 @@
+2026-12-22 04:55:47,590 - WARNING - Starting evaluation at 1797915347.5907133
+2026-12-22 04:55:47,749 - INFO - Creating container for matplotlib__matplotlib-23299...
+2026-12-22 04:55:47,767 - INFO - Container for matplotlib__matplotlib-23299 created: acf29a7b96a181c95d095cbd407d408c24133476c4a64350ad02dfafccef7a6f
+2026-12-22 04:55:47,860 - INFO - Container for matplotlib__matplotlib-23299 started: acf29a7b96a181c95d095cbd407d408c24133476c4a64350ad02dfafccef7a6f
+2026-12-22 04:55:48,728 - INFO - Git diff before:
+
+2026-12-22 04:55:48,728 - INFO - Eval script for matplotlib__matplotlib-23299 written to eval.sh, now applying to container...
+2026-12-22 04:56:39,773 - INFO - Test output for matplotlib__matplotlib-23299 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-23299/test_output.txt
+2026-12-22 04:56:39,852 - INFO - Git diff after:
+diff --git a/lib/matplotlib/__init__.py b/lib/matplotlib/__init__.py
+index c268a56724..528be266ff 100644
+--- a/lib/matplotlib/__init__.py
++++ b/lib/matplotlib/__init__.py
+@@ -1059,6 +1059,8 @@ def rc_context(rc=None, fname=None):
+     """
+     Return a context manager for temporarily changing rcParams.
+ 
++    The :rc:`backend` will not be reset by the context manager.
++
+     Parameters
+     ----------
+     rc : dict
+@@ -1087,7 +1089,8 @@ def rc_context(rc=None, fname=None):
+              plt.plot(x, y)  # uses 'print.rc'
+ 
+     """
+-    orig = rcParams.copy()
++    orig = dict(rcParams.copy())
++    del orig['backend']
+     try:
+         if fname:
+             rc_file(fname)
+2026-12-22 04:56:39,852 - INFO - Git diff changed after running eval script
+2026-12-22 04:56:39,852 - INFO - Attempting to stop container exec.eval.x86_64.5d1bd3cec2f8291fa72ed0.c9586cc3139ab831a35582.140142208113392...
+2026-12-22 04:56:54,998 - INFO - Attempting to remove container exec.eval.x86_64.5d1bd3cec2f8291fa72ed0.c9586cc3139ab831a35582.140142208113392...
+2026-12-22 04:56:55,031 - INFO - Container exec.eval.x86_64.5d1bd3cec2f8291fa72ed0.c9586cc3139ab831a35582.140142208113392 removed.
+2026-12-22 04:56:55,031 - WARNING - End of eval at 1797915415.0313842

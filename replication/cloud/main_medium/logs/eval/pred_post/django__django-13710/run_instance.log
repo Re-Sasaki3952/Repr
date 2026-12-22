@@ -1,0 +1,34 @@
+2026-12-22 09:50:10,691 - WARNING - Starting evaluation at 1797933010.6916254
+2026-12-22 09:50:10,896 - INFO - Creating container for django__django-13710...
+2026-12-22 09:50:10,916 - INFO - Container for django__django-13710 created: 844f78cabb7ed80287d9da7374e14e1d7aba3fc7d9811aaebfe966541361165d
+2026-12-22 09:50:11,010 - INFO - Container for django__django-13710 started: 844f78cabb7ed80287d9da7374e14e1d7aba3fc7d9811aaebfe966541361165d
+2026-12-22 09:50:11,564 - INFO - Git diff before:
+
+2026-12-22 09:50:11,564 - INFO - Eval script for django__django-13710 written to eval.sh, now applying to container...
+2026-12-22 09:50:16,980 - INFO - Test output for django__django-13710 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-13710/test_output.txt
+2026-12-22 09:50:17,045 - INFO - Git diff after:
+diff --git a/django/contrib/admin/options.py b/django/contrib/admin/options.py
+index dadd4acfa1..1e5fab917e 100644
+--- a/django/contrib/admin/options.py
++++ b/django/contrib/admin/options.py
+@@ -2037,10 +2037,13 @@ class InlineModelAdmin(BaseModelAdmin):
+         self.opts = self.model._meta
+         self.has_registered_model = admin_site.is_registered(self.model)
+         super().__init__()
++        if self.verbose_name_plural is None:
++            if self.verbose_name is None:
++                self.verbose_name_plural = self.model._meta.verbose_name_plural
++            else:
++                self.verbose_name_plural = format_lazy('{}s', self.verbose_name)
+         if self.verbose_name is None:
+             self.verbose_name = self.model._meta.verbose_name
+-        if self.verbose_name_plural is None:
+-            self.verbose_name_plural = self.model._meta.verbose_name_plural
+ 
+     @property
+     def media(self):
+2026-12-22 09:50:17,045 - INFO - Git diff changed after running eval script
+2026-12-22 09:50:17,045 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.e9e479ac494a5d8437325d.139741108298400...
+2026-12-22 09:50:32,191 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.e9e479ac494a5d8437325d.139741108298400...
+2026-12-22 09:50:32,251 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.e9e479ac494a5d8437325d.139741108298400 removed.
+2026-12-22 09:50:32,251 - WARNING - End of eval at 1797933032.2516484

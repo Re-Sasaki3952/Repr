@@ -1,0 +1,34 @@
+2026-12-22 02:14:13,979 - WARNING - Starting evaluation at 1797905653.9790359
+2026-12-22 02:14:14,109 - INFO - Creating container for django__django-13230...
+2026-12-22 02:14:14,133 - INFO - Container for django__django-13230 created: 1c684a12c0ae8e94a4918c527ee8d08be26548aee96f291c8e22d786022140e5
+2026-12-22 02:14:14,210 - INFO - Container for django__django-13230 started: 1c684a12c0ae8e94a4918c527ee8d08be26548aee96f291c8e22d786022140e5
+2026-12-22 02:14:14,681 - INFO - Git diff before:
+
+2026-12-22 02:14:14,682 - INFO - Eval script for django__django-13230 written to eval.sh, now applying to container...
+2026-12-22 02:14:19,172 - INFO - Test output for django__django-13230 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-13230/test_output.txt
+2026-12-22 02:14:19,230 - INFO - Git diff after:
+diff --git a/django/contrib/syndication/views.py b/django/contrib/syndication/views.py
+index 68ffb0bfe0..df97103318 100644
+--- a/django/contrib/syndication/views.py
++++ b/django/contrib/syndication/views.py
+@@ -212,6 +212,7 @@ class Feed:
+                 author_name=author_name,
+                 author_email=author_email,
+                 author_link=author_link,
++                comments=self._get_dynamic_attr('item_comments', item),
+                 categories=self._get_dynamic_attr('item_categories', item),
+                 item_copyright=self._get_dynamic_attr('item_copyright', item),
+                 **self.item_extra_kwargs(item)
+2026-12-22 02:14:19,230 - INFO - Git diff changed after running eval script
+2026-12-22 02:14:19,230 - INFO - Attempting to stop container exec.eval.x86_64.f904a9d2e0f61fc0d70077.67a61d6d5a8359a0b49a27.140674484406224...
+2026-12-22 02:14:34,373 - INFO - Attempting to remove container exec.eval.x86_64.f904a9d2e0f61fc0d70077.67a61d6d5a8359a0b49a27.140674484406224...
+2026-12-22 02:14:34,411 - INFO - Container exec.eval.x86_64.f904a9d2e0f61fc0d70077.67a61d6d5a8359a0b49a27.140674484406224 removed.
+2026-12-22 02:14:34,412 - WARNING - End of eval at 1797905674.4119875
+2026-12-22 02:39:15,857 - WARNING - Starting evaluation at 1797907155.8574002
+2026-12-22 02:39:15,864 - WARNING - Starting evaluation at 1797907155.8646145
+2026-12-22 02:39:15,872 - WARNING - Starting evaluation at 1797907155.872172
+2026-12-22 02:39:15,879 - WARNING - Starting evaluation at 1797907155.8796515
+2026-12-22 02:39:15,887 - WARNING - Starting evaluation at 1797907155.8877454
+2026-12-22 09:46:22,815 - INFO - Grading answer for django__django-13230...
+2026-12-22 09:46:22,818 - INFO - report: {'django__django-13230': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 1.0, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 1.0, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_repro_agent_django__django-13230 (unittest.loader._FailedTest)']}, 'tests_pred': {'FAIL_TO_PASS': ['test_item_comments_are_forwarded_to_rss_feed (test_repro_agent_django__django-13230.SyndicationItemCommentsTests)'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_rss2_feed (syndication_tests.tests.SyndicationFeedTest)'], 'PASS_TO_PASS': ['test_rss2_feed_guid_permalink_false (syndication_tests.tests.SyndicationFeedTest)', 'test_feed_url (syndication_tests.tests.SyndicationFeedTest)', 'test_feed_generator_language_attribute (syndication_tests.tests.SyndicationFeedTest)', 'test_naive_datetime_conversion (syndication_tests.tests.SyndicationFeedTest)', 'test_latest_post_date (syndication_tests.tests.SyndicationFeedTest)', 'test_rss2_feed_guid_permalink_true (syndication_tests.tests.SyndicationFeedTest)', 'test_rss2_multiple_enclosures (syndication_tests.tests.SyndicationFeedTest)', 'test_item_link_error (syndication_tests.tests.SyndicationFeedTest)', 'test_custom_feed_generator (syndication_tests.tests.SyndicationFeedTest)', 'test_title_escaping (syndication_tests.tests.SyndicationFeedTest)', 'test_atom_multiple_enclosures (syndication_tests.tests.SyndicationFeedTest)', 'test_feed_last_modified_time (syndication_tests.tests.SyndicationFeedTest)', 'test_atom_single_enclosure (syndication_tests.tests.SyndicationFeedTest)', 'test_aware_datetime_conversion (syndication_tests.tests.SyndicationFeedTest)', 'test_add_domain (syndication_tests.tests.SyndicationFeedTest)', 'test_template_context_feed (syndication_tests.tests.SyndicationFeedTest)', 'test_secure_urls (syndication_tests.tests.SyndicationFeedTest)', 'test_atom_feed_published_and_updated_elements (syndication_tests.tests.SyndicationFeedTest)', 'test_atom_feed (syndication_tests.tests.SyndicationFeedTest)', 'test_template_feed (syndication_tests.tests.SyndicationFeedTest)', 'test_feed_last_modified_time_naive_date (syndication_tests.tests.SyndicationFeedTest)', 'test_rss091_feed (syndication_tests.tests.SyndicationFeedTest)', 'test_rss2_single_enclosure (syndication_tests.tests.SyndicationFeedTest)'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for django__django-13230: resolved: True

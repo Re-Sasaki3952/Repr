@@ -1,0 +1,32 @@
+2026-12-22 03:16:28,404 - WARNING - Starting evaluation at 1797909388.4046755
+2026-12-22 03:16:28,621 - INFO - Creating container for django__django-14667...
+2026-12-22 03:16:28,665 - INFO - Container for django__django-14667 created: 8350aa0b15bcac13ed40f094cbc74465dcae6254ff5f676c4aaafb820c88d44a
+2026-12-22 03:16:28,785 - INFO - Container for django__django-14667 started: 8350aa0b15bcac13ed40f094cbc74465dcae6254ff5f676c4aaafb820c88d44a
+2026-12-22 03:16:29,330 - INFO - Git diff before:
+
+2026-12-22 03:16:29,331 - INFO - Eval script for django__django-14667 written to eval.sh, now applying to container...
+2026-12-22 03:16:34,511 - INFO - Test output for django__django-14667 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14667/test_output.txt
+2026-12-22 03:16:34,572 - INFO - Git diff after:
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index 8837881579..af5f684943 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -2086,7 +2086,12 @@ class Query(BaseExpression):
+             self.deferred_loading = existing.union(field_names), True
+         else:
+             # Remove names from the set of any existing "immediate load" names.
+-            self.deferred_loading = existing.difference(field_names), False
++            if new_existing := existing.difference(field_names):
++                self.deferred_loading = new_existing, False
++            else:
++                self.clear_deferred_loading()
++                if new_only := set(field_names).difference(existing):
++                    self.deferred_loading = new_only, True
+ 
+     def add_immediate_loading(self, field_names):
+         """
+2026-12-22 03:16:34,573 - INFO - Git diff changed after running eval script
+2026-12-22 03:16:34,573 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.13206002d0ce923db646d1.140142209661216...
+2026-12-22 03:16:49,725 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.13206002d0ce923db646d1.140142209661216...
+2026-12-22 03:16:49,774 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.13206002d0ce923db646d1.140142209661216 removed.
+2026-12-22 03:16:49,774 - WARNING - End of eval at 1797909409.7748816

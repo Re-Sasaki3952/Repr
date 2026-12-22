@@ -1,0 +1,44 @@
+2026-12-22 02:16:46,772 - WARNING - Starting evaluation at 1797905806.7724042
+2026-12-22 02:17:02,075 - ERROR - Error in evaluating model for django__django-13448: exec.eval.x86_64.f904a9d2e0f61fc0d70077.30ac28e638b67f9090350d:latest: The command '/bin/sh -c /bin/bash /root/setup_repo.sh' returned a non-zero code: 128
+Check (image_build_logs/instances/exec.eval.x86_64.f904a9d2e0f61fc0d70077.30ac28e638b67f9090350d__latest/build_image.log) for more information.
+2026-12-22 02:17:02,113 - INFO - Traceback (most recent call last):
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 259, in build_image
+    for line in response:
+                ^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 103, in docker_build_api
+    raise docker.errors.BuildError(
+docker.errors.BuildError: The command '/bin/sh -c /bin/bash /root/setup_repo.sh' returned a non-zero code: 128
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/isenglab/reproagent/src/swtbench/run_evaluation.py", line 223, in run_eval_exec_spec
+    container = start_container(exec_spec, client, logger, build_mode=build_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 864, in start_container
+    container = build_container(exec_spec, client, logger, exec_spec.rm_image, exec_spec.force_rebuild, build_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 832, in build_container
+    build_instance_image_from_exec_spec(exec_spec, force_rebuild, build_mode)
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 707, in build_instance_image_from_exec_spec
+    build_image(
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 264, in build_image
+    raise BuildImageError(image_name, str(e), logger) from e
+src.swtbench.docker_build.BuildImageError: exec.eval.x86_64.f904a9d2e0f61fc0d70077.30ac28e638b67f9090350d:latest: The command '/bin/sh -c /bin/bash /root/setup_repo.sh' returned a non-zero code: 128
+Check (image_build_logs/instances/exec.eval.x86_64.f904a9d2e0f61fc0d70077.30ac28e638b67f9090350d__latest/build_image.log) for more information.
+
+2026-12-22 02:17:02,150 - WARNING - End of eval at 1797905822.150842
+2026-12-22 02:45:30,763 - WARNING - Starting evaluation at 1797907530.7639499
+2026-12-22 02:46:07,125 - INFO - Creating container for django__django-13448...
+2026-12-22 02:46:07,229 - INFO - Container for django__django-13448 created: 09314571bae0ed9f07acd5d22561335fbb288edb34ea022add9e6fb53819a7bb
+2026-12-22 02:46:07,331 - INFO - Container for django__django-13448 started: 09314571bae0ed9f07acd5d22561335fbb288edb34ea022add9e6fb53819a7bb
+2026-12-22 02:46:07,982 - INFO - Git diff before:
+
+2026-12-22 02:46:07,983 - INFO - Eval script for django__django-13448 written to eval.sh, now applying to container...
+2026-12-22 02:46:13,005 - INFO - Test output for django__django-13448 written to run_instance_swt_logs/main_eval/pred_pre__ReProAgent_gpt-5.4-mini-medium/django__django-13448/test_output.txt
+2026-12-22 02:46:13,058 - INFO - Git diff after:
+
+2026-12-22 02:46:13,058 - INFO - Attempting to stop container exec.eval.x86_64.f904a9d2e0f61fc0d70077.30ac28e638b67f9090350d.140142208083264...
+2026-12-22 02:46:28,298 - INFO - Attempting to remove container exec.eval.x86_64.f904a9d2e0f61fc0d70077.30ac28e638b67f9090350d.140142208083264...
+2026-12-22 02:46:28,340 - INFO - Container exec.eval.x86_64.f904a9d2e0f61fc0d70077.30ac28e638b67f9090350d.140142208083264 removed.
+2026-12-22 02:46:28,340 - WARNING - End of eval at 1797907588.340153

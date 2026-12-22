@@ -1,0 +1,39 @@
+2026-12-22 01:56:34,587 - WARNING - Starting evaluation at 1797904594.5876667
+2026-12-22 01:56:34,721 - INFO - Creating container for django__django-12470...
+2026-12-22 01:56:34,740 - INFO - Container for django__django-12470 created: 24d2fa5f3f0f875d3f7677f3280468e5bb8860919b608a3327b7ee67134da913
+2026-12-22 01:56:34,825 - INFO - Container for django__django-12470 started: 24d2fa5f3f0f875d3f7677f3280468e5bb8860919b608a3327b7ee67134da913
+2026-12-22 01:56:35,294 - INFO - Git diff before:
+
+2026-12-22 01:56:35,294 - INFO - Eval script for django__django-12470 written to eval.sh, now applying to container...
+2026-12-22 01:56:40,068 - INFO - Test output for django__django-12470 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-12470/test_output.txt
+2026-12-22 01:56:40,120 - INFO - Git diff after:
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index 92213a4e67..63ca817355 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -709,9 +709,9 @@ class SQLCompiler:
+         field, targets, alias, joins, path, opts, transform_function = self._setup_joins(pieces, opts, alias)
+ 
+         # If we get to this point and the field is a relation to another model,
+-        # append the default ordering for that model unless the attribute name
+-        # of the field is specified.
+-        if field.is_relation and opts.ordering and getattr(field, 'attname', None) != name:
++        # append the default ordering for that model unless it is the pk
++        # shortcut or the attribute name of the field that is specified.
++        if field.is_relation and opts.ordering and getattr(field, 'attname', None) != name and name != 'pk':
+             # Firstly, avoid infinite loops.
+             already_seen = already_seen or set()
+             join_tuple = tuple(getattr(self.query.alias_map[j], 'join_cols', None) for j in joins)
+2026-12-22 01:56:40,120 - INFO - Git diff changed after running eval script
+2026-12-22 01:56:40,120 - INFO - Attempting to stop container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.5e1d9001414e16eac583d1.140674483691280...
+2026-12-22 01:56:55,257 - INFO - Attempting to remove container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.5e1d9001414e16eac583d1.140674483691280...
+2026-12-22 01:56:55,302 - INFO - Container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.5e1d9001414e16eac583d1.140674483691280 removed.
+2026-12-22 01:56:55,302 - WARNING - End of eval at 1797904615.3024364
+2026-12-22 02:35:42,207 - WARNING - Starting evaluation at 1797906942.2071187
+2026-12-22 02:35:42,216 - WARNING - Starting evaluation at 1797906942.2165797
+2026-12-22 02:35:42,224 - WARNING - Starting evaluation at 1797906942.2241457
+2026-12-22 02:35:42,232 - WARNING - Starting evaluation at 1797906942.2325823
+2026-12-22 02:35:42,239 - WARNING - Starting evaluation at 1797906942.2399106
+2026-12-22 09:46:22,726 - INFO - Grading answer for django__django-12470...
+2026-12-22 09:46:22,731 - INFO - report: {'django__django-12470': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 1.0, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 1.0, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_repro_agent_django__django-12470 (unittest.loader._FailedTest)']}, 'tests_pred': {'FAIL_TO_PASS': ['test_inherited_parent_ordering_desc_pk (test_repro_agent_django__django-12470.InheritedOrderingRegressionTest)'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_init_subclass (model_inheritance.tests.ModelInheritanceTests)', 'test_inherited_ordering_pk_desc (model_inheritance.tests.ModelInheritanceTests)'], 'PASS_TO_PASS': ['test_parent_child_one_to_one_link (model_inheritance.tests.ModelInheritanceDataTests)', 'test_update_parent_filtering (model_inheritance.tests.ModelInheritanceTests)', 'test_update_inherited_model (model_inheritance.tests.ModelInheritanceDataTests)', 'test_model_with_distinct_related_query_name (model_inheritance.tests.ModelInheritanceTests)', 'test_filter_inherited_model (model_inheritance.tests.ModelInheritanceDataTests)', 'test_reverse_relation_for_different_hierarchy_tree (model_inheritance.tests.ModelInheritanceTests)', 'test_exclude_inherited_on_null (model_inheritance.tests.ModelInheritanceDataTests)', 'test_update_query_counts (model_inheritance.tests.ModelInheritanceDataTests)', 'test_unique_together (model_inheritance.tests.InheritanceUniqueTests)', 'test_abstract_parent_link (model_inheritance.tests.ModelInheritanceTests)', 'test_model_with_distinct_accessors (model_inheritance.tests.ModelInheritanceTests)', 'test_related_objects_for_inherited_models (model_inheritance.tests.ModelInheritanceDataTests)', 'test_set_name (model_inheritance.tests.ModelInheritanceTests)', 'test_parent_cache_reuse (model_inheritance.tests.ModelInheritanceDataTests)', 'test_values_works_on_parent_model_fields (model_inheritance.tests.ModelInheritanceDataTests)', 'test_custompk_m2m (model_inheritance.tests.ModelInheritanceTests)', 'test_inherited_multiple_objects_returned_exception (model_inheritance.tests.ModelInheritanceDataTests)', 'test_update_works_on_parent_and_child_models_at_once (model_inheritance.tests.ModelInheritanceDataTests)', 'test_parent_child_one_to_one_link_on_nonrelated_objects (model_inheritance.tests.ModelInheritanceDataTests)', 'test_eq (model_inheritance.tests.ModelInheritanceTests)', 'test_parent_fields_available_for_filtering_in_child_model (model_inheritance.tests.ModelInheritanceDataTests)', 'test_abstract_fk_related_name (model_inheritance.tests.InheritanceSameModelNameTests)', 'test_unique (model_inheritance.tests.InheritanceUniqueTests)', 'test_create_child_no_update (model_inheritance.tests.ModelInheritanceTests)', 'test_meta_fields_and_ordering (model_inheritance.tests.ModelInheritanceTests)', 'test_inherited_does_not_exist_exception (model_inheritance.tests.ModelInheritanceDataTests)', 'test_select_related_works_on_parent_model_fields (model_inheritance.tests.ModelInheritanceDataTests)', 'test_filter_inherited_on_null (model_inheritance.tests.ModelInheritanceDataTests)', 'test_filter_on_parent_returns_object_of_parent_type (model_inheritance.tests.ModelInheritanceDataTests)', 'test_mixin_init (model_inheritance.tests.ModelInheritanceTests)', 'test_abstract (model_inheritance.tests.ModelInheritanceTests)', 'test_select_related_defer (model_inheritance.tests.ModelInheritanceDataTests)'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for django__django-12470: resolved: True

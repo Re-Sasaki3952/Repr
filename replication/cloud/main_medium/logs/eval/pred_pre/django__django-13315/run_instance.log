@@ -1,0 +1,44 @@
+2026-12-22 02:15:54,436 - WARNING - Starting evaluation at 1797905754.43612
+2026-12-22 02:16:16,947 - ERROR - Error in evaluating model for django__django-13315: exec.eval.x86_64.f904a9d2e0f61fc0d70077.e851bba4ae823c4c788821:latest: failed to apply diff: write /var/lib/docker/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/10762/fs/testbed/.git/objects/pack/pack-aae9264bfdc82f28cf7d87f312632f7639a915c5.idx: no space left on device
+Check (image_build_logs/instances/exec.eval.x86_64.f904a9d2e0f61fc0d70077.e851bba4ae823c4c788821__latest/build_image.log) for more information.
+2026-12-22 02:16:16,985 - INFO - Traceback (most recent call last):
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 259, in build_image
+    for line in response:
+                ^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 103, in docker_build_api
+    raise docker.errors.BuildError(
+docker.errors.BuildError: failed to apply diff: write /var/lib/docker/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/10762/fs/testbed/.git/objects/pack/pack-aae9264bfdc82f28cf7d87f312632f7639a915c5.idx: no space left on device
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/isenglab/reproagent/src/swtbench/run_evaluation.py", line 223, in run_eval_exec_spec
+    container = start_container(exec_spec, client, logger, build_mode=build_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 864, in start_container
+    container = build_container(exec_spec, client, logger, exec_spec.rm_image, exec_spec.force_rebuild, build_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 832, in build_container
+    build_instance_image_from_exec_spec(exec_spec, force_rebuild, build_mode)
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 707, in build_instance_image_from_exec_spec
+    build_image(
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 264, in build_image
+    raise BuildImageError(image_name, str(e), logger) from e
+src.swtbench.docker_build.BuildImageError: exec.eval.x86_64.f904a9d2e0f61fc0d70077.e851bba4ae823c4c788821:latest: failed to apply diff: write /var/lib/docker/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/10762/fs/testbed/.git/objects/pack/pack-aae9264bfdc82f28cf7d87f312632f7639a915c5.idx: no space left on device
+Check (image_build_logs/instances/exec.eval.x86_64.f904a9d2e0f61fc0d70077.e851bba4ae823c4c788821__latest/build_image.log) for more information.
+
+2026-12-22 02:16:17,023 - WARNING - End of eval at 1797905777.0238976
+2026-12-22 02:39:15,944 - WARNING - Starting evaluation at 1797907155.944641
+2026-12-22 02:40:30,085 - INFO - Creating container for django__django-13315...
+2026-12-22 02:40:30,109 - INFO - Container for django__django-13315 created: 4f32032805d4869fbfbf3127d3e8678a7a4e8a2b511f2f2d232fa580552b2983
+2026-12-22 02:40:30,204 - INFO - Container for django__django-13315 started: 4f32032805d4869fbfbf3127d3e8678a7a4e8a2b511f2f2d232fa580552b2983
+2026-12-22 02:40:30,734 - INFO - Git diff before:
+
+2026-12-22 02:40:30,734 - INFO - Eval script for django__django-13315 written to eval.sh, now applying to container...
+2026-12-22 02:40:35,996 - INFO - Test output for django__django-13315 written to run_instance_swt_logs/main_eval/pred_pre__ReProAgent_gpt-5.4-mini-medium/django__django-13315/test_output.txt
+2026-12-22 02:40:36,062 - INFO - Git diff after:
+
+2026-12-22 02:40:36,062 - INFO - Attempting to stop container exec.eval.x86_64.f904a9d2e0f61fc0d70077.e851bba4ae823c4c788821.140142208074624...
+2026-12-22 02:40:51,190 - INFO - Attempting to remove container exec.eval.x86_64.f904a9d2e0f61fc0d70077.e851bba4ae823c4c788821.140142208074624...
+2026-12-22 02:40:51,246 - INFO - Container exec.eval.x86_64.f904a9d2e0f61fc0d70077.e851bba4ae823c4c788821.140142208074624 removed.
+2026-12-22 02:40:51,246 - WARNING - End of eval at 1797907251.2466443

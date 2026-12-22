@@ -1,0 +1,27 @@
+2026-12-22 03:07:56,258 - WARNING - Starting evaluation at 1797908876.2588398
+2026-12-22 03:07:56,502 - INFO - Creating container for django__django-14238...
+2026-12-22 03:07:56,548 - INFO - Container for django__django-14238 created: 782ddd801d5634f02c9a50e0de4f17dde68e8c54d37715ee9992e5fc040ef647
+2026-12-22 03:07:56,669 - INFO - Container for django__django-14238 started: 782ddd801d5634f02c9a50e0de4f17dde68e8c54d37715ee9992e5fc040ef647
+2026-12-22 03:07:57,313 - INFO - Git diff before:
+
+2026-12-22 03:07:57,313 - INFO - Eval script for django__django-14238 written to eval.sh, now applying to container...
+2026-12-22 03:08:02,510 - INFO - Test output for django__django-14238 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14238/test_output.txt
+2026-12-22 03:08:02,579 - INFO - Git diff after:
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 0f53d9c30b..0ce7de02c6 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -2524,7 +2524,7 @@ class AutoFieldMeta(type):
+         return isinstance(instance, self._subclasses) or super().__instancecheck__(instance)
+ 
+     def __subclasscheck__(self, subclass):
+-        return subclass in self._subclasses or super().__subclasscheck__(subclass)
++        return issubclass(subclass, self._subclasses) or super().__subclasscheck__(subclass)
+ 
+ 
+ class AutoField(AutoFieldMixin, IntegerField, metaclass=AutoFieldMeta):
+2026-12-22 03:08:02,579 - INFO - Git diff changed after running eval script
+2026-12-22 03:08:02,579 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.b305362e3d8f5ec99447e4.140142209661696...
+2026-12-22 03:08:17,709 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.b305362e3d8f5ec99447e4.140142209661696...
+2026-12-22 03:08:17,751 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.b305362e3d8f5ec99447e4.140142209661696 removed.
+2026-12-22 03:08:17,751 - WARNING - End of eval at 1797908897.751704

@@ -1,0 +1,31 @@
+2026-12-22 03:41:40,896 - WARNING - Starting evaluation at 1797910900.8967154
+2026-12-22 03:41:41,141 - INFO - Creating container for django__django-15400...
+2026-12-22 03:41:41,161 - INFO - Container for django__django-15400 created: d56866ae8a702a2f226442ff53a48a515881e99d7b0b75313bf978e1a448176b
+2026-12-22 03:41:41,270 - INFO - Container for django__django-15400 started: d56866ae8a702a2f226442ff53a48a515881e99d7b0b75313bf978e1a448176b
+2026-12-22 03:41:41,845 - INFO - Git diff before:
+
+2026-12-22 03:41:41,846 - INFO - Eval script for django__django-15400 written to eval.sh, now applying to container...
+2026-12-22 03:41:46,084 - INFO - Test output for django__django-15400 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-15400/test_output.txt
+2026-12-22 03:41:46,139 - INFO - Git diff after:
+diff --git a/django/utils/functional.py b/django/utils/functional.py
+index 9e1be0fe0f..2696dd49c5 100644
+--- a/django/utils/functional.py
++++ b/django/utils/functional.py
+@@ -432,6 +432,12 @@ class SimpleLazyObject(LazyObject):
+             return result
+         return copy.deepcopy(self._wrapped, memo)
+ 
++    __add__ = new_method_proxy(operator.add)
++
++    @new_method_proxy
++    def __radd__(self, other):
++        return other + self
++
+ 
+ def partition(predicate, values):
+     """
+2026-12-22 03:41:46,139 - INFO - Git diff changed after running eval script
+2026-12-22 03:41:46,139 - INFO - Attempting to stop container exec.eval.x86_64.6b24dca158642bd6288384.fdc0a09f7dff5e7dbb1375.140142209515392...
+2026-12-22 03:42:01,339 - INFO - Attempting to remove container exec.eval.x86_64.6b24dca158642bd6288384.fdc0a09f7dff5e7dbb1375.140142209515392...
+2026-12-22 03:42:01,402 - INFO - Container exec.eval.x86_64.6b24dca158642bd6288384.fdc0a09f7dff5e7dbb1375.140142209515392 removed.
+2026-12-22 03:42:01,403 - WARNING - End of eval at 1797910921.4030128

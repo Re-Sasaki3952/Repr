@@ -1,0 +1,86 @@
+2026-12-22 09:29:45,522 - WARNING - Starting evaluation at 1797931785.5224776
+2026-12-22 09:29:45,664 - INFO - Creating container for sphinx-doc__sphinx-11445...
+2026-12-22 09:29:45,683 - INFO - Container for sphinx-doc__sphinx-11445 created: a1909682fd01b1a45f7b64265dec90c69957f2d16963c34826d9924e3c99cc66
+2026-12-22 09:29:45,799 - INFO - Container for sphinx-doc__sphinx-11445 started: a1909682fd01b1a45f7b64265dec90c69957f2d16963c34826d9924e3c99cc66
+2026-12-22 09:29:45,995 - INFO - Git diff before:
+diff --git a/tox.ini b/tox.ini
+index 512aa5f74..84c8093a3 100644
+--- a/tox.ini
++++ b/tox.ini
+@@ -24,7 +24,7 @@ setenv =
+     PYTHONWARNINGS = error
+     PYTEST_ADDOPTS = {env:PYTEST_ADDOPTS:} --color yes
+ commands=
+-    python -X dev -X warn_default_encoding -m pytest --durations 25 {posargs}
++    python -X dev -X warn_default_encoding -m pytest -rA --durations 25 {posargs}
+ 
+ [testenv:docs]
+ basepython = python3
+2026-12-22 09:29:45,995 - INFO - Eval script for sphinx-doc__sphinx-11445 written to eval.sh, now applying to container...
+2026-12-22 09:29:55,891 - INFO - Test output for sphinx-doc__sphinx-11445 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sphinx-doc__sphinx-11445/test_output.txt
+2026-12-22 09:29:55,940 - INFO - Git diff after:
+diff --git a/sphinx/util/rst.py b/sphinx/util/rst.py
+index 7a1538325..c875ea5b5 100644
+--- a/sphinx/util/rst.py
++++ b/sphinx/util/rst.py
+@@ -10,22 +10,17 @@ from unicodedata import east_asian_width
+ 
+ from docutils.parsers.rst import roles
+ from docutils.parsers.rst.languages import en as english
++from docutils.parsers.rst.states import Body
+ from docutils.statemachine import StringList
+ from docutils.utils import Reporter
+-from jinja2 import Environment
++from jinja2 import Environment, pass_environment
+ 
+ from sphinx.locale import __
+ from sphinx.util import docutils, logging
+ 
+-try:
+-    from jinja2.utils import pass_environment
+-except ImportError:
+-    from jinja2 import environmentfilter as pass_environment
+-
+-
+ logger = logging.getLogger(__name__)
+ 
+-docinfo_re = re.compile(':\\w+:.*?')
++FIELD_NAME_RE = re.compile(Body.patterns['field_marker'])
+ symbols_re = re.compile(r'([!-\-/:-@\[-`{-~])')  # symbols without dot(0x2e)
+ SECTIONING_CHARS = ['=', '-', '~']
+ 
+@@ -80,7 +75,7 @@ def prepend_prolog(content: StringList, prolog: str) -> None:
+     if prolog:
+         pos = 0
+         for line in content:
+-            if docinfo_re.match(line):
++            if FIELD_NAME_RE.match(line):
+                 pos += 1
+             else:
+                 break
+@@ -91,6 +86,7 @@ def prepend_prolog(content: StringList, prolog: str) -> None:
+             pos += 1
+ 
+         # insert prolog (after docinfo if exists)
++        lineno = 0
+         for lineno, line in enumerate(prolog.splitlines()):
+             content.insert(pos + lineno, line, '<rst_prolog>', lineno)
+ 
+diff --git a/tox.ini b/tox.ini
+index 512aa5f74..84c8093a3 100644
+--- a/tox.ini
++++ b/tox.ini
+@@ -24,7 +24,7 @@ setenv =
+     PYTHONWARNINGS = error
+     PYTEST_ADDOPTS = {env:PYTEST_ADDOPTS:} --color yes
+ commands=
+-    python -X dev -X warn_default_encoding -m pytest --durations 25 {posargs}
++    python -X dev -X warn_default_encoding -m pytest -rA --durations 25 {posargs}
+ 
+ [testenv:docs]
+ basepython = python3
+2026-12-22 09:29:55,940 - INFO - Git diff changed after running eval script
+2026-12-22 09:29:55,940 - INFO - Attempting to stop container exec.eval.x86_64.77d82541416cab86d0d86a.890a0d61ec6d25891f177e.140142208440688...
+2026-12-22 09:30:11,117 - INFO - Attempting to remove container exec.eval.x86_64.77d82541416cab86d0d86a.890a0d61ec6d25891f177e.140142208440688...
+2026-12-22 09:30:11,347 - INFO - Container exec.eval.x86_64.77d82541416cab86d0d86a.890a0d61ec6d25891f177e.140142208440688 removed.
+2026-12-22 09:30:11,347 - WARNING - End of eval at 1797931811.347906

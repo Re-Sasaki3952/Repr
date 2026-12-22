@@ -1,0 +1,42 @@
+2026-12-22 02:40:06,420 - WARNING - Starting evaluation at 1797907206.4206407
+2026-12-22 02:40:06,546 - INFO - Creating container for django__django-12983...
+2026-12-22 02:40:06,564 - INFO - Container for django__django-12983 created: 45da898229dfe6827dcaf2c13ec4bdc8ea7db3995dc61b8f7aa461a3b549b30a
+2026-12-22 02:40:06,660 - INFO - Container for django__django-12983 started: 45da898229dfe6827dcaf2c13ec4bdc8ea7db3995dc61b8f7aa461a3b549b30a
+2026-12-22 02:40:07,157 - INFO - Git diff before:
+
+2026-12-22 02:40:07,158 - INFO - Eval script for django__django-12983 written to eval.sh, now applying to container...
+2026-12-22 02:40:12,636 - INFO - Test output for django__django-12983 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-12983/test_output.txt
+2026-12-22 02:40:12,716 - INFO - Git diff after:
+diff --git a/django/utils/text.py b/django/utils/text.py
+index fb5f6298c4..4d77ce7f41 100644
+--- a/django/utils/text.py
++++ b/django/utils/text.py
+@@ -393,17 +393,18 @@ def unescape_string_literal(s):
+ @keep_lazy_text
+ def slugify(value, allow_unicode=False):
+     """
+-    Convert to ASCII if 'allow_unicode' is False. Convert spaces to hyphens.
+-    Remove characters that aren't alphanumerics, underscores, or hyphens.
+-    Convert to lowercase. Also strip leading and trailing whitespace.
++    Convert to ASCII if 'allow_unicode' is False. Convert spaces or repeated
++    dashes to single dashes. Remove characters that aren't alphanumerics,
++    underscores, or hyphens. Convert to lowercase. Also strip leading and
++    trailing whitespace, dashes, and underscores.
+     """
+     value = str(value)
+     if allow_unicode:
+         value = unicodedata.normalize('NFKC', value)
+     else:
+         value = unicodedata.normalize('NFKD', value).encode('ascii', 'ignore').decode('ascii')
+-    value = re.sub(r'[^\w\s-]', '', value.lower()).strip()
+-    return re.sub(r'[-\s]+', '-', value)
++    value = re.sub(r'[^\w\s-]', '', value.lower())
++    return re.sub(r'[-\s]+', '-', value).strip('-_')
+ 
+ 
+ def camel_case_to_spaces(value):
+2026-12-22 02:40:12,717 - INFO - Git diff changed after running eval script
+2026-12-22 02:40:12,717 - INFO - Attempting to stop container exec.eval.x86_64.f904a9d2e0f61fc0d70077.6a5d8271ccd20ac594520e.140142208074816...
+2026-12-22 02:40:27,882 - INFO - Attempting to remove container exec.eval.x86_64.f904a9d2e0f61fc0d70077.6a5d8271ccd20ac594520e.140142208074816...
+2026-12-22 02:40:27,942 - INFO - Container exec.eval.x86_64.f904a9d2e0f61fc0d70077.6a5d8271ccd20ac594520e.140142208074816 removed.
+2026-12-22 02:40:27,942 - WARNING - End of eval at 1797907227.9425561

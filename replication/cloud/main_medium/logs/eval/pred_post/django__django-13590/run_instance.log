@@ -1,0 +1,34 @@
+2026-12-22 02:51:09,780 - WARNING - Starting evaluation at 1797907869.7807696
+2026-12-22 02:53:54,184 - INFO - Creating container for django__django-13590...
+2026-12-22 02:53:54,212 - INFO - Container for django__django-13590 created: dc2348ef5ba8b0b8c6cc65455eaa108d7e55602990c4c595424e65de0b66740f
+2026-12-22 02:53:54,323 - INFO - Container for django__django-13590 started: dc2348ef5ba8b0b8c6cc65455eaa108d7e55602990c4c595424e65de0b66740f
+2026-12-22 02:53:54,841 - INFO - Git diff before:
+
+2026-12-22 02:53:54,841 - INFO - Eval script for django__django-13590 written to eval.sh, now applying to container...
+2026-12-22 02:53:59,608 - INFO - Test output for django__django-13590 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-13590/test_output.txt
+2026-12-22 02:53:59,678 - INFO - Git diff after:
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index 4648daf395..ee98984826 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -1077,10 +1077,14 @@ class Query(BaseExpression):
+         elif isinstance(value, (list, tuple)):
+             # The items of the iterable may be expressions and therefore need
+             # to be resolved independently.
+-            return type(value)(
++            values = (
+                 self.resolve_lookup_value(sub_value, can_reuse, allow_joins)
+                 for sub_value in value
+             )
++            type_ = type(value)
++            if hasattr(type_, '_make'):  # namedtuple
++                return type_(*values)
++            return type_(values)
+         return value
+ 
+     def solve_lookup_type(self, lookup):
+2026-12-22 02:53:59,678 - INFO - Git diff changed after running eval script
+2026-12-22 02:53:59,678 - INFO - Attempting to stop container exec.eval.x86_64.f904a9d2e0f61fc0d70077.4fa4af20abceab815de3ab.140142209661552...
+2026-12-22 02:54:14,861 - INFO - Attempting to remove container exec.eval.x86_64.f904a9d2e0f61fc0d70077.4fa4af20abceab815de3ab.140142209661552...
+2026-12-22 02:54:14,925 - INFO - Container exec.eval.x86_64.f904a9d2e0f61fc0d70077.4fa4af20abceab815de3ab.140142209661552 removed.
+2026-12-22 02:54:14,925 - WARNING - End of eval at 1797908054.9258344

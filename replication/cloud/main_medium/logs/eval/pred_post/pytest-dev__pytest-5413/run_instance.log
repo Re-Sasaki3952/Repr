@@ -1,0 +1,32 @@
+2026-12-22 07:57:56,673 - WARNING - Starting evaluation at 1797926276.6732483
+2026-12-22 07:57:56,785 - INFO - Creating container for pytest-dev__pytest-5413...
+2026-12-22 07:57:56,798 - INFO - Container for pytest-dev__pytest-5413 created: da3868bf6bb6a4404590b0d607d0154d1db5e4e4f48e83ea99a3610ad5d0bc3e
+2026-12-22 07:57:56,884 - INFO - Container for pytest-dev__pytest-5413 started: da3868bf6bb6a4404590b0d607d0154d1db5e4e4f48e83ea99a3610ad5d0bc3e
+2026-12-22 07:57:56,980 - INFO - Git diff before:
+
+2026-12-22 07:57:56,980 - INFO - Eval script for pytest-dev__pytest-5413 written to eval.sh, now applying to container...
+2026-12-22 07:58:00,103 - INFO - Test output for pytest-dev__pytest-5413 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pytest-dev__pytest-5413/test_output.txt
+2026-12-22 07:58:00,170 - INFO - Git diff after:
+diff --git a/src/_pytest/_code/code.py b/src/_pytest/_code/code.py
+index c4ed961ac..9644c61ec 100644
+--- a/src/_pytest/_code/code.py
++++ b/src/_pytest/_code/code.py
+@@ -534,13 +534,6 @@ class ExceptionInfo:
+         )
+         return fmt.repr_excinfo(self)
+ 
+-    def __str__(self):
+-        if self._excinfo is None:
+-            return repr(self)
+-        entry = self.traceback[-1]
+-        loc = ReprFileLocation(entry.path, entry.lineno + 1, self.exconly())
+-        return str(loc)
+-
+     def match(self, regexp):
+         """
+         Check whether the regular expression 'regexp' is found in the string
+2026-12-22 07:58:00,170 - INFO - Git diff changed after running eval script
+2026-12-22 07:58:00,170 - INFO - Attempting to stop container exec.eval.x86_64.657949df1b6085f86075ff.6422e79bc41f903aadb10d.140142208435792...
+2026-12-22 07:58:15,308 - INFO - Attempting to remove container exec.eval.x86_64.657949df1b6085f86075ff.6422e79bc41f903aadb10d.140142208435792...
+2026-12-22 07:58:15,328 - INFO - Container exec.eval.x86_64.657949df1b6085f86075ff.6422e79bc41f903aadb10d.140142208435792 removed.
+2026-12-22 07:58:15,328 - WARNING - End of eval at 1797926295.3285723

@@ -1,0 +1,26 @@
+2026-12-22 06:32:51,278 - WARNING - Starting evaluation at 1797921171.2782001
+2026-12-22 06:32:51,412 - INFO - Creating container for matplotlib__matplotlib-25433...
+2026-12-22 06:32:51,428 - INFO - Container for matplotlib__matplotlib-25433 created: 33a3c19a442fd7c1f022d0cbdd6e5d70adcba4d4e9fa89d86caa2441838b65d7
+2026-12-22 06:32:51,512 - INFO - Container for matplotlib__matplotlib-25433 started: 33a3c19a442fd7c1f022d0cbdd6e5d70adcba4d4e9fa89d86caa2441838b65d7
+2026-12-22 06:32:52,393 - INFO - Git diff before:
+
+2026-12-22 06:32:52,393 - INFO - Eval script for matplotlib__matplotlib-25433 written to eval.sh, now applying to container...
+2026-12-22 06:33:42,305 - INFO - Test output for matplotlib__matplotlib-25433 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-25433/test_output.txt
+2026-12-22 06:33:42,376 - INFO - Git diff after:
+diff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py
+index d2568fddbf..84a66d7a23 100644
+--- a/lib/matplotlib/figure.py
++++ b/lib/matplotlib/figure.py
+@@ -931,6 +931,7 @@ default: %(va)s
+         self._axobservers.process("_axes_change_event", self)
+         self.stale = True
+         self._localaxes.remove(ax)
++        self.canvas.release_mouse(ax)
+ 
+         # Break link between any shared axes
+         for name in ax._axis_names:
+2026-12-22 06:33:42,376 - INFO - Git diff changed after running eval script
+2026-12-22 06:33:42,376 - INFO - Attempting to stop container exec.eval.x86_64.45d329a5421c635267e2be.e01382ca77baab39d49cb8.140142208108160...
+2026-12-22 06:33:57,542 - INFO - Attempting to remove container exec.eval.x86_64.45d329a5421c635267e2be.e01382ca77baab39d49cb8.140142208108160...
+2026-12-22 06:33:57,571 - INFO - Container exec.eval.x86_64.45d329a5421c635267e2be.e01382ca77baab39d49cb8.140142208108160 removed.
+2026-12-22 06:33:57,571 - WARNING - End of eval at 1797921237.5713305

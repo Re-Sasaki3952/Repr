@@ -1,0 +1,33 @@
+2026-12-22 04:18:35,097 - WARNING - Starting evaluation at 1797913115.0970488
+2026-12-22 04:18:35,211 - INFO - Creating container for django__django-16910...
+2026-12-22 04:18:35,226 - INFO - Container for django__django-16910 created: 14c1ff6bfeb7627a841d751c2b67f5330a03df8b8f266bb488078cfce5a50a7f
+2026-12-22 04:18:35,302 - INFO - Container for django__django-16910 started: 14c1ff6bfeb7627a841d751c2b67f5330a03df8b8f266bb488078cfce5a50a7f
+2026-12-22 04:18:35,759 - INFO - Git diff before:
+
+2026-12-22 04:18:35,759 - INFO - Eval script for django__django-16910 written to eval.sh, now applying to container...
+2026-12-22 04:18:38,977 - INFO - Test output for django__django-16910 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-16910/test_output.txt
+2026-12-22 04:18:39,041 - INFO - Git diff after:
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index 781dfd5499..772ba13419 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -779,7 +779,13 @@ class Query(BaseExpression):
+         # Only include fields mentioned in the mask.
+         for field_name, field_mask in mask.items():
+             field = opts.get_field(field_name)
+-            field_select_mask = select_mask.setdefault(field, {})
++            # Retrieve the actual field associated with reverse relationships
++            # as that's what is expected in the select mask.
++            if field in opts.related_objects:
++                field_key = field.field
++            else:
++                field_key = field
++            field_select_mask = select_mask.setdefault(field_key, {})
+             if field_mask:
+                 if not field.is_relation:
+                     raise FieldError(next(iter(field_mask)))
+2026-12-22 04:18:39,041 - INFO - Git diff changed after running eval script
+2026-12-22 04:18:39,041 - INFO - Attempting to stop container exec.eval.x86_64.9097b18874f4d0ac315ef2.0b17ee11534d532f5b6f62.140142208112288...
+2026-12-22 04:18:54,237 - INFO - Attempting to remove container exec.eval.x86_64.9097b18874f4d0ac315ef2.0b17ee11534d532f5b6f62.140142208112288...
+2026-12-22 04:18:54,282 - INFO - Container exec.eval.x86_64.9097b18874f4d0ac315ef2.0b17ee11534d532f5b6f62.140142208112288 removed.
+2026-12-22 04:18:54,282 - WARNING - End of eval at 1797913134.2824013

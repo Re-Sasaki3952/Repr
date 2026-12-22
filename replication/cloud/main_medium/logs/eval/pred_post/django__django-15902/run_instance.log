@@ -1,0 +1,27 @@
+2026-12-22 03:54:48,676 - WARNING - Starting evaluation at 1797911688.6769605
+2026-12-22 03:54:48,806 - INFO - Creating container for django__django-15902...
+2026-12-22 03:54:48,823 - INFO - Container for django__django-15902 created: dc6da2c8dbfe3804a96539efe40d12e6722166fbdc2b24ae12c8526d7c5e2b23
+2026-12-22 03:54:48,907 - INFO - Container for django__django-15902 started: dc6da2c8dbfe3804a96539efe40d12e6722166fbdc2b24ae12c8526d7c5e2b23
+2026-12-22 03:54:49,372 - INFO - Git diff before:
+
+2026-12-22 03:54:49,372 - INFO - Eval script for django__django-15902 written to eval.sh, now applying to container...
+2026-12-22 03:54:53,059 - INFO - Test output for django__django-15902 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-15902/test_output.txt
+2026-12-22 03:54:53,110 - INFO - Git diff after:
+diff --git a/django/forms/formsets.py b/django/forms/formsets.py
+index 3adbc6979a..57676428ff 100644
+--- a/django/forms/formsets.py
++++ b/django/forms/formsets.py
+@@ -32,6 +32,8 @@ class ManagementForm(Form):
+     as well.
+     """
+ 
++    template_name = "django/forms/div.html"  # RemovedInDjango50Warning.
++
+     TOTAL_FORMS = IntegerField(widget=HiddenInput)
+     INITIAL_FORMS = IntegerField(widget=HiddenInput)
+     # MIN_NUM_FORM_COUNT and MAX_NUM_FORM_COUNT are output with the rest of the
+2026-12-22 03:54:53,110 - INFO - Git diff changed after running eval script
+2026-12-22 03:54:53,110 - INFO - Attempting to stop container exec.eval.x86_64.8985b3936436978ec949e1.4c844a4529cd77132f898b.140142208117136...
+2026-12-22 03:55:08,264 - INFO - Attempting to remove container exec.eval.x86_64.8985b3936436978ec949e1.4c844a4529cd77132f898b.140142208117136...
+2026-12-22 03:55:08,325 - INFO - Container exec.eval.x86_64.8985b3936436978ec949e1.4c844a4529cd77132f898b.140142208117136 removed.
+2026-12-22 03:55:08,325 - WARNING - End of eval at 1797911708.3257957

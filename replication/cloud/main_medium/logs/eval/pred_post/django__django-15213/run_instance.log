@@ -1,0 +1,34 @@
+2026-12-22 03:32:57,670 - WARNING - Starting evaluation at 1797910377.6709027
+2026-12-22 03:32:57,837 - INFO - Creating container for django__django-15213...
+2026-12-22 03:32:57,859 - INFO - Container for django__django-15213 created: cd73c087dc85369c400d30c9e894215e82c3193316f13984b65ebb42cede8618
+2026-12-22 03:32:57,959 - INFO - Container for django__django-15213 started: cd73c087dc85369c400d30c9e894215e82c3193316f13984b65ebb42cede8618
+2026-12-22 03:32:58,575 - INFO - Git diff before:
+
+2026-12-22 03:32:58,575 - INFO - Eval script for django__django-15213 written to eval.sh, now applying to container...
+2026-12-22 03:33:03,074 - INFO - Test output for django__django-15213 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-15213/test_output.txt
+2026-12-22 03:33:03,138 - INFO - Git diff after:
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 0e72a09e59..f30b523346 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -994,6 +994,15 @@ class BooleanField(Field):
+             defaults = {'form_class': form_class, 'required': False}
+         return super().formfield(**{**defaults, **kwargs})
+ 
++    def select_format(self, compiler, sql, params):
++        sql, params = super().select_format(compiler, sql, params)
++        # Filters that match everything are handled as empty strings in the
++        # WHERE clause, but in SELECT or GROUP BY list they must use a
++        # predicate that's always True.
++        if sql == '':
++            sql = '1'
++        return sql, params
++
+ 
+ class CharField(Field):
+     description = _("String (up to %(max_length)s)")
+2026-12-22 03:33:03,138 - INFO - Git diff changed after running eval script
+2026-12-22 03:33:03,138 - INFO - Attempting to stop container exec.eval.x86_64.6b24dca158642bd6288384.b63de315b889e495fbfbef.140142209243552...
+2026-12-22 03:33:18,277 - INFO - Attempting to remove container exec.eval.x86_64.6b24dca158642bd6288384.b63de315b889e495fbfbef.140142209243552...
+2026-12-22 03:33:18,317 - INFO - Container exec.eval.x86_64.6b24dca158642bd6288384.b63de315b889e495fbfbef.140142209243552 removed.
+2026-12-22 03:33:18,317 - WARNING - End of eval at 1797910398.3174312

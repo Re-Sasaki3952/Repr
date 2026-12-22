@@ -1,0 +1,33 @@
+2026-12-22 06:09:13,107 - WARNING - Starting evaluation at 1797919753.1078923
+2026-12-22 06:09:13,253 - INFO - Creating container for matplotlib__matplotlib-25079...
+2026-12-22 06:09:13,272 - INFO - Container for matplotlib__matplotlib-25079 created: 5d82825e8b7461fa0d0a925235f98bc029f698d742aa5862c2f46a10cad058ee
+2026-12-22 06:09:13,375 - INFO - Container for matplotlib__matplotlib-25079 started: 5d82825e8b7461fa0d0a925235f98bc029f698d742aa5862c2f46a10cad058ee
+2026-12-22 06:09:14,370 - INFO - Git diff before:
+
+2026-12-22 06:09:14,370 - INFO - Eval script for matplotlib__matplotlib-25079 written to eval.sh, now applying to container...
+2026-12-22 06:10:07,091 - INFO - Test output for matplotlib__matplotlib-25079 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-25079/test_output.txt
+2026-12-22 06:10:07,149 - INFO - Git diff after:
+diff --git a/lib/matplotlib/colors.py b/lib/matplotlib/colors.py
+index f9e4dcbd62..07f54c4fc0 100644
+--- a/lib/matplotlib/colors.py
++++ b/lib/matplotlib/colors.py
+@@ -1362,8 +1362,12 @@ class Normalize:
+ 
+     def autoscale(self, A):
+         """Set *vmin*, *vmax* to min, max of *A*."""
+-        self.vmin = self.vmax = None
+-        self.autoscale_None(A)
++        with self.callbacks.blocked():
++            # Pause callbacks while we are updating so we only get
++            # a single update signal at the end
++            self.vmin = self.vmax = None
++            self.autoscale_None(A)
++        self._changed()
+ 
+     def autoscale_None(self, A):
+         """If vmin or vmax are not set, use the min/max of *A* to set them."""
+2026-12-22 06:10:07,149 - INFO - Git diff changed after running eval script
+2026-12-22 06:10:07,150 - INFO - Attempting to stop container exec.eval.x86_64.219abcdbde4f8378e57f0d.5db7ee5f7311a6e2108c8c.140142208112336...
+2026-12-22 06:10:22,347 - INFO - Attempting to remove container exec.eval.x86_64.219abcdbde4f8378e57f0d.5db7ee5f7311a6e2108c8c.140142208112336...
+2026-12-22 06:10:22,396 - INFO - Container exec.eval.x86_64.219abcdbde4f8378e57f0d.5db7ee5f7311a6e2108c8c.140142208112336 removed.
+2026-12-22 06:10:22,396 - WARNING - End of eval at 1797919822.396566

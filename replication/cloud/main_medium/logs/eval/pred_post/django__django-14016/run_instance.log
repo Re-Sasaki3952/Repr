@@ -1,0 +1,41 @@
+2026-12-22 03:03:37,472 - WARNING - Starting evaluation at 1797908617.4722614
+2026-12-22 03:03:37,639 - INFO - Creating container for django__django-14016...
+2026-12-22 03:03:37,662 - INFO - Container for django__django-14016 created: 772f124e2c2c863e1d483dcf6015fcde9257611542af531af9c1a19f4d4b05d0
+2026-12-22 03:03:37,765 - INFO - Container for django__django-14016 started: 772f124e2c2c863e1d483dcf6015fcde9257611542af531af9c1a19f4d4b05d0
+2026-12-22 03:03:38,321 - INFO - Git diff before:
+
+2026-12-22 03:03:38,321 - INFO - Eval script for django__django-14016 written to eval.sh, now applying to container...
+2026-12-22 03:03:42,800 - INFO - Test output for django__django-14016 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14016/test_output.txt
+2026-12-22 03:03:42,868 - INFO - Git diff after:
+diff --git a/django/db/models/query_utils.py b/django/db/models/query_utils.py
+index c2623f099f..c957ffa564 100644
+--- a/django/db/models/query_utils.py
++++ b/django/db/models/query_utils.py
+@@ -5,7 +5,6 @@ Factored out from django.db.models.query to avoid making the main module very
+ large and/or so that they can be used by other modules without getting into
+ circular import difficulties.
+ """
+-import copy
+ import functools
+ import inspect
+ from collections import namedtuple
+@@ -46,10 +45,12 @@ class Q(tree.Node):
+ 
+         # If the other Q() is empty, ignore it and just use `self`.
+         if not other:
+-            return copy.deepcopy(self)
++            _, args, kwargs = self.deconstruct()
++            return type(self)(*args, **kwargs)
+         # Or if this Q is empty, ignore it and just use `other`.
+         elif not self:
+-            return copy.deepcopy(other)
++            _, args, kwargs = other.deconstruct()
++            return type(other)(*args, **kwargs)
+ 
+         obj = type(self)()
+         obj.connector = conn
+2026-12-22 03:03:42,869 - INFO - Git diff changed after running eval script
+2026-12-22 03:03:42,869 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.df3923d1416802c4822f00.140142209659968...
+2026-12-22 03:03:57,997 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.df3923d1416802c4822f00.140142209659968...
+2026-12-22 03:03:58,042 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.df3923d1416802c4822f00.140142209659968 removed.
+2026-12-22 03:03:58,042 - WARNING - End of eval at 1797908638.0424995

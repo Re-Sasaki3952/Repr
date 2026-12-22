@@ -1,0 +1,125 @@
+2026-12-22 09:32:48,403 - WARNING - Starting evaluation at 1797931968.403805
+2026-12-22 09:32:48,531 - INFO - Creating container for sphinx-doc__sphinx-8474...
+2026-12-22 09:32:48,554 - INFO - Container for sphinx-doc__sphinx-8474 created: 07be5e2156bcbb75929890c86d3cc149dc0dc382a3c01fcbc6a2a41806b682ef
+2026-12-22 09:32:48,655 - INFO - Container for sphinx-doc__sphinx-8474 started: 07be5e2156bcbb75929890c86d3cc149dc0dc382a3c01fcbc6a2a41806b682ef
+2026-12-22 09:32:48,818 - INFO - Git diff before:
+diff --git a/setup.py b/setup.py
+index ca08a6d4a..21cb67b8f 100644
+--- a/setup.py
++++ b/setup.py
+@@ -15,22 +15,22 @@ if sys.version_info < (3, 5):
+     sys.exit(1)
+ 
+ install_requires = [
+-    'sphinxcontrib-applehelp',
+-    'sphinxcontrib-devhelp',
++    'sphinxcontrib-applehelp<=1.0.7',
++    'sphinxcontrib-devhelp<=1.0.5',
+     'sphinxcontrib-jsmath',
+-    'sphinxcontrib-htmlhelp',
+-    'sphinxcontrib-serializinghtml',
+-    'sphinxcontrib-qthelp',
+-    'Jinja2>=2.3',
++    'sphinxcontrib-htmlhelp<=2.0.4',
++    'sphinxcontrib-serializinghtml<=1.1.9',
++    'sphinxcontrib-qthelp<=1.0.6',
++    'Jinja2<3.0',
+     'Pygments>=2.0',
+     'docutils>=0.12',
+     'snowballstemmer>=1.1',
+     'babel>=1.3',
+-    'alabaster>=0.7,<0.8',
++    'alabaster>=0.7,<0.7.12',
+     'imagesize',
+     'requests>=2.5.0',
+     'setuptools',
+-    'packaging',
++    'packaging', 'markupsafe<=2.0.1',
+ ]
+ 
+ extras_require = {
+diff --git a/tox.ini b/tox.ini
+index dbb705a3a..9f4fc3a32 100644
+--- a/tox.ini
++++ b/tox.ini
+@@ -28,7 +28,7 @@ setenv =
+     PYTHONWARNINGS = all,ignore::ImportWarning:importlib._bootstrap_external,ignore::DeprecationWarning:site,ignore::DeprecationWarning:distutils
+     PYTEST_ADDOPTS = {env:PYTEST_ADDOPTS:} --color yes
+ commands=
+-    python -X dev -m pytest --durations 25 {posargs}
++    python -X dev -m pytest -rA --durations 25 {posargs}
+ 
+ [testenv:flake8]
+ basepython = python3
+2026-12-22 09:32:48,819 - INFO - Eval script for sphinx-doc__sphinx-8474 written to eval.sh, now applying to container...
+2026-12-22 09:32:58,922 - INFO - Test output for sphinx-doc__sphinx-8474 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sphinx-doc__sphinx-8474/test_output.txt
+2026-12-22 09:32:58,973 - INFO - Git diff after:
+diff --git a/setup.py b/setup.py
+index ca08a6d4a..21cb67b8f 100644
+--- a/setup.py
++++ b/setup.py
+@@ -15,22 +15,22 @@ if sys.version_info < (3, 5):
+     sys.exit(1)
+ 
+ install_requires = [
+-    'sphinxcontrib-applehelp',
+-    'sphinxcontrib-devhelp',
++    'sphinxcontrib-applehelp<=1.0.7',
++    'sphinxcontrib-devhelp<=1.0.5',
+     'sphinxcontrib-jsmath',
+-    'sphinxcontrib-htmlhelp',
+-    'sphinxcontrib-serializinghtml',
+-    'sphinxcontrib-qthelp',
+-    'Jinja2>=2.3',
++    'sphinxcontrib-htmlhelp<=2.0.4',
++    'sphinxcontrib-serializinghtml<=1.1.9',
++    'sphinxcontrib-qthelp<=1.0.6',
++    'Jinja2<3.0',
+     'Pygments>=2.0',
+     'docutils>=0.12',
+     'snowballstemmer>=1.1',
+     'babel>=1.3',
+-    'alabaster>=0.7,<0.8',
++    'alabaster>=0.7,<0.7.12',
+     'imagesize',
+     'requests>=2.5.0',
+     'setuptools',
+-    'packaging',
++    'packaging', 'markupsafe<=2.0.1',
+ ]
+ 
+ extras_require = {
+diff --git a/sphinx/domains/std.py b/sphinx/domains/std.py
+index 4bde57930..8d4857888 100644
+--- a/sphinx/domains/std.py
++++ b/sphinx/domains/std.py
+@@ -852,8 +852,9 @@ class StandardDomain(Domain):
+             if fignumber is None:
+                 return contnode
+         except ValueError:
+-            logger.warning(__("no number is assigned for %s: %s"), figtype, labelid,
+-                           location=node)
++            logger.warning(__("Failed to create a cross reference. Any number is not "
++                              "assigned: %s"),
++                           labelid, location=node)
+             return contnode
+ 
+         try:
+diff --git a/tox.ini b/tox.ini
+index dbb705a3a..9f4fc3a32 100644
+--- a/tox.ini
++++ b/tox.ini
+@@ -28,7 +28,7 @@ setenv =
+     PYTHONWARNINGS = all,ignore::ImportWarning:importlib._bootstrap_external,ignore::DeprecationWarning:site,ignore::DeprecationWarning:distutils
+     PYTEST_ADDOPTS = {env:PYTEST_ADDOPTS:} --color yes
+ commands=
+-    python -X dev -m pytest --durations 25 {posargs}
++    python -X dev -m pytest -rA --durations 25 {posargs}
+ 
+ [testenv:flake8]
+ basepython = python3
+2026-12-22 09:32:58,973 - INFO - Git diff changed after running eval script
+2026-12-22 09:32:58,973 - INFO - Attempting to stop container exec.eval.x86_64.77d82541416cab86d0d86a.0599ff53767a95070e5c74.140142208440976...
+2026-12-22 09:33:14,086 - INFO - Attempting to remove container exec.eval.x86_64.77d82541416cab86d0d86a.0599ff53767a95070e5c74.140142208440976...
+2026-12-22 09:33:14,308 - INFO - Container exec.eval.x86_64.77d82541416cab86d0d86a.0599ff53767a95070e5c74.140142208440976 removed.
+2026-12-22 09:33:14,308 - WARNING - End of eval at 1797931994.3083246

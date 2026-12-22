@@ -1,0 +1,27 @@
+2026-12-22 04:56:12,736 - WARNING - Starting evaluation at 1797915372.736685
+2026-12-22 04:56:12,905 - INFO - Creating container for matplotlib__matplotlib-23314...
+2026-12-22 04:56:12,927 - INFO - Container for matplotlib__matplotlib-23314 created: 15d41ab50d4cc60926cc41f4757ad1f51f1865d08bf5e908583d06ea1671148b
+2026-12-22 04:56:13,038 - INFO - Container for matplotlib__matplotlib-23314 started: 15d41ab50d4cc60926cc41f4757ad1f51f1865d08bf5e908583d06ea1671148b
+2026-12-22 04:56:13,948 - INFO - Git diff before:
+
+2026-12-22 04:56:13,948 - INFO - Eval script for matplotlib__matplotlib-23314 written to eval.sh, now applying to container...
+2026-12-22 04:57:02,466 - INFO - Test output for matplotlib__matplotlib-23314 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-23314/test_output.txt
+2026-12-22 04:57:02,520 - INFO - Git diff after:
+diff --git a/lib/mpl_toolkits/mplot3d/axes3d.py b/lib/mpl_toolkits/mplot3d/axes3d.py
+index 9db44b7994..5479bc1af0 100644
+--- a/lib/mpl_toolkits/mplot3d/axes3d.py
++++ b/lib/mpl_toolkits/mplot3d/axes3d.py
+@@ -387,6 +387,8 @@ class Axes3D(Axes):
+ 
+     @martist.allow_rasterization
+     def draw(self, renderer):
++        if not self.get_visible():
++            return
+         self._unstale_viewLim()
+ 
+         # draw the background patch
+2026-12-22 04:57:02,520 - INFO - Git diff changed after running eval script
+2026-12-22 04:57:02,520 - INFO - Attempting to stop container exec.eval.x86_64.5d1bd3cec2f8291fa72ed0.ead838f74554deca5cd1f9.140142208111328...
+2026-12-22 04:57:17,690 - INFO - Attempting to remove container exec.eval.x86_64.5d1bd3cec2f8291fa72ed0.ead838f74554deca5cd1f9.140142208111328...
+2026-12-22 04:57:17,718 - INFO - Container exec.eval.x86_64.5d1bd3cec2f8291fa72ed0.ead838f74554deca5cd1f9.140142208111328 removed.
+2026-12-22 04:57:17,718 - WARNING - End of eval at 1797915437.7187772

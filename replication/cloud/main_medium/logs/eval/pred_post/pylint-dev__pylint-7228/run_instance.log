@@ -1,0 +1,49 @@
+2026-12-22 07:49:58,072 - WARNING - Starting evaluation at 1797925798.0723932
+2026-12-22 07:49:58,219 - INFO - Creating container for pylint-dev__pylint-7228...
+2026-12-22 07:49:58,247 - INFO - Container for pylint-dev__pylint-7228 created: 646d95f7b87a3707d83d198a4757572ea1f578d0802f692b0d877281aa503829
+2026-12-22 07:49:58,334 - INFO - Container for pylint-dev__pylint-7228 started: 646d95f7b87a3707d83d198a4757572ea1f578d0802f692b0d877281aa503829
+2026-12-22 07:49:58,491 - INFO - Git diff before:
+
+2026-12-22 07:49:58,492 - INFO - Eval script for pylint-dev__pylint-7228 written to eval.sh, now applying to container...
+2026-12-22 07:50:03,975 - INFO - Test output for pylint-dev__pylint-7228 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pylint-dev__pylint-7228/test_output.txt
+2026-12-22 07:50:04,028 - INFO - Git diff after:
+diff --git a/pylint/config/argument.py b/pylint/config/argument.py
+index 3c2951517..375801c55 100644
+--- a/pylint/config/argument.py
++++ b/pylint/config/argument.py
+@@ -99,11 +99,20 @@ def _py_version_transformer(value: str) -> tuple[int, ...]:
+     return version
+ 
+ 
++def _regex_transformer(value: str) -> Pattern[str]:
++    """Return `re.compile(value)`."""
++    try:
++        return re.compile(value)
++    except re.error as e:
++        msg = f"Error in provided regular expression: {value} beginning at index {e.pos}: {e.msg}"
++        raise argparse.ArgumentTypeError(msg)
++
++
+ def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
+     """Transforms a comma separated list of regular expressions."""
+     patterns: list[Pattern[str]] = []
+     for pattern in _csv_transformer(value):
+-        patterns.append(re.compile(pattern))
++        patterns.append(_regex_transformer(pattern))
+     return patterns
+ 
+ 
+@@ -130,7 +139,7 @@ _TYPE_TRANSFORMERS: dict[str, Callable[[str], _ArgumentTypes]] = {
+     "non_empty_string": _non_empty_string_transformer,
+     "path": _path_transformer,
+     "py_version": _py_version_transformer,
+-    "regexp": re.compile,
++    "regexp": _regex_transformer,
+     "regexp_csv": _regexp_csv_transfomer,
+     "regexp_paths_csv": _regexp_paths_csv_transfomer,
+     "string": pylint_utils._unquote,
+2026-12-22 07:50:04,028 - INFO - Git diff changed after running eval script
+2026-12-22 07:50:04,028 - INFO - Attempting to stop container exec.eval.x86_64.fc8235bb41fea90b41065e.a45cd082a3c1747887b994.140142208435216...
+2026-12-22 07:50:19,152 - INFO - Attempting to remove container exec.eval.x86_64.fc8235bb41fea90b41065e.a45cd082a3c1747887b994.140142208435216...
+2026-12-22 07:50:19,180 - INFO - Container exec.eval.x86_64.fc8235bb41fea90b41065e.a45cd082a3c1747887b994.140142208435216 removed.
+2026-12-22 07:50:19,180 - WARNING - End of eval at 1797925819.1807697

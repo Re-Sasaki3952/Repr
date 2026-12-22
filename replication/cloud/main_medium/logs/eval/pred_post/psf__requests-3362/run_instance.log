@@ -1,0 +1,44 @@
+2026-12-22 07:11:34,347 - WARNING - Starting evaluation at 1797923494.3472917
+2026-12-22 07:11:34,507 - INFO - Creating container for psf__requests-3362...
+2026-12-22 07:11:34,526 - INFO - Container for psf__requests-3362 created: cced8772c14bc514863cfa020417a66b78ad5af36e5fcbc0fecd1443f5322f74
+2026-12-22 07:11:34,630 - INFO - Container for psf__requests-3362 started: cced8772c14bc514863cfa020417a66b78ad5af36e5fcbc0fecd1443f5322f74
+2026-12-22 07:11:34,713 - INFO - Git diff before:
+
+2026-12-22 07:11:34,713 - INFO - Eval script for psf__requests-3362 written to eval.sh, now applying to container...
+2026-12-22 07:11:37,611 - INFO - Test output for psf__requests-3362 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/psf__requests-3362/test_output.txt
+2026-12-22 07:11:37,702 - INFO - Git diff after:
+diff --git a/requests/utils.py b/requests/utils.py
+index 8d17b6b2..62d023fa 100644
+--- a/requests/utils.py
++++ b/requests/utils.py
+@@ -358,13 +358,20 @@ def get_encoding_from_headers(headers):
+ 
+ def stream_decode_response_unicode(iterator, r):
+     """Stream decodes a iterator."""
++    encoding = r.encoding
+ 
+-    if r.encoding is None:
+-        for item in iterator:
+-            yield item
+-        return
++    if encoding is None:
++        encoding = r.apparent_encoding
++
++    try:
++        decoder = codecs.getincrementaldecoder(encoding)(errors='replace')
++    except (LookupError, TypeError):
++        # A LookupError is raised if the encoding was not found which could
++        # indicate a misspelling or similar mistake.
++        #
++        # A TypeError can be raised if encoding is None
++        raise UnicodeError("Unable to decode contents with encoding %s." % encoding)
+ 
+-    decoder = codecs.getincrementaldecoder(r.encoding)(errors='replace')
+     for chunk in iterator:
+         rv = decoder.decode(chunk)
+         if rv:
+2026-12-22 07:11:37,702 - INFO - Git diff changed after running eval script
+2026-12-22 07:11:37,702 - INFO - Attempting to stop container exec.eval.x86_64.3a9417a9d4b5c62087edb6.30480b247ec3bc1e8b8c58.140142208122416...
+2026-12-22 07:11:53,053 - INFO - Attempting to remove container exec.eval.x86_64.3a9417a9d4b5c62087edb6.30480b247ec3bc1e8b8c58.140142208122416...
+2026-12-22 07:11:53,085 - INFO - Container exec.eval.x86_64.3a9417a9d4b5c62087edb6.30480b247ec3bc1e8b8c58.140142208122416 removed.
+2026-12-22 07:11:53,085 - WARNING - End of eval at 1797923513.0854988

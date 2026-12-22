@@ -1,0 +1,26 @@
+2026-12-22 03:51:48,070 - WARNING - Starting evaluation at 1797911508.0700703
+2026-12-22 03:51:48,275 - INFO - Creating container for django__django-15814...
+2026-12-22 03:51:48,297 - INFO - Container for django__django-15814 created: 6be9d0f76cb1d13563c2fe95083f9fa85969b7aa90bc10c8df50598a9c3d5792
+2026-12-22 03:51:48,405 - INFO - Container for django__django-15814 started: 6be9d0f76cb1d13563c2fe95083f9fa85969b7aa90bc10c8df50598a9c3d5792
+2026-12-22 03:51:48,848 - INFO - Git diff before:
+
+2026-12-22 03:51:48,849 - INFO - Eval script for django__django-15814 written to eval.sh, now applying to container...
+2026-12-22 03:51:53,184 - INFO - Test output for django__django-15814 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-15814/test_output.txt
+2026-12-22 03:51:53,239 - INFO - Git diff after:
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index 33cc636b22..cf7566d771 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -748,6 +748,7 @@ class Query(BaseExpression):
+                     cur_model = source.related_model
+                 else:
+                     cur_model = source.remote_field.model
++                cur_model = cur_model._meta.concrete_model
+                 opts = cur_model._meta
+                 # Even if we're "just passing through" this model, we must add
+                 # both the current model's pk and the related reference field
+2026-12-22 03:51:53,239 - INFO - Git diff changed after running eval script
+2026-12-22 03:51:53,239 - INFO - Attempting to stop container exec.eval.x86_64.8985b3936436978ec949e1.30eb8bce7957772c8ccd4d.140142208114880...
+2026-12-22 03:52:08,367 - INFO - Attempting to remove container exec.eval.x86_64.8985b3936436978ec949e1.30eb8bce7957772c8ccd4d.140142208114880...
+2026-12-22 03:52:08,410 - INFO - Container exec.eval.x86_64.8985b3936436978ec949e1.30eb8bce7957772c8ccd4d.140142208114880 removed.
+2026-12-22 03:52:08,410 - WARNING - End of eval at 1797911528.410701

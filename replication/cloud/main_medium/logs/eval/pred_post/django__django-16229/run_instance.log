@@ -1,0 +1,37 @@
+2026-12-22 04:00:46,449 - WARNING - Starting evaluation at 1797912046.4493916
+2026-12-22 04:00:46,578 - INFO - Creating container for django__django-16229...
+2026-12-22 04:00:46,595 - INFO - Container for django__django-16229 created: 43ca4f7ae0689e076b986a545534300d610e9082e5156045ec2ccf28dfc2db02
+2026-12-22 04:00:46,678 - INFO - Container for django__django-16229 started: 43ca4f7ae0689e076b986a545534300d610e9082e5156045ec2ccf28dfc2db02
+2026-12-22 04:00:47,145 - INFO - Git diff before:
+
+2026-12-22 04:00:47,145 - INFO - Eval script for django__django-16229 written to eval.sh, now applying to container...
+2026-12-22 04:00:51,052 - INFO - Test output for django__django-16229 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-16229/test_output.txt
+2026-12-22 04:00:51,123 - INFO - Git diff after:
+diff --git a/django/forms/boundfield.py b/django/forms/boundfield.py
+index 9f2ae59ab4..6764276148 100644
+--- a/django/forms/boundfield.py
++++ b/django/forms/boundfield.py
+@@ -96,9 +96,17 @@ class BoundField:
+             attrs.setdefault(
+                 "id", self.html_initial_id if only_initial else self.auto_id
+             )
++        if only_initial and self.html_initial_name in self.form.data:
++            # Propagate the hidden initial value.
++            value = self.form._widget_data_value(
++                self.field.hidden_widget(),
++                self.html_initial_name,
++            )
++        else:
++            value = self.value()
+         return widget.render(
+             name=self.html_initial_name if only_initial else self.html_name,
+-            value=self.value(),
++            value=value,
+             attrs=attrs,
+             renderer=self.form.renderer,
+         )
+2026-12-22 04:00:51,123 - INFO - Git diff changed after running eval script
+2026-12-22 04:00:51,124 - INFO - Attempting to stop container exec.eval.x86_64.8985b3936436978ec949e1.a5acae1f9ea18c0f032550.140142208108352...
+2026-12-22 04:01:06,308 - INFO - Attempting to remove container exec.eval.x86_64.8985b3936436978ec949e1.a5acae1f9ea18c0f032550.140142208108352...
+2026-12-22 04:01:06,344 - INFO - Container exec.eval.x86_64.8985b3936436978ec949e1.a5acae1f9ea18c0f032550.140142208108352 removed.
+2026-12-22 04:01:06,344 - WARNING - End of eval at 1797912066.3443658

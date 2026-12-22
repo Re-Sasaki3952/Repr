@@ -1,0 +1,59 @@
+{
+    "django__django-11630": {
+        "patch_is_None": false,
+        "patch_exists": true,
+        "patch_successfully_applied": true,
+        "resolved": false,
+        "coverage_pred": 1.0,
+        "coverage_gold": 1.0,
+        "coverage_base": 0.375,
+        "coverage_delta_pred": 0.6875,
+        "coverage_delta_gold": 0.8125,
+        "added_f2p": 0,
+        "tests_base": {
+            "FAIL_TO_PASS": [],
+            "PASS_TO_PASS": [],
+            "FAIL_TO_FAIL": [],
+            "PASS_TO_FAIL": [],
+            "UNMATCHED": [
+                "test_repro_agent_django__django-11630 (unittest.loader._FailedTest)"
+            ]
+        },
+        "tests_pred": {
+            "FAIL_TO_PASS": [],
+            "PASS_TO_PASS": [],
+            "FAIL_TO_FAIL": [
+                "test_same_db_table_on_different_databases_is_allowed (test_repro_agent_django__django-11630.DuplicateDBTableAcrossDatabasesTests)"
+            ],
+            "PASS_TO_FAIL": [],
+            "UNMATCHED": []
+        },
+        "tests_gold": {
+            "FAIL_TO_PASS": [
+                "test_collision_in_same_app (check_framework.test_model_checks.DuplicateDBTableTests)",
+                "test_no_collision_for_proxy_models (check_framework.test_model_checks.DuplicateDBTableTests)",
+                "test_collision_in_same_app_database_routers_installed (check_framework.test_model_checks.DuplicateDBTableTests)",
+                "test_collision_across_apps_database_routers_installed (check_framework.test_model_checks.DuplicateDBTableTests)"
+            ],
+            "PASS_TO_PASS": [
+                "test_collision_in_different_models (check_framework.test_model_checks.ConstraintNameTests)",
+                "test_collision_abstract_model (check_framework.test_model_checks.ConstraintNameTests)",
+                "test_no_collision_abstract_model_interpolation (check_framework.test_model_checks.ConstraintNameTests)",
+                "test_collision_abstract_model (check_framework.test_model_checks.IndexNameTests)",
+                "test_collision_across_apps (check_framework.test_model_checks.IndexNameTests)",
+                "test_collision_across_apps (check_framework.test_model_checks.DuplicateDBTableTests)",
+                "test_collision_across_apps (check_framework.test_model_checks.ConstraintNameTests)",
+                "test_no_collision_across_apps_interpolation (check_framework.test_model_checks.ConstraintNameTests)",
+                "test_no_collision_abstract_model_interpolation (check_framework.test_model_checks.IndexNameTests)",
+                "test_no_collision_for_unmanaged_models (check_framework.test_model_checks.DuplicateDBTableTests)",
+                "test_collision_in_different_models (check_framework.test_model_checks.IndexNameTests)",
+                "test_collision_in_same_model (check_framework.test_model_checks.IndexNameTests)",
+                "test_no_collision_across_apps_interpolation (check_framework.test_model_checks.IndexNameTests)",
+                "test_collision_in_same_model (check_framework.test_model_checks.ConstraintNameTests)"
+            ],
+            "FAIL_TO_FAIL": [],
+            "PASS_TO_FAIL": [],
+            "UNMATCHED": []
+        }
+    }
+}

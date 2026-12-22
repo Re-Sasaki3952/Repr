@@ -1,0 +1,37 @@
+2026-12-22 09:04:12,103 - WARNING - Starting evaluation at 1797930252.1031148
+2026-12-22 09:04:12,306 - INFO - Creating container for scikit-learn__scikit-learn-14983...
+2026-12-22 09:04:12,329 - INFO - Container for scikit-learn__scikit-learn-14983 created: 7f2e9149ab4e72d3e22cc99daf68e211ceeb10b47e1c9040c63839792087e8db
+2026-12-22 09:04:12,435 - INFO - Container for scikit-learn__scikit-learn-14983 started: 7f2e9149ab4e72d3e22cc99daf68e211ceeb10b47e1c9040c63839792087e8db
+2026-12-22 09:04:12,653 - INFO - Git diff before:
+
+2026-12-22 09:04:12,654 - INFO - Eval script for scikit-learn__scikit-learn-14983 written to eval.sh, now applying to container...
+2026-12-22 09:04:15,780 - INFO - Test output for scikit-learn__scikit-learn-14983 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/scikit-learn__scikit-learn-14983/test_output.txt
+2026-12-22 09:04:15,838 - INFO - Git diff after:
+diff --git a/sklearn/model_selection/_split.py b/sklearn/model_selection/_split.py
+index c49a3ce6ae..ceee1a0814 100644
+--- a/sklearn/model_selection/_split.py
++++ b/sklearn/model_selection/_split.py
+@@ -1163,6 +1163,9 @@ class _RepeatedSplits(metaclass=ABCMeta):
+                      **self.cvargs)
+         return cv.get_n_splits(X, y, groups) * self.n_repeats
+ 
++    def __repr__(self):
++        return _build_repr(self)
++
+ 
+ class RepeatedKFold(_RepeatedSplits):
+     """Repeated K-Fold cross validator.
+@@ -2158,6 +2161,8 @@ def _build_repr(self):
+         try:
+             with warnings.catch_warnings(record=True) as w:
+                 value = getattr(self, key, None)
++                if value is None and hasattr(self, 'cvargs'):
++                    value = self.cvargs.get(key, None)
+             if len(w) and w[0].category == DeprecationWarning:
+                 # if the parameter is deprecated, don't show it
+                 continue
+2026-12-22 09:04:15,838 - INFO - Git diff changed after running eval script
+2026-12-22 09:04:15,838 - INFO - Attempting to stop container exec.eval.x86_64.437918b9cd24690e5e9c56.77b1e63686bc3e33245edc.140142208439392...
+2026-12-22 09:04:30,986 - INFO - Attempting to remove container exec.eval.x86_64.437918b9cd24690e5e9c56.77b1e63686bc3e33245edc.140142208439392...
+2026-12-22 09:04:31,012 - INFO - Container exec.eval.x86_64.437918b9cd24690e5e9c56.77b1e63686bc3e33245edc.140142208439392 removed.
+2026-12-22 09:04:31,012 - WARNING - End of eval at 1797930271.0127761

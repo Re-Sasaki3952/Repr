@@ -1,0 +1,57 @@
+2026-12-22 08:04:12,681 - WARNING - Starting evaluation at 1797926652.6810677
+2026-12-22 08:04:12,809 - INFO - Creating container for pytest-dev__pytest-7373...
+2026-12-22 08:04:12,826 - INFO - Container for pytest-dev__pytest-7373 created: 8ba6b18cc0595a19e3cf6d11a03ff1789954c48214f3ea3232b9a60f3699dad3
+2026-12-22 08:04:12,904 - INFO - Container for pytest-dev__pytest-7373 started: 8ba6b18cc0595a19e3cf6d11a03ff1789954c48214f3ea3232b9a60f3699dad3
+2026-12-22 08:04:12,996 - INFO - Git diff before:
+
+2026-12-22 08:04:12,996 - INFO - Eval script for pytest-dev__pytest-7373 written to eval.sh, now applying to container...
+2026-12-22 08:04:16,094 - INFO - Test output for pytest-dev__pytest-7373 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pytest-dev__pytest-7373/test_output.txt
+2026-12-22 08:04:16,153 - INFO - Git diff after:
+diff --git a/src/_pytest/mark/evaluate.py b/src/_pytest/mark/evaluate.py
+index 759191668..eb9903a59 100644
+--- a/src/_pytest/mark/evaluate.py
++++ b/src/_pytest/mark/evaluate.py
+@@ -10,25 +10,14 @@ from typing import Optional
+ from ..outcomes import fail
+ from ..outcomes import TEST_OUTCOME
+ from .structures import Mark
+-from _pytest.config import Config
+ from _pytest.nodes import Item
+-from _pytest.store import StoreKey
+ 
+ 
+-evalcache_key = StoreKey[Dict[str, Any]]()
++def compiled_eval(expr: str, d: Dict[str, object]) -> Any:
++    import _pytest._code
+ 
+-
+-def cached_eval(config: Config, expr: str, d: Dict[str, object]) -> Any:
+-    default = {}  # type: Dict[str, object]
+-    evalcache = config._store.setdefault(evalcache_key, default)
+-    try:
+-        return evalcache[expr]
+-    except KeyError:
+-        import _pytest._code
+-
+-        exprcode = _pytest._code.compile(expr, mode="eval")
+-        evalcache[expr] = x = eval(exprcode, d)
+-        return x
++    exprcode = _pytest._code.compile(expr, mode="eval")
++    return eval(exprcode, d)
+ 
+ 
+ class MarkEvaluator:
+@@ -98,7 +87,7 @@ class MarkEvaluator:
+                     self.expr = expr
+                     if isinstance(expr, str):
+                         d = self._getglobals()
+-                        result = cached_eval(self.item.config, expr, d)
++                        result = compiled_eval(expr, d)
+                     else:
+                         if "reason" not in mark.kwargs:
+                             # XXX better be checked at collection time
+2026-12-22 08:04:16,153 - INFO - Git diff changed after running eval script
+2026-12-22 08:04:16,153 - INFO - Attempting to stop container exec.eval.x86_64.bfa0b4daea744b5aaefba0.748731bbba64b62c45a822.140142208436368...
+2026-12-22 08:04:31,292 - INFO - Attempting to remove container exec.eval.x86_64.bfa0b4daea744b5aaefba0.748731bbba64b62c45a822.140142208436368...
+2026-12-22 08:04:31,314 - INFO - Container exec.eval.x86_64.bfa0b4daea744b5aaefba0.748731bbba64b62c45a822.140142208436368 removed.
+2026-12-22 08:04:31,314 - WARNING - End of eval at 1797926671.3143134

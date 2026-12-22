@@ -1,0 +1,30 @@
+2026-12-22 03:46:28,158 - WARNING - Starting evaluation at 1797911188.1589766
+2026-12-22 03:46:28,310 - INFO - Creating container for django__django-15738...
+2026-12-22 03:46:28,333 - INFO - Container for django__django-15738 created: 35ef57bbdbb64adf6c5b09ab639af0530505d10dd8c8974a7cdfa831b1430ea6
+2026-12-22 03:46:28,424 - INFO - Container for django__django-15738 started: 35ef57bbdbb64adf6c5b09ab639af0530505d10dd8c8974a7cdfa831b1430ea6
+2026-12-22 03:46:28,906 - INFO - Git diff before:
+
+2026-12-22 03:46:28,906 - INFO - Eval script for django__django-15738 written to eval.sh, now applying to container...
+2026-12-22 03:46:32,775 - INFO - Test output for django__django-15738 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-15738/test_output.txt
+2026-12-22 03:46:32,848 - INFO - Git diff after:
+diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py
+index 5f41053283..4bcbae8bd3 100644
+--- a/django/db/migrations/autodetector.py
++++ b/django/db/migrations/autodetector.py
+@@ -1022,8 +1022,9 @@ class MigrationAutodetector:
+ 
+     def _generate_added_field(self, app_label, model_name, field_name):
+         field = self.to_state.models[app_label, model_name].get_field(field_name)
+-        # Fields that are foreignkeys/m2ms depend on stuff
+-        dependencies = []
++        # Adding a field always depends at least on its removal.
++        dependencies = [(app_label, model_name, field_name, False)]
++        # Fields that are foreignkeys/m2ms depend on stuff.
+         if field.remote_field and field.remote_field.model:
+             dependencies.extend(
+                 self._get_dependencies_for_foreign_key(
+2026-12-22 03:46:32,848 - INFO - Git diff changed after running eval script
+2026-12-22 03:46:32,848 - INFO - Attempting to stop container exec.eval.x86_64.8985b3936436978ec949e1.b497621dbdd21935a1b8c9.140142209502480...
+2026-12-22 03:46:48,009 - INFO - Attempting to remove container exec.eval.x86_64.8985b3936436978ec949e1.b497621dbdd21935a1b8c9.140142209502480...
+2026-12-22 03:46:48,073 - INFO - Container exec.eval.x86_64.8985b3936436978ec949e1.b497621dbdd21935a1b8c9.140142209502480 removed.
+2026-12-22 03:46:48,074 - WARNING - End of eval at 1797911208.0740166

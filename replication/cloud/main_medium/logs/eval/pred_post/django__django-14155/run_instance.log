@@ -1,0 +1,36 @@
+2026-12-22 03:06:23,926 - WARNING - Starting evaluation at 1797908783.9267511
+2026-12-22 03:06:24,079 - INFO - Creating container for django__django-14155...
+2026-12-22 03:06:24,095 - INFO - Container for django__django-14155 created: 83d702bd9a0c24b3c7b53d5fd9fe3ee7dbe01c5c66e7d1944f022335c58661fa
+2026-12-22 03:06:24,165 - INFO - Container for django__django-14155 started: 83d702bd9a0c24b3c7b53d5fd9fe3ee7dbe01c5c66e7d1944f022335c58661fa
+2026-12-22 03:06:24,677 - INFO - Git diff before:
+
+2026-12-22 03:06:24,677 - INFO - Eval script for django__django-14155 written to eval.sh, now applying to container...
+2026-12-22 03:06:30,239 - INFO - Test output for django__django-14155 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14155/test_output.txt
+2026-12-22 03:06:30,316 - INFO - Git diff after:
+diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py
+index 9b00e24509..0912a82f14 100644
+--- a/django/urls/resolvers.py
++++ b/django/urls/resolvers.py
+@@ -59,9 +59,16 @@ class ResolverMatch:
+         return (self.func, self.args, self.kwargs)[index]
+ 
+     def __repr__(self):
+-        return "ResolverMatch(func=%s, args=%s, kwargs=%s, url_name=%s, app_names=%s, namespaces=%s, route=%s)" % (
+-            self._func_path, self.args, self.kwargs, self.url_name,
+-            self.app_names, self.namespaces, self.route,
++        if isinstance(self.func, functools.partial):
++            func = repr(self.func)
++        else:
++            func = self._func_path
++        return (
++            'ResolverMatch(func=%s, args=%r, kwargs=%r, url_name=%r, '
++            'app_names=%r, namespaces=%r, route=%r)' % (
++                func, self.args, self.kwargs, self.url_name,
++                self.app_names, self.namespaces, self.route,
++            )
+         )
+2026-12-22 03:06:30,317 - INFO - Git diff changed after running eval script
+2026-12-22 03:06:30,317 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.2f432647fcb6b8bc77f495.140142209660736...
+2026-12-22 03:06:45,453 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.2f432647fcb6b8bc77f495.140142209660736...
+2026-12-22 03:06:45,496 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.2f432647fcb6b8bc77f495.140142209660736 removed.
+2026-12-22 03:06:45,496 - WARNING - End of eval at 1797908805.49614

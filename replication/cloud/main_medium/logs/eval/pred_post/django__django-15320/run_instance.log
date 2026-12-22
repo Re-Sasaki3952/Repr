@@ -1,0 +1,27 @@
+2026-12-22 03:35:46,242 - WARNING - Starting evaluation at 1797910546.2423542
+2026-12-22 03:35:46,425 - INFO - Creating container for django__django-15320...
+2026-12-22 03:35:46,450 - INFO - Container for django__django-15320 created: f17bdcc03116afc9d51217855769ed9ee320a417519cf735fc6d602d897ac52e
+2026-12-22 03:35:46,550 - INFO - Container for django__django-15320 started: f17bdcc03116afc9d51217855769ed9ee320a417519cf735fc6d602d897ac52e
+2026-12-22 03:35:47,093 - INFO - Git diff before:
+
+2026-12-22 03:35:47,093 - INFO - Eval script for django__django-15320 written to eval.sh, now applying to container...
+2026-12-22 03:35:52,735 - INFO - Test output for django__django-15320 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-15320/test_output.txt
+2026-12-22 03:35:52,800 - INFO - Git diff after:
+diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py
+index 6f26dff0e0..81f8f79c71 100644
+--- a/django/db/models/expressions.py
++++ b/django/db/models/expressions.py
+@@ -1149,7 +1149,8 @@ class Subquery(BaseExpression, Combinable):
+ 
+     def __init__(self, queryset, output_field=None, **extra):
+         # Allow the usage of both QuerySet and sql.Query objects.
+-        self.query = getattr(queryset, 'query', queryset)
++        self.query = getattr(queryset, 'query', queryset).clone()
++        self.query.subquery = True
+         self.extra = extra
+         super().__init__(output_field)
+2026-12-22 03:35:52,800 - INFO - Git diff changed after running eval script
+2026-12-22 03:35:52,801 - INFO - Attempting to stop container exec.eval.x86_64.6b24dca158642bd6288384.ea8cdfa04e29043cae5b84.140142209252192...
+2026-12-22 03:36:07,961 - INFO - Attempting to remove container exec.eval.x86_64.6b24dca158642bd6288384.ea8cdfa04e29043cae5b84.140142209252192...
+2026-12-22 03:36:08,008 - INFO - Container exec.eval.x86_64.6b24dca158642bd6288384.ea8cdfa04e29043cae5b84.140142209252192 removed.
+2026-12-22 03:36:08,009 - WARNING - End of eval at 1797910568.0090733

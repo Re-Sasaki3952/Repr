@@ -1,0 +1,27 @@
+2026-12-22 08:52:34,806 - WARNING - Starting evaluation at 1797929554.8065863
+2026-12-22 08:52:34,950 - INFO - Creating container for scikit-learn__scikit-learn-13779...
+2026-12-22 08:52:34,972 - INFO - Container for scikit-learn__scikit-learn-13779 created: b3018fa78b217e8907238b31bf66762983c348143c8be2b01dfddbb50b13dbd9
+2026-12-22 08:52:35,055 - INFO - Container for scikit-learn__scikit-learn-13779 started: b3018fa78b217e8907238b31bf66762983c348143c8be2b01dfddbb50b13dbd9
+2026-12-22 08:52:35,269 - INFO - Git diff before:
+
+2026-12-22 08:52:35,269 - INFO - Eval script for scikit-learn__scikit-learn-13779 written to eval.sh, now applying to container...
+2026-12-22 08:52:38,049 - INFO - Test output for scikit-learn__scikit-learn-13779 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/scikit-learn__scikit-learn-13779/test_output.txt
+2026-12-22 08:52:38,097 - INFO - Git diff after:
+diff --git a/sklearn/ensemble/voting.py b/sklearn/ensemble/voting.py
+index 7afa7180cc..d8e14b152d 100644
+--- a/sklearn/ensemble/voting.py
++++ b/sklearn/ensemble/voting.py
+@@ -78,6 +78,8 @@ class _BaseVoting(_BaseComposition, TransformerMixin):
+ 
+         if sample_weight is not None:
+             for name, step in self.estimators:
++                if step is None:
++                    continue
+                 if not has_fit_parameter(step, 'sample_weight'):
+                     raise ValueError('Underlying estimator \'%s\' does not'
+                                      ' support sample weights.' % name)
+2026-12-22 08:52:38,097 - INFO - Git diff changed after running eval script
+2026-12-22 08:52:38,097 - INFO - Attempting to stop container exec.eval.x86_64.437918b9cd24690e5e9c56.0701286da26a2b1c21fbc5.140142208438816...
+2026-12-22 08:52:53,233 - INFO - Attempting to remove container exec.eval.x86_64.437918b9cd24690e5e9c56.0701286da26a2b1c21fbc5.140142208438816...
+2026-12-22 08:52:53,254 - INFO - Container exec.eval.x86_64.437918b9cd24690e5e9c56.0701286da26a2b1c21fbc5.140142208438816 removed.
+2026-12-22 08:52:53,254 - WARNING - End of eval at 1797929573.2547166

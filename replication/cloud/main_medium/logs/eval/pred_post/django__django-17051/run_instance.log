@@ -1,0 +1,37 @@
+2026-12-22 04:18:36,696 - WARNING - Starting evaluation at 1797913116.6960237
+2026-12-22 04:18:36,815 - INFO - Creating container for django__django-17051...
+2026-12-22 04:18:36,835 - INFO - Container for django__django-17051 created: 040da1c0d509a86675a723323412be3f84f7633e6755aa4e8c1927ec75d40e56
+2026-12-22 04:18:36,952 - INFO - Container for django__django-17051 started: 040da1c0d509a86675a723323412be3f84f7633e6755aa4e8c1927ec75d40e56
+2026-12-22 04:18:37,417 - INFO - Git diff before:
+
+2026-12-22 04:18:37,417 - INFO - Eval script for django__django-17051 written to eval.sh, now applying to container...
+2026-12-22 04:18:40,995 - INFO - Test output for django__django-17051 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-17051/test_output.txt
+2026-12-22 04:18:41,066 - INFO - Git diff after:
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index 5ac2407ea3..395ba6e404 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -1837,12 +1837,17 @@ class QuerySet(AltersData):
+         inserted_rows = []
+         bulk_return = connection.features.can_return_rows_from_bulk_insert
+         for item in [objs[i : i + batch_size] for i in range(0, len(objs), batch_size)]:
+-            if bulk_return and on_conflict is None:
++            if bulk_return and (
++                on_conflict is None or on_conflict == OnConflict.UPDATE
++            ):
+                 inserted_rows.extend(
+                     self._insert(
+                         item,
+                         fields=fields,
+                         using=self.db,
++                        on_conflict=on_conflict,
++                        update_fields=update_fields,
++                        unique_fields=unique_fields,
+                         returning_fields=self.model._meta.db_returning_fields,
+                     )
+                 )
+2026-12-22 04:18:41,066 - INFO - Git diff changed after running eval script
+2026-12-22 04:18:41,066 - INFO - Attempting to stop container exec.eval.x86_64.9097b18874f4d0ac315ef2.c76d84ad1d7b1a1ffa8eff.140142208113920...
+2026-12-22 04:18:56,209 - INFO - Attempting to remove container exec.eval.x86_64.9097b18874f4d0ac315ef2.c76d84ad1d7b1a1ffa8eff.140142208113920...
+2026-12-22 04:18:56,267 - INFO - Container exec.eval.x86_64.9097b18874f4d0ac315ef2.c76d84ad1d7b1a1ffa8eff.140142208113920 removed.
+2026-12-22 04:18:56,267 - WARNING - End of eval at 1797913136.2673533

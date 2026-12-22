@@ -1,0 +1,30 @@
+2026-12-22 07:01:16,425 - WARNING - Starting evaluation at 1797922876.425435
+2026-12-22 07:01:16,610 - INFO - Creating container for mwaskom__seaborn-3010...
+2026-12-22 07:01:16,630 - INFO - Container for mwaskom__seaborn-3010 created: 20d3650875539d86afa41f8acbd10576789f5affc73697e3543a61a970c68e70
+2026-12-22 07:01:16,724 - INFO - Container for mwaskom__seaborn-3010 started: 20d3650875539d86afa41f8acbd10576789f5affc73697e3543a61a970c68e70
+2026-12-22 07:01:16,822 - INFO - Git diff before:
+
+2026-12-22 07:01:16,823 - INFO - Eval script for mwaskom__seaborn-3010 written to eval.sh, now applying to container...
+2026-12-22 07:01:20,433 - INFO - Test output for mwaskom__seaborn-3010 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/mwaskom__seaborn-3010/test_output.txt
+2026-12-22 07:01:20,494 - INFO - Git diff after:
+diff --git a/seaborn/_stats/regression.py b/seaborn/_stats/regression.py
+index 7b7ddc8d..9ec81a4e 100644
+--- a/seaborn/_stats/regression.py
++++ b/seaborn/_stats/regression.py
+@@ -38,7 +38,10 @@ class PolyFit(Stat):
+ 
+     def __call__(self, data, groupby, orient, scales):
+ 
+-        return groupby.apply(data, self._fit_predict)
++        return (
++            groupby
++            .apply(data.dropna(subset=["x", "y"]), self._fit_predict)
++        )
+ 
+ 
+ @dataclass
+2026-12-22 07:01:20,494 - INFO - Git diff changed after running eval script
+2026-12-22 07:01:20,494 - INFO - Attempting to stop container exec.eval.x86_64.f38d9a116162fe978a8db0.bc691e3c855552f10e19da.140142208108928...
+2026-12-22 07:01:35,640 - INFO - Attempting to remove container exec.eval.x86_64.f38d9a116162fe978a8db0.bc691e3c855552f10e19da.140142208108928...
+2026-12-22 07:01:35,653 - INFO - Container exec.eval.x86_64.f38d9a116162fe978a8db0.bc691e3c855552f10e19da.140142208108928 removed.
+2026-12-22 07:01:35,654 - WARNING - End of eval at 1797922895.6540608

@@ -1,0 +1,27 @@
+2026-12-22 03:05:06,170 - WARNING - Starting evaluation at 1797908706.1706755
+2026-12-22 03:05:06,322 - INFO - Creating container for django__django-14017...
+2026-12-22 03:05:06,342 - INFO - Container for django__django-14017 created: 8f3ea0282d128fed76cfc5b3153e27846d47ed2c60edbc63631fb9c247f08211
+2026-12-22 03:05:06,432 - INFO - Container for django__django-14017 started: 8f3ea0282d128fed76cfc5b3153e27846d47ed2c60edbc63631fb9c247f08211
+2026-12-22 03:05:07,081 - INFO - Git diff before:
+
+2026-12-22 03:05:07,082 - INFO - Eval script for django__django-14017 written to eval.sh, now applying to container...
+2026-12-22 03:05:11,840 - INFO - Test output for django__django-14017 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14017/test_output.txt
+2026-12-22 03:05:11,926 - INFO - Git diff after:
+diff --git a/django/db/models/query_utils.py b/django/db/models/query_utils.py
+index c957ffa564..ae0f886107 100644
+--- a/django/db/models/query_utils.py
++++ b/django/db/models/query_utils.py
+@@ -40,7 +40,7 @@ class Q(tree.Node):
+         super().__init__(children=[*args, *sorted(kwargs.items())], connector=_connector, negated=_negated)
+ 
+     def _combine(self, other, conn):
+-        if not isinstance(other, Q):
++        if not(isinstance(other, Q) or getattr(other, 'conditional', False) is True):
+             raise TypeError(other)
+ 
+         # If the other Q() is empty, ignore it and just use `self`.
+2026-12-22 03:05:11,926 - INFO - Git diff changed after running eval script
+2026-12-22 03:05:11,926 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.71bed2ec5fddd35949c670.140142209659872...
+2026-12-22 03:05:27,057 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.71bed2ec5fddd35949c670.140142209659872...
+2026-12-22 03:05:27,111 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.71bed2ec5fddd35949c670.140142209659872 removed.
+2026-12-22 03:05:27,111 - WARNING - End of eval at 1797908727.1114042

@@ -1,0 +1,37 @@
+2026-12-22 02:37:25,374 - WARNING - Starting evaluation at 1797907045.3742394
+2026-12-22 02:37:25,592 - INFO - Creating container for django__django-12286...
+2026-12-22 02:37:25,615 - INFO - Container for django__django-12286 created: 05d40a244ea713dce92f4e9ad0c0dc65d6dd06bcf9eda26e727645ad7a0474db
+2026-12-22 02:37:25,704 - INFO - Container for django__django-12286 started: 05d40a244ea713dce92f4e9ad0c0dc65d6dd06bcf9eda26e727645ad7a0474db
+2026-12-22 02:37:26,212 - INFO - Git diff before:
+
+2026-12-22 02:37:26,212 - INFO - Eval script for django__django-12286 written to eval.sh, now applying to container...
+2026-12-22 02:37:31,428 - INFO - Test output for django__django-12286 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-12286/test_output.txt
+2026-12-22 02:37:31,498 - INFO - Git diff after:
+diff --git a/django/core/checks/translation.py b/django/core/checks/translation.py
+index 138ed07ff8..8457a6b89d 100644
+--- a/django/core/checks/translation.py
++++ b/django/core/checks/translation.py
+@@ -1,4 +1,5 @@
+ from django.conf import settings
++from django.utils.translation import get_supported_language_variant
+ from django.utils.translation.trans_real import language_code_re
+ 
+ from . import Error, Tags, register
+@@ -55,7 +56,9 @@ def check_setting_languages_bidi(app_configs, **kwargs):
+ @register(Tags.translation)
+ def check_language_settings_consistent(app_configs, **kwargs):
+     """Error if language settings are not consistent with each other."""
+-    available_tags = {i for i, _ in settings.LANGUAGES} | {'en-us'}
+-    if settings.LANGUAGE_CODE not in available_tags:
++    try:
++        get_supported_language_variant(settings.LANGUAGE_CODE)
++    except LookupError:
+         return [E004]
+-    return []
++    else:
++        return []
+2026-12-22 02:37:31,498 - INFO - Git diff changed after running eval script
+2026-12-22 02:37:31,498 - INFO - Attempting to stop container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.72e2f2b1619002e78b978d.140142208078464...
+2026-12-22 02:37:46,660 - INFO - Attempting to remove container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.72e2f2b1619002e78b978d.140142208078464...
+2026-12-22 02:37:46,708 - INFO - Container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.72e2f2b1619002e78b978d.140142208078464 removed.
+2026-12-22 02:37:46,708 - WARNING - End of eval at 1797907066.708352

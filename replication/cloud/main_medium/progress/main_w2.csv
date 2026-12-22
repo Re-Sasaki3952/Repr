@@ -2430,73 +2430,25 @@ index 0000000..e69de29
 +
 +        assert not run.linter.stats.by_msg, run.linter.stats.by_msg
 "
-scikit-learn__scikit-learn-25500,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25500.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25500.py
+scikit-learn__scikit-learn-25638,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25638.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25638.py
 new file mode 100644
 index 0000000..e69de29
 --- /dev/null
-+++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25500.py
-@@ -0,0 +1,27 @@
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25638.py
+@@ -0,0 +1,15 @@
 +import numpy as np
 +import pytest
-+from numpy.testing import assert_allclose
 +
-+from sklearn import config_context
-+from sklearn.calibration import CalibratedClassifierCV
-+from sklearn.linear_model import SGDClassifier
++pd = pytest.importorskip(""pandas"")
 +
-+
-+def test_calibrated_classifier_cv_isotonic_with_pandas_output():
-+    pytest.importorskip(""pandas"")
-+
-+    X = np.arange(90).reshape(30, -1)
-+    y = np.arange(30) % 2
-+
-+    with config_context(transform_output=""pandas""):
-+        clf = CalibratedClassifierCV(
-+            SGDClassifier(random_state=0, max_iter=1000, tol=1e-3),
-+            method=""isotonic"",
-+            ensemble=False,
-+        )
-+        clf.fit(X, y)
-+        proba = clf.predict_proba(X)
-+
-+    assert proba.shape == (30, 2)
-+    assert np.isfinite(proba).all()
-+    assert_allclose(proba.sum(axis=1), 1.0)
-"
-scikit-learn__scikit-learn-25747,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25747.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25747.py
-new file mode 100644
-index 0000000..e69de29
---- /dev/null
-+++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25747.py
-@@ -0,0 +1,29 @@
-+import pytest
-+
-+from sklearn import config_context
-+from sklearn.base import BaseEstimator, TransformerMixin
-+from sklearn.pipeline import make_union
++from sklearn.utils.multiclass import unique_labels
 +
 +
-+def test_feature_union_pandas_output_with_aggregating_transformer():
-+    pd = pytest.importorskip(""pandas"")
++@pytest.mark.parametrize(""dtype"", [""Int64"", ""Float64"", ""boolean""])
++def test_unique_labels_support_nullable_pandas_dtypes(dtype):
++    y_true = pd.Series([1, 0, 0, 1, 0, 1, 1, 0, 1], dtype=dtype)
++    y_pred = pd.Series([0, 0, 1, 1, 0, 1, 1, 1, 1], dtype=""int64"")
 +
-+    index = pd.date_range(start=""2020-01-01"", periods=96, freq=""H"")
-+    X = pd.DataFrame({""value"": [10] * len(index)}, index=index)
-+    X[""date""] = X.index.date
-+
-+    class MyTransformer(BaseEstimator, TransformerMixin):
-+        def fit(self, X, y=None, **kwargs):
-+            return self
-+
-+        def transform(self, X, y=None):
-+            # Aggregate the 96 hourly rows into 4 daily rows.
-+            return X[""value""].groupby(X[""date""]).sum()
-+
-+    expected = X[""value""].groupby(X[""date""]).sum().to_frame()
-+
-+    with config_context(transform_output=""pandas""):
-+        result = make_union(MyTransformer()).fit_transform(X)
-+
-+    assert isinstance(result, pd.DataFrame)
-+    pd.testing.assert_frame_equal(result, expected)
++    labels = unique_labels(y_true, y_pred)
++    np.testing.assert_array_equal(labels, np.array([0, 1]))
 "

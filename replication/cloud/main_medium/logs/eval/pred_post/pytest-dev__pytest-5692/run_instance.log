@@ -1,0 +1,39 @@
+2026-12-22 08:01:58,426 - WARNING - Starting evaluation at 1797926518.4262602
+2026-12-22 08:01:58,618 - INFO - Creating container for pytest-dev__pytest-5692...
+2026-12-22 08:01:58,643 - INFO - Container for pytest-dev__pytest-5692 created: de1aac18c93ac9af1594d4ba084974be916916d039c6b2651d68c3109a1c0435
+2026-12-22 08:01:58,747 - INFO - Container for pytest-dev__pytest-5692 started: de1aac18c93ac9af1594d4ba084974be916916d039c6b2651d68c3109a1c0435
+2026-12-22 08:01:58,856 - INFO - Git diff before:
+
+2026-12-22 08:01:58,857 - INFO - Eval script for pytest-dev__pytest-5692 written to eval.sh, now applying to container...
+2026-12-22 08:02:02,270 - INFO - Test output for pytest-dev__pytest-5692 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pytest-dev__pytest-5692/test_output.txt
+2026-12-22 08:02:02,339 - INFO - Git diff after:
+diff --git a/src/_pytest/junitxml.py b/src/_pytest/junitxml.py
+index 15c630b1d..ba0f48ed3 100644
+--- a/src/_pytest/junitxml.py
++++ b/src/_pytest/junitxml.py
+@@ -10,9 +10,11 @@ src/main/resources/org/jenkinsci/plugins/xunit/types/model/xsd/junit-10.xsd
+ """
+ import functools
+ import os
++import platform
+ import re
+ import sys
+ import time
++from datetime import datetime
+ 
+ import py
+ 
+@@ -666,6 +668,8 @@ class LogXML:
+             skipped=self.stats["skipped"],
+             tests=numtests,
+             time="%.3f" % suite_time_delta,
++            timestamp=datetime.fromtimestamp(self.suite_start_time).isoformat(),
++            hostname=platform.node(),
+         )
+         logfile.write(Junit.testsuites([suite_node]).unicode(indent=0))
+         logfile.close()
+2026-12-22 08:02:02,339 - INFO - Git diff changed after running eval script
+2026-12-22 08:02:02,339 - INFO - Attempting to stop container exec.eval.x86_64.bbbc4277fd8f648e693b98.a47a8ec20488ec34a274d3.140142208436080...
+2026-12-22 08:02:17,448 - INFO - Attempting to remove container exec.eval.x86_64.bbbc4277fd8f648e693b98.a47a8ec20488ec34a274d3.140142208436080...
+2026-12-22 08:02:17,469 - INFO - Container exec.eval.x86_64.bbbc4277fd8f648e693b98.a47a8ec20488ec34a274d3.140142208436080 removed.
+2026-12-22 08:02:17,469 - WARNING - End of eval at 1797926537.4697778

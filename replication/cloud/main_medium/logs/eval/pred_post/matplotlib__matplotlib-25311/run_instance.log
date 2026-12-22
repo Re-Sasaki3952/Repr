@@ -1,0 +1,36 @@
+2026-12-22 06:20:24,602 - WARNING - Starting evaluation at 1797920424.6026645
+2026-12-22 06:20:24,769 - INFO - Creating container for matplotlib__matplotlib-25311...
+2026-12-22 06:20:24,801 - INFO - Container for matplotlib__matplotlib-25311 created: 001cd9a7f89cc07b4f799fa3e0ab2439ec6568eca6095547013f051f4b34670d
+2026-12-22 06:20:24,889 - INFO - Container for matplotlib__matplotlib-25311 started: 001cd9a7f89cc07b4f799fa3e0ab2439ec6568eca6095547013f051f4b34670d
+2026-12-22 06:20:25,810 - INFO - Git diff before:
+
+2026-12-22 06:20:25,811 - INFO - Eval script for matplotlib__matplotlib-25311 written to eval.sh, now applying to container...
+2026-12-22 06:21:18,464 - INFO - Test output for matplotlib__matplotlib-25311 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-25311/test_output.txt
+2026-12-22 06:21:18,531 - INFO - Git diff after:
+diff --git a/lib/matplotlib/offsetbox.py b/lib/matplotlib/offsetbox.py
+index 1dee8a23d9..a46b9cd431 100644
+--- a/lib/matplotlib/offsetbox.py
++++ b/lib/matplotlib/offsetbox.py
+@@ -1505,7 +1505,6 @@ class DraggableBase:
+         if not ref_artist.pickable():
+             ref_artist.set_picker(True)
+         self.got_artist = False
+-        self.canvas = self.ref_artist.figure.canvas
+         self._use_blit = use_blit and self.canvas.supports_blit
+         self.cids = [
+             self.canvas.callbacks._connect_picklable(
+@@ -1514,6 +1513,9 @@ class DraggableBase:
+                 'button_release_event', self.on_release),
+         ]
+ 
++    # A property, not an attribute, to maintain picklability.
++    canvas = property(lambda self: self.ref_artist.figure.canvas)
++
+     def on_motion(self, evt):
+         if self._check_still_parented() and self.got_artist:
+             dx = evt.x - self.mouse_x
+2026-12-22 06:21:18,531 - INFO - Git diff changed after running eval script
+2026-12-22 06:21:18,531 - INFO - Attempting to stop container exec.eval.x86_64.45d329a5421c635267e2be.a0be8ca4c1490fd9d2a3a4.140142208107200...
+2026-12-22 06:21:33,704 - INFO - Attempting to remove container exec.eval.x86_64.45d329a5421c635267e2be.a0be8ca4c1490fd9d2a3a4.140142208107200...
+2026-12-22 06:21:33,732 - INFO - Container exec.eval.x86_64.45d329a5421c635267e2be.a0be8ca4c1490fd9d2a3a4.140142208107200 removed.
+2026-12-22 06:21:33,732 - WARNING - End of eval at 1797920493.7321408

@@ -1,0 +1,83 @@
+2026-12-22 12:55:32,404 - WARNING - Starting evaluation at 1797944132.4043374
+2026-12-22 12:55:32,584 - INFO - Creating container for scikit-learn__scikit-learn-25500...
+2026-12-22 12:55:32,612 - INFO - Container for scikit-learn__scikit-learn-25500 created: 0e58b02422a98d96256a7255ae9fa124947aa40933ac4f2676c8e2bc1057952c
+2026-12-22 12:55:32,740 - INFO - Container for scikit-learn__scikit-learn-25500 started: 0e58b02422a98d96256a7255ae9fa124947aa40933ac4f2676c8e2bc1057952c
+2026-12-22 12:55:32,990 - INFO - Git diff before:
+
+2026-12-22 12:55:32,990 - INFO - Eval script for scikit-learn__scikit-learn-25500 written to eval.sh, now applying to container...
+2026-12-22 12:55:37,464 - INFO - Test output for scikit-learn__scikit-learn-25500 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/scikit-learn__scikit-learn-25500/test_output.txt
+2026-12-22 12:55:37,519 - INFO - Git diff after:
+diff --git a/sklearn/isotonic.py b/sklearn/isotonic.py
+index b05e595368..24d62dfe1c 100644
+--- a/sklearn/isotonic.py
++++ b/sklearn/isotonic.py
+@@ -360,23 +360,16 @@ class IsotonicRegression(RegressorMixin, TransformerMixin, BaseEstimator):
+         self._build_f(X, y)
+         return self
+ 
+-    def transform(self, T):
+-        """Transform new data by linear interpolation.
+-
+-        Parameters
+-        ----------
+-        T : array-like of shape (n_samples,) or (n_samples, 1)
+-            Data to transform.
++    def _transform(self, T):
++        """`_transform` is called by both `transform` and `predict` methods.
+ 
+-            .. versionchanged:: 0.24
+-               Also accepts 2d array with 1 feature.
++        Since `transform` is wrapped to output arrays of specific types (e.g.
++        NumPy arrays, pandas DataFrame), we cannot make `predict` call `transform`
++        directly.
+ 
+-        Returns
+-        -------
+-        y_pred : ndarray of shape (n_samples,)
+-            The transformed data.
++        The above behaviour could be changed in the future, if we decide to output
++        other type of arrays when calling `predict`.
+         """
+-
+         if hasattr(self, "X_thresholds_"):
+             dtype = self.X_thresholds_.dtype
+         else:
+@@ -397,6 +390,24 @@ class IsotonicRegression(RegressorMixin, TransformerMixin, BaseEstimator):
+ 
+         return res
+ 
++    def transform(self, T):
++        """Transform new data by linear interpolation.
++
++        Parameters
++        ----------
++        T : array-like of shape (n_samples,) or (n_samples, 1)
++            Data to transform.
++
++            .. versionchanged:: 0.24
++               Also accepts 2d array with 1 feature.
++
++        Returns
++        -------
++        y_pred : ndarray of shape (n_samples,)
++            The transformed data.
++        """
++        return self._transform(T)
++
+     def predict(self, T):
+         """Predict new data by linear interpolation.
+ 
+@@ -410,7 +421,7 @@ class IsotonicRegression(RegressorMixin, TransformerMixin, BaseEstimator):
+         y_pred : ndarray of shape (n_samples,)
+             Transformed data.
+         """
+-        return self.transform(T)
++        return self._transform(T)
+ 
+     # We implement get_feature_names_out here instead of using
+     # `ClassNamePrefixFeaturesOutMixin`` because `input_features` are ignored.
+2026-12-22 12:55:37,519 - INFO - Git diff changed after running eval script
+2026-12-22 12:55:37,519 - INFO - Attempting to stop container exec.eval.x86_64.047fc5e6316acbe3027f27.10dd714edccaa2b9c9fc37.139803618848992...
+2026-12-22 12:55:52,682 - INFO - Attempting to remove container exec.eval.x86_64.047fc5e6316acbe3027f27.10dd714edccaa2b9c9fc37.139803618848992...
+2026-12-22 12:55:52,713 - INFO - Container exec.eval.x86_64.047fc5e6316acbe3027f27.10dd714edccaa2b9c9fc37.139803618848992 removed.
+2026-12-22 12:55:52,713 - WARNING - End of eval at 1797944152.7135174

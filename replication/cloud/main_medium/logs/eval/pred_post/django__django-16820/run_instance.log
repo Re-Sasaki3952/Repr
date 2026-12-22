@@ -1,0 +1,88 @@
+2026-12-22 04:15:55,674 - WARNING - Starting evaluation at 1797912955.673986
+2026-12-22 04:15:55,813 - INFO - Creating container for django__django-16820...
+2026-12-22 04:15:55,830 - INFO - Container for django__django-16820 created: 435da802ae2dfb69f6f5b1cec9229db62b6a4707f05a6df9bf29d8be2de85aee
+2026-12-22 04:15:55,924 - INFO - Container for django__django-16820 started: 435da802ae2dfb69f6f5b1cec9229db62b6a4707f05a6df9bf29d8be2de85aee
+2026-12-22 04:15:56,412 - INFO - Git diff before:
+
+2026-12-22 04:15:56,412 - INFO - Eval script for django__django-16820 written to eval.sh, now applying to container...
+2026-12-22 04:16:00,213 - INFO - Test output for django__django-16820 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-16820/test_output.txt
+2026-12-22 04:16:00,268 - INFO - Git diff after:
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index b89b6b511b..9c5bd5fbcb 100644
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -303,6 +303,71 @@ class CreateModel(ModelOperation):
+                         managers=self.managers,
+                     ),
+                 ]
++        elif (
++            isinstance(operation, IndexOperation)
++            and self.name_lower == operation.model_name_lower
++        ):
++            if isinstance(operation, AddIndex):
++                return [
++                    CreateModel(
++                        self.name,
++                        fields=self.fields,
++                        options={
++                            **self.options,
++                            "indexes": [
++                                *self.options.get("indexes", []),
++                                operation.index,
++                            ],
++                        },
++                        bases=self.bases,
++                        managers=self.managers,
++                    ),
++                ]
++            elif isinstance(operation, RemoveIndex):
++                options_indexes = [
++                    index
++                    for index in self.options.get("indexes", [])
++                    if index.name != operation.name
++                ]
++                return [
++                    CreateModel(
++                        self.name,
++                        fields=self.fields,
++                        options={
++                            **self.options,
++                            "indexes": options_indexes,
++                        },
++                        bases=self.bases,
++                        managers=self.managers,
++                    ),
++                ]
++            elif isinstance(operation, RenameIndex) and operation.old_fields:
++                options_index_together = {
++                    fields
++                    for fields in self.options.get("index_together", [])
++                    if fields != operation.old_fields
++                }
++                if options_index_together:
++                    self.options["index_together"] = options_index_together
++                else:
++                    self.options.pop("index_together", None)
++                return [
++                    CreateModel(
++                        self.name,
++                        fields=self.fields,
++                        options={
++                            **self.options,
++                            "indexes": [
++                                *self.options.get("indexes", []),
++                                models.Index(
++                                    fields=operation.old_fields, name=operation.new_name
++                                ),
++                            ],
++                        },
++                        bases=self.bases,
++                        managers=self.managers,
++                    ),
++                ]
+         return super().reduce(operation, app_label)
+2026-12-22 04:16:00,268 - INFO - Git diff changed after running eval script
+2026-12-22 04:16:00,268 - INFO - Attempting to stop container exec.eval.x86_64.9097b18874f4d0ac315ef2.6b563fc453212c8ec4b37a.140142208109504...
+2026-12-22 04:16:15,450 - INFO - Attempting to remove container exec.eval.x86_64.9097b18874f4d0ac315ef2.6b563fc453212c8ec4b37a.140142208109504...
+2026-12-22 04:16:15,491 - INFO - Container exec.eval.x86_64.9097b18874f4d0ac315ef2.6b563fc453212c8ec4b37a.140142208109504 removed.
+2026-12-22 04:16:15,492 - WARNING - End of eval at 1797912975.4920106

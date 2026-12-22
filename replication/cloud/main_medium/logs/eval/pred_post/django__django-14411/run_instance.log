@@ -1,0 +1,28 @@
+2026-12-22 03:10:40,565 - WARNING - Starting evaluation at 1797909040.5653927
+2026-12-22 03:10:40,728 - INFO - Creating container for django__django-14411...
+2026-12-22 03:10:40,749 - INFO - Container for django__django-14411 created: 86493e1efc7ef7d4270ff15e55168c394e54f5fa17738c3e3913dd221ed93ec8
+2026-12-22 03:10:40,857 - INFO - Container for django__django-14411 started: 86493e1efc7ef7d4270ff15e55168c394e54f5fa17738c3e3913dd221ed93ec8
+2026-12-22 03:10:41,383 - INFO - Git diff before:
+
+2026-12-22 03:10:41,384 - INFO - Eval script for django__django-14411 written to eval.sh, now applying to container...
+2026-12-22 03:10:46,036 - INFO - Test output for django__django-14411 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14411/test_output.txt
+2026-12-22 03:10:46,117 - INFO - Git diff after:
+diff --git a/django/contrib/auth/forms.py b/django/contrib/auth/forms.py
+index 20d8922799..25d500962b 100644
+--- a/django/contrib/auth/forms.py
++++ b/django/contrib/auth/forms.py
+@@ -50,6 +50,9 @@ class ReadOnlyPasswordHashWidget(forms.Widget):
+         context['summary'] = summary
+         return context
+ 
++    def id_for_label(self, id_):
++        return None
++
+ 
+ class ReadOnlyPasswordHashField(forms.Field):
+     widget = ReadOnlyPasswordHashWidget
+2026-12-22 03:10:46,117 - INFO - Git diff changed after running eval script
+2026-12-22 03:10:46,118 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.dc6eb5b1b6e02229dab964.140142209656368...
+2026-12-22 03:11:01,261 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.dc6eb5b1b6e02229dab964.140142209656368...
+2026-12-22 03:11:01,319 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.dc6eb5b1b6e02229dab964.140142209656368 removed.
+2026-12-22 03:11:01,319 - WARNING - End of eval at 1797909061.3192027

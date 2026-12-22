@@ -1,0 +1,38 @@
+2026-12-22 09:23:48,728 - WARNING - Starting evaluation at 1797931428.7280118
+2026-12-22 09:25:53,456 - INFO - Creating container for sphinx-doc__sphinx-10325...
+2026-12-22 09:25:53,482 - INFO - Container for sphinx-doc__sphinx-10325 created: f6bdc07c270f9225f031a71808c9c03471494feb14a600a238c3091e6a07fc1c
+2026-12-22 09:25:53,584 - INFO - Container for sphinx-doc__sphinx-10325 started: f6bdc07c270f9225f031a71808c9c03471494feb14a600a238c3091e6a07fc1c
+2026-12-22 09:25:53,773 - INFO - Git diff before:
+diff --git a/tox.ini b/tox.ini
+index f0afd779b..30ca90275 100644
+--- a/tox.ini
++++ b/tox.ini
+@@ -28,7 +28,7 @@ setenv =
+     PYTHONWARNINGS = all
+     PYTEST_ADDOPTS = {env:PYTEST_ADDOPTS:} --color yes
+ commands=
+-    python -X dev -m pytest --durations 25 {posargs}
++    python -X dev -m pytest -rA --durations 25 {posargs}
+ 
+ [testenv:du-latest]
+ commands =
+2026-12-22 09:25:53,773 - INFO - Eval script for sphinx-doc__sphinx-10325 written to eval.sh, now applying to container...
+2026-12-22 09:26:04,190 - INFO - Test output for sphinx-doc__sphinx-10325 written to run_instance_swt_logs/main_eval/pred_pre__ReProAgent_gpt-5.4-mini-medium/sphinx-doc__sphinx-10325/test_output.txt
+2026-12-22 09:26:04,245 - INFO - Git diff after:
+diff --git a/tox.ini b/tox.ini
+index f0afd779b..30ca90275 100644
+--- a/tox.ini
++++ b/tox.ini
+@@ -28,7 +28,7 @@ setenv =
+     PYTHONWARNINGS = all
+     PYTEST_ADDOPTS = {env:PYTEST_ADDOPTS:} --color yes
+ commands=
+-    python -X dev -m pytest --durations 25 {posargs}
++    python -X dev -m pytest -rA --durations 25 {posargs}
+ 
+ [testenv:du-latest]
+ commands =
+2026-12-22 09:26:04,245 - INFO - Attempting to stop container exec.eval.x86_64.77d82541416cab86d0d86a.97af8f50f85cd4da324a3d.140142208440400...
+2026-12-22 09:26:35,790 - INFO - Attempting to remove container exec.eval.x86_64.77d82541416cab86d0d86a.97af8f50f85cd4da324a3d.140142208440400...
+2026-12-22 09:26:36,332 - INFO - Container exec.eval.x86_64.77d82541416cab86d0d86a.97af8f50f85cd4da324a3d.140142208440400 removed.
+2026-12-22 09:26:36,332 - WARNING - End of eval at 1797931596.3327134

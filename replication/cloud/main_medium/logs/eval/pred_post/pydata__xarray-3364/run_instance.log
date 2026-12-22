@@ -1,0 +1,36 @@
+2026-12-22 07:32:45,620 - WARNING - Starting evaluation at 1797924765.620783
+2026-12-22 07:32:45,752 - INFO - Creating container for pydata__xarray-3364...
+2026-12-22 07:32:45,767 - INFO - Container for pydata__xarray-3364 created: 4ed9582c69b7246b7f5855d736ad1ba2b03ceb5ea972b81f6dcb6f01c5e7797a
+2026-12-22 07:32:45,856 - INFO - Container for pydata__xarray-3364 started: 4ed9582c69b7246b7f5855d736ad1ba2b03ceb5ea972b81f6dcb6f01c5e7797a
+2026-12-22 07:32:45,939 - INFO - Git diff before:
+
+2026-12-22 07:32:45,939 - INFO - Eval script for pydata__xarray-3364 written to eval.sh, now applying to container...
+2026-12-22 07:32:53,661 - INFO - Test output for pydata__xarray-3364 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pydata__xarray-3364/test_output.txt
+2026-12-22 07:32:53,716 - INFO - Git diff after:
+diff --git a/xarray/core/concat.py b/xarray/core/concat.py
+index ecae2566..e98e8a72 100644
+--- a/xarray/core/concat.py
++++ b/xarray/core/concat.py
+@@ -312,15 +312,9 @@ def _dataset_concat(
+         to_merge = {var: [] for var in variables_to_merge}
+ 
+         for ds in datasets:
+-            absent_merge_vars = variables_to_merge - set(ds.variables)
+-            if absent_merge_vars:
+-                raise ValueError(
+-                    "variables %r are present in some datasets but not others. "
+-                    % absent_merge_vars
+-                )
+-
+             for var in variables_to_merge:
+-                to_merge[var].append(ds.variables[var])
++                if var in ds:
++                    to_merge[var].append(ds.variables[var])
+ 
+         for var in variables_to_merge:
+             result_vars[var] = unique_variable(
+2026-12-22 07:32:53,716 - INFO - Git diff changed after running eval script
+2026-12-22 07:32:53,716 - INFO - Attempting to stop container exec.eval.x86_64.bd0581d44706317407e86a.a62f39cf5d6d57491c9172.140142208122560...
+2026-12-22 07:33:08,840 - INFO - Attempting to remove container exec.eval.x86_64.bd0581d44706317407e86a.a62f39cf5d6d57491c9172.140142208122560...
+2026-12-22 07:33:08,862 - INFO - Container exec.eval.x86_64.bd0581d44706317407e86a.a62f39cf5d6d57491c9172.140142208122560 removed.
+2026-12-22 07:33:08,862 - WARNING - End of eval at 1797924788.8629138

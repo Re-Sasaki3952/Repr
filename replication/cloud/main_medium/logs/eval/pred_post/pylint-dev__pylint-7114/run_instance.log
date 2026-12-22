@@ -1,0 +1,42 @@
+2026-12-22 07:47:24,242 - WARNING - Starting evaluation at 1797925644.2429335
+2026-12-22 07:47:24,395 - INFO - Creating container for pylint-dev__pylint-7114...
+2026-12-22 07:47:24,415 - INFO - Container for pylint-dev__pylint-7114 created: 1dbf1ff92591b0c88773b645ff53a59c3a42574fd05f6d170372b456cefb75a3
+2026-12-22 07:47:24,515 - INFO - Container for pylint-dev__pylint-7114 started: 1dbf1ff92591b0c88773b645ff53a59c3a42574fd05f6d170372b456cefb75a3
+2026-12-22 07:47:24,682 - INFO - Git diff before:
+
+2026-12-22 07:47:24,682 - INFO - Eval script for pylint-dev__pylint-7114 written to eval.sh, now applying to container...
+2026-12-22 07:47:30,654 - INFO - Test output for pylint-dev__pylint-7114 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pylint-dev__pylint-7114/test_output.txt
+2026-12-22 07:47:30,715 - INFO - Git diff after:
+diff --git a/pylint/lint/expand_modules.py b/pylint/lint/expand_modules.py
+index 289e1afce..d5fe60661 100644
+--- a/pylint/lint/expand_modules.py
++++ b/pylint/lint/expand_modules.py
+@@ -82,8 +82,10 @@ def expand_modules(
+             continue
+         module_path = get_python_path(something)
+         additional_search_path = [".", module_path] + path
+-        if os.path.exists(something):
+-            # this is a file or a directory
++        if os.path.isfile(something) or os.path.exists(
++            os.path.join(something, "__init__.py")
++        ):
++            # this is a file or a directory with an explicit __init__.py
+             try:
+                 modname = ".".join(
+                     modutils.modpath_from_file(something, path=additional_search_path)
+@@ -103,9 +105,7 @@ def expand_modules(
+                 )
+                 if filepath is None:
+                     continue
+-            except (ImportError, SyntaxError) as ex:
+-                # The SyntaxError is a Python bug and should be
+-                # removed once we move away from imp.find_module: https://bugs.python.org/issue10588
++            except ImportError as ex:
+                 errors.append({"key": "fatal", "mod": modname, "ex": ex})
+                 continue
+         filepath = os.path.normpath(filepath)
+2026-12-22 07:47:30,715 - INFO - Git diff changed after running eval script
+2026-12-22 07:47:30,715 - INFO - Attempting to stop container exec.eval.x86_64.fc8235bb41fea90b41065e.3079c1ada05781d9990163.140142208435072...
+2026-12-22 07:47:45,866 - INFO - Attempting to remove container exec.eval.x86_64.fc8235bb41fea90b41065e.3079c1ada05781d9990163.140142208435072...
+2026-12-22 07:47:45,893 - INFO - Container exec.eval.x86_64.fc8235bb41fea90b41065e.3079c1ada05781d9990163.140142208435072 removed.
+2026-12-22 07:47:45,893 - WARNING - End of eval at 1797925665.893164

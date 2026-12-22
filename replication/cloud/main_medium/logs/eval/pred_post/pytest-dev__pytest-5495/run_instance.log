@@ -1,0 +1,59 @@
+2026-12-22 07:57:57,710 - WARNING - Starting evaluation at 1797926277.7102582
+2026-12-22 07:57:57,861 - INFO - Creating container for pytest-dev__pytest-5495...
+2026-12-22 07:57:57,878 - INFO - Container for pytest-dev__pytest-5495 created: 8ba410e0295cfbb4ca7f5898469ab72242c4b1e1470816e3387ed7d4ffd3a9c3
+2026-12-22 07:57:57,970 - INFO - Container for pytest-dev__pytest-5495 started: 8ba410e0295cfbb4ca7f5898469ab72242c4b1e1470816e3387ed7d4ffd3a9c3
+2026-12-22 07:57:58,069 - INFO - Git diff before:
+
+2026-12-22 07:57:58,069 - INFO - Eval script for pytest-dev__pytest-5495 written to eval.sh, now applying to container...
+2026-12-22 07:58:01,189 - INFO - Test output for pytest-dev__pytest-5495 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pytest-dev__pytest-5495/test_output.txt
+2026-12-22 07:58:01,244 - INFO - Git diff after:
+diff --git a/src/_pytest/assertion/util.py b/src/_pytest/assertion/util.py
+index 762e5761d..b808cb509 100644
+--- a/src/_pytest/assertion/util.py
++++ b/src/_pytest/assertion/util.py
+@@ -254,17 +254,38 @@ def _compare_eq_iterable(left, right, verbose=0):
+ 
+ 
+ def _compare_eq_sequence(left, right, verbose=0):
++    comparing_bytes = isinstance(left, bytes) and isinstance(right, bytes)
+     explanation = []
+     len_left = len(left)
+     len_right = len(right)
+     for i in range(min(len_left, len_right)):
+         if left[i] != right[i]:
++            if comparing_bytes:
++                # when comparing bytes, we want to see their ascii representation
++                # instead of their numeric values (#5260)
++                # using a slice gives us the ascii representation:
++                # >>> s = b'foo'
++                # >>> s[0]
++                # 102
++                # >>> s[0:1]
++                # b'f'
++                left_value = left[i : i + 1]
++                right_value = right[i : i + 1]
++            else:
++                left_value = left[i]
++                right_value = right[i]
++
+             explanation += [
+-                "At index {} diff: {!r} != {!r}".format(i, left[i], right[i])
++                "At index {} diff: {!r} != {!r}".format(i, left_value, right_value)
+             ]
+             break
+-    len_diff = len_left - len_right
+ 
++    if comparing_bytes:
++        # when comparing bytes, it doesn't help to show the "sides contain one or more items"
++        # longer explanation, so skip it
++        return explanation
++
++    len_diff = len_left - len_right
+     if len_diff:
+         if len_diff > 0:
+             dir_with_more = "Left"
+2026-12-22 07:58:01,244 - INFO - Git diff changed after running eval script
+2026-12-22 07:58:01,244 - INFO - Attempting to stop container exec.eval.x86_64.657949df1b6085f86075ff.c5d25b489ed98308be9ee3.140142208435936...
+2026-12-22 07:58:16,378 - INFO - Attempting to remove container exec.eval.x86_64.657949df1b6085f86075ff.c5d25b489ed98308be9ee3.140142208435936...
+2026-12-22 07:58:16,401 - INFO - Container exec.eval.x86_64.657949df1b6085f86075ff.c5d25b489ed98308be9ee3.140142208435936 removed.
+2026-12-22 07:58:16,401 - WARNING - End of eval at 1797926296.4012556

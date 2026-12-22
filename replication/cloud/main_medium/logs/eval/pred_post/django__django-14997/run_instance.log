@@ -1,0 +1,31 @@
+2026-12-22 03:29:34,258 - WARNING - Starting evaluation at 1797910174.2583253
+2026-12-22 03:29:34,473 - INFO - Creating container for django__django-14997...
+2026-12-22 03:29:34,501 - INFO - Container for django__django-14997 created: 10186e7ba0eebba91e34110af632be59841a9c0ca7fdb3ac18d2fdaa69d212fc
+2026-12-22 03:29:34,617 - INFO - Container for django__django-14997 started: 10186e7ba0eebba91e34110af632be59841a9c0ca7fdb3ac18d2fdaa69d212fc
+2026-12-22 03:29:35,223 - INFO - Git diff before:
+
+2026-12-22 03:29:35,223 - INFO - Eval script for django__django-14997 written to eval.sh, now applying to container...
+2026-12-22 03:29:40,190 - INFO - Test output for django__django-14997 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14997/test_output.txt
+2026-12-22 03:29:40,275 - INFO - Git diff after:
+diff --git a/django/db/backends/ddl_references.py b/django/db/backends/ddl_references.py
+index c06386a2fa..f798fd648b 100644
+--- a/django/db/backends/ddl_references.py
++++ b/django/db/backends/ddl_references.py
+@@ -212,11 +212,7 @@ class Expressions(TableColumns):
+     def rename_table_references(self, old_table, new_table):
+         if self.table != old_table:
+             return
+-        expressions = deepcopy(self.expressions)
+-        self.columns = []
+-        for col in self.compiler.query._gen_cols([expressions]):
+-            col.alias = new_table
+-        self.expressions = expressions
++        self.expressions = self.expressions.relabeled_clone({old_table: new_table})
+         super().rename_table_references(old_table, new_table)
+ 
+     def rename_column_references(self, table, old_column, new_column):
+2026-12-22 03:29:40,275 - INFO - Git diff changed after running eval script
+2026-12-22 03:29:40,275 - INFO - Attempting to stop container exec.eval.x86_64.6b24dca158642bd6288384.36a42b3454efa4de4a1b25.140142209241776...
+2026-12-22 03:29:55,440 - INFO - Attempting to remove container exec.eval.x86_64.6b24dca158642bd6288384.36a42b3454efa4de4a1b25.140142209241776...
+2026-12-22 03:29:55,489 - INFO - Container exec.eval.x86_64.6b24dca158642bd6288384.36a42b3454efa4de4a1b25.140142209241776 removed.
+2026-12-22 03:29:55,489 - WARNING - End of eval at 1797910195.4897535

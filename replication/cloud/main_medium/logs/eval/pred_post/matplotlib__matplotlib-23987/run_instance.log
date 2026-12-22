@@ -1,0 +1,32 @@
+2026-12-22 05:37:26,565 - WARNING - Starting evaluation at 1797917846.565367
+2026-12-22 05:37:26,715 - INFO - Creating container for matplotlib__matplotlib-23987...
+2026-12-22 05:37:26,735 - INFO - Container for matplotlib__matplotlib-23987 created: 98b322c7adace3cb39e909e74a3ce5b851cc8617052a80464fbefd196b10aa1a
+2026-12-22 05:37:26,825 - INFO - Container for matplotlib__matplotlib-23987 started: 98b322c7adace3cb39e909e74a3ce5b851cc8617052a80464fbefd196b10aa1a
+2026-12-22 05:37:27,696 - INFO - Git diff before:
+
+2026-12-22 05:37:27,697 - INFO - Eval script for matplotlib__matplotlib-23987 written to eval.sh, now applying to container...
+2026-12-22 05:38:17,566 - INFO - Test output for matplotlib__matplotlib-23987 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-23987/test_output.txt
+2026-12-22 05:38:17,631 - INFO - Git diff after:
+diff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py
+index 5bbb786984..447f508194 100644
+--- a/lib/matplotlib/figure.py
++++ b/lib/matplotlib/figure.py
+@@ -2426,9 +2426,12 @@ class Figure(FigureBase):
+             if isinstance(tight_layout, dict):
+                 self.get_layout_engine().set(**tight_layout)
+         elif constrained_layout is not None:
+-            self.set_layout_engine(layout='constrained')
+             if isinstance(constrained_layout, dict):
++                self.set_layout_engine(layout='constrained')
+                 self.get_layout_engine().set(**constrained_layout)
++            elif constrained_layout:
++                self.set_layout_engine(layout='constrained')
++
+         else:
+             # everything is None, so use default:
+             self.set_layout_engine(layout=layout)
+2026-12-22 05:38:17,632 - INFO - Git diff changed after running eval script
+2026-12-22 05:38:17,632 - INFO - Attempting to stop container exec.eval.x86_64.219abcdbde4f8378e57f0d.16871ca049efd673901ba9.140142208110224...
+2026-12-22 05:38:32,912 - INFO - Attempting to remove container exec.eval.x86_64.219abcdbde4f8378e57f0d.16871ca049efd673901ba9.140142208110224...
+2026-12-22 05:38:32,952 - INFO - Container exec.eval.x86_64.219abcdbde4f8378e57f0d.16871ca049efd673901ba9.140142208110224 removed.
+2026-12-22 05:38:32,952 - WARNING - End of eval at 1797917912.952928

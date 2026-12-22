@@ -1,0 +1,32 @@
+2026-12-22 04:13:21,586 - WARNING - Starting evaluation at 1797912801.5863228
+2026-12-22 04:13:21,761 - INFO - Creating container for django__django-16816...
+2026-12-22 04:13:21,784 - INFO - Container for django__django-16816 created: 50b0440876696e4a38b6dacca3d0a92371fbc81e92f6cda0266e20815a9301fb
+2026-12-22 04:13:21,878 - INFO - Container for django__django-16816 started: 50b0440876696e4a38b6dacca3d0a92371fbc81e92f6cda0266e20815a9301fb
+2026-12-22 04:13:22,396 - INFO - Git diff before:
+
+2026-12-22 04:13:22,397 - INFO - Eval script for django__django-16816 written to eval.sh, now applying to container...
+2026-12-22 04:13:26,172 - INFO - Test output for django__django-16816 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-16816/test_output.txt
+2026-12-22 04:13:26,231 - INFO - Git diff after:
+diff --git a/django/contrib/admin/checks.py b/django/contrib/admin/checks.py
+index 0fefe65e48..c395b0bde2 100644
+--- a/django/contrib/admin/checks.py
++++ b/django/contrib/admin/checks.py
+@@ -916,9 +916,10 @@ class ModelAdminChecks(BaseModelAdminChecks):
+                         id="admin.E108",
+                     )
+                 ]
+-        if isinstance(field, models.ManyToManyField) or (
+-            getattr(field, "rel", None) and field.rel.field.many_to_one
+-        ):
++        if (
++            getattr(field, "is_relation", False)
++            and (field.many_to_many or field.one_to_many)
++        ) or (getattr(field, "rel", None) and field.rel.field.many_to_one):
+             return [
+                 checks.Error(
+                     f"The value of '{label}' must not be a many-to-many field or a "
+2026-12-22 04:13:26,231 - INFO - Git diff changed after running eval script
+2026-12-22 04:13:26,231 - INFO - Attempting to stop container exec.eval.x86_64.9097b18874f4d0ac315ef2.4ecce4ed12da6017550405.140142208109552...
+2026-12-22 04:13:41,380 - INFO - Attempting to remove container exec.eval.x86_64.9097b18874f4d0ac315ef2.4ecce4ed12da6017550405.140142208109552...
+2026-12-22 04:13:41,429 - INFO - Container exec.eval.x86_64.9097b18874f4d0ac315ef2.4ecce4ed12da6017550405.140142208109552 removed.
+2026-12-22 04:13:41,430 - WARNING - End of eval at 1797912821.4299986

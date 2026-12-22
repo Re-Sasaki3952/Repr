@@ -1,0 +1,28 @@
+2026-12-22 03:27:25,708 - WARNING - Starting evaluation at 1797910045.7084403
+2026-12-22 03:27:25,897 - INFO - Creating container for django__django-14915...
+2026-12-22 03:27:25,927 - INFO - Container for django__django-14915 created: 19c044652c08ecc52b78951e234384ac283e8812ce1442baf1664d7963dfbb04
+2026-12-22 03:27:26,038 - INFO - Container for django__django-14915 started: 19c044652c08ecc52b78951e234384ac283e8812ce1442baf1664d7963dfbb04
+2026-12-22 03:27:26,542 - INFO - Git diff before:
+
+2026-12-22 03:27:26,542 - INFO - Eval script for django__django-14915 written to eval.sh, now applying to container...
+2026-12-22 03:27:31,345 - INFO - Test output for django__django-14915 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14915/test_output.txt
+2026-12-22 03:27:31,409 - INFO - Git diff after:
+diff --git a/django/forms/models.py b/django/forms/models.py
+index 5dcf923c12..7effb202e3 100644
+--- a/django/forms/models.py
++++ b/django/forms/models.py
+@@ -1166,6 +1166,9 @@ class ModelChoiceIteratorValue:
+     def __str__(self):
+         return str(self.value)
+ 
++    def __hash__(self):
++        return hash(self.value)
++
+     def __eq__(self, other):
+         if isinstance(other, ModelChoiceIteratorValue):
+             other = other.value
+2026-12-22 03:27:31,409 - INFO - Git diff changed after running eval script
+2026-12-22 03:27:31,409 - INFO - Attempting to stop container exec.eval.x86_64.6b24dca158642bd6288384.968ca6cce4ed67538d2a1d.140142209248304...
+2026-12-22 03:27:46,563 - INFO - Attempting to remove container exec.eval.x86_64.6b24dca158642bd6288384.968ca6cce4ed67538d2a1d.140142209248304...
+2026-12-22 03:27:46,606 - INFO - Container exec.eval.x86_64.6b24dca158642bd6288384.968ca6cce4ed67538d2a1d.140142209248304 removed.
+2026-12-22 03:27:46,606 - WARNING - End of eval at 1797910066.6060877

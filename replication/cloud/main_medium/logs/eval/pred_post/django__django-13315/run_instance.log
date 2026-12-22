@@ -1,0 +1,39 @@
+2026-12-22 02:40:51,257 - WARNING - Starting evaluation at 1797907251.2571728
+2026-12-22 02:40:51,433 - INFO - Creating container for django__django-13315...
+2026-12-22 02:40:51,453 - INFO - Container for django__django-13315 created: de40c42939826b7af8dcbf590c904cdd112bff1630dc4111de0b578d08018910
+2026-12-22 02:40:51,572 - INFO - Container for django__django-13315 started: de40c42939826b7af8dcbf590c904cdd112bff1630dc4111de0b578d08018910
+2026-12-22 02:40:52,127 - INFO - Git diff before:
+
+2026-12-22 02:40:52,127 - INFO - Eval script for django__django-13315 written to eval.sh, now applying to container...
+2026-12-22 02:40:57,796 - INFO - Test output for django__django-13315 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-13315/test_output.txt
+2026-12-22 02:40:57,861 - INFO - Git diff after:
+diff --git a/django/forms/models.py b/django/forms/models.py
+index 5d115458a1..0591cdf338 100644
+--- a/django/forms/models.py
++++ b/django/forms/models.py
+@@ -97,10 +97,18 @@ def model_to_dict(instance, fields=None, exclude=None):
+ 
+ def apply_limit_choices_to_to_formfield(formfield):
+     """Apply limit_choices_to to the formfield's queryset if needed."""
++    from django.db.models import Exists, OuterRef, Q
+     if hasattr(formfield, 'queryset') and hasattr(formfield, 'get_limit_choices_to'):
+         limit_choices_to = formfield.get_limit_choices_to()
+-        if limit_choices_to is not None:
+-            formfield.queryset = formfield.queryset.complex_filter(limit_choices_to)
++        if limit_choices_to:
++            complex_filter = limit_choices_to
++            if not isinstance(complex_filter, Q):
++                complex_filter = Q(**limit_choices_to)
++            complex_filter &= Q(pk=OuterRef('pk'))
++            # Use Exists() to avoid potential duplicates.
++            formfield.queryset = formfield.queryset.filter(
++                Exists(formfield.queryset.model._base_manager.filter(complex_filter)),
++            )
+ 
+ 
+ def fields_for_model(model, fields=None, exclude=None, widgets=None,
+2026-12-22 02:40:57,861 - INFO - Git diff changed after running eval script
+2026-12-22 02:40:57,861 - INFO - Attempting to stop container exec.eval.x86_64.f904a9d2e0f61fc0d70077.e851bba4ae823c4c788821.140142208074624...
+2026-12-22 02:41:13,025 - INFO - Attempting to remove container exec.eval.x86_64.f904a9d2e0f61fc0d70077.e851bba4ae823c4c788821.140142208074624...
+2026-12-22 02:41:13,076 - INFO - Container exec.eval.x86_64.f904a9d2e0f61fc0d70077.e851bba4ae823c4c788821.140142208074624 removed.
+2026-12-22 02:41:13,077 - WARNING - End of eval at 1797907273.0770369

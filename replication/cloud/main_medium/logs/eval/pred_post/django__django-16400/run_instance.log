@@ -1,0 +1,40 @@
+2026-12-22 04:05:43,836 - WARNING - Starting evaluation at 1797912343.8369389
+2026-12-22 04:05:43,987 - INFO - Creating container for django__django-16400...
+2026-12-22 04:05:44,012 - INFO - Container for django__django-16400 created: 3628cc364978dcf6c4ba3dce0eafd3cc70c3cb23504ff6d98954d22a0d0eb874
+2026-12-22 04:05:44,127 - INFO - Container for django__django-16400 started: 3628cc364978dcf6c4ba3dce0eafd3cc70c3cb23504ff6d98954d22a0d0eb874
+2026-12-22 04:05:44,598 - INFO - Git diff before:
+
+2026-12-22 04:05:44,598 - INFO - Eval script for django__django-16400 written to eval.sh, now applying to container...
+2026-12-22 04:05:48,794 - INFO - Test output for django__django-16400 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-16400/test_output.txt
+2026-12-22 04:05:48,854 - INFO - Git diff after:
+diff --git a/django/contrib/auth/management/__init__.py b/django/contrib/auth/management/__init__.py
+index 0b5a982617..ad31a6e68f 100644
+--- a/django/contrib/auth/management/__init__.py
++++ b/django/contrib/auth/management/__init__.py
+@@ -95,11 +95,16 @@ def create_permissions(
+         .values_list("content_type", "codename")
+     )
+ 
+-    perms = [
+-        Permission(codename=codename, name=name, content_type=ct)
+-        for ct, (codename, name) in searched_perms
+-        if (ct.pk, codename) not in all_perms
+-    ]
++    perms = []
++    for ct, (codename, name) in searched_perms:
++        if (ct.pk, codename) not in all_perms:
++            permission = Permission()
++            permission._state.db = using
++            permission.codename = codename
++            permission.name = name
++            permission.content_type = ct
++            perms.append(permission)
++
+     Permission.objects.using(using).bulk_create(perms)
+     if verbosity >= 2:
+         for perm in perms:
+2026-12-22 04:05:48,854 - INFO - Git diff changed after running eval script
+2026-12-22 04:05:48,854 - INFO - Attempting to stop container exec.eval.x86_64.8985b3936436978ec949e1.b3e132fade014bb1f6d2a0.140142208110704...
+2026-12-22 04:06:04,027 - INFO - Attempting to remove container exec.eval.x86_64.8985b3936436978ec949e1.b3e132fade014bb1f6d2a0.140142208110704...
+2026-12-22 04:06:04,073 - INFO - Container exec.eval.x86_64.8985b3936436978ec949e1.b3e132fade014bb1f6d2a0.140142208110704 removed.
+2026-12-22 04:06:04,074 - WARNING - End of eval at 1797912364.0740128

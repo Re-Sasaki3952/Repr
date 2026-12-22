@@ -1,0 +1,82 @@
+2026-12-22 09:26:36,035 - WARNING - Starting evaluation at 1797931596.035567
+2026-12-22 09:26:36,202 - INFO - Creating container for sphinx-doc__sphinx-10451...
+2026-12-22 09:26:36,236 - INFO - Container for sphinx-doc__sphinx-10451 created: c6d68578e029dfbdeea4225844a46cf82f1463959d6b166607bfe100b3d7eab7
+2026-12-22 09:26:36,328 - INFO - Container for sphinx-doc__sphinx-10451 started: c6d68578e029dfbdeea4225844a46cf82f1463959d6b166607bfe100b3d7eab7
+2026-12-22 09:26:36,515 - INFO - Git diff before:
+diff --git a/tox.ini b/tox.ini
+index 105a02597..90ada0821 100644
+--- a/tox.ini
++++ b/tox.ini
+@@ -29,7 +29,7 @@ setenv =
+     PYTHONWARNINGS = all
+     PYTEST_ADDOPTS = {env:PYTEST_ADDOPTS:} --color yes
+ commands=
+-    python -X dev -X warn_default_encoding -m pytest --durations 25 {posargs}
++    python -X dev -X warn_default_encoding -m pytest -rA --durations 25 {posargs}
+ 
+ [testenv:du-latest]
+ commands =
+2026-12-22 09:26:36,515 - INFO - Eval script for sphinx-doc__sphinx-10451 written to eval.sh, now applying to container...
+2026-12-22 09:26:47,618 - INFO - Test output for sphinx-doc__sphinx-10451 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sphinx-doc__sphinx-10451/test_output.txt
+2026-12-22 09:26:47,679 - INFO - Git diff after:
+diff --git a/sphinx/ext/autodoc/typehints.py b/sphinx/ext/autodoc/typehints.py
+index d912cd7d5..98c51e9e9 100644
+--- a/sphinx/ext/autodoc/typehints.py
++++ b/sphinx/ext/autodoc/typehints.py
+@@ -115,7 +115,15 @@ def modify_field_list(node: nodes.field_list, annotations: Dict[str, str],
+         if name == 'return':
+             continue
+ 
+-        arg = arguments.get(name, {})
++        if '*' + name in arguments:
++            name = '*' + name
++            arguments.get(name)
++        elif '**' + name in arguments:
++            name = '**' + name
++            arguments.get(name)
++        else:
++            arg = arguments.get(name, {})
++
+         if not arg.get('type'):
+             field = nodes.field()
+             field += nodes.field_name('', 'type ' + name)
+@@ -167,13 +175,19 @@ def augment_descriptions_with_types(
+             has_type.add('return')
+ 
+     # Add 'type' for parameters with a description but no declared type.
+-    for name in annotations:
++    for name, annotation in annotations.items():
+         if name in ('return', 'returns'):
+             continue
++
++        if '*' + name in has_description:
++            name = '*' + name
++        elif '**' + name in has_description:
++            name = '**' + name
++
+         if name in has_description and name not in has_type:
+             field = nodes.field()
+             field += nodes.field_name('', 'type ' + name)
+-            field += nodes.field_body('', nodes.paragraph('', annotations[name]))
++            field += nodes.field_body('', nodes.paragraph('', annotation))
+             node += field
+ 
+     # Add 'rtype' if 'return' is present and 'rtype' isn't.
+diff --git a/tox.ini b/tox.ini
+index 105a02597..90ada0821 100644
+--- a/tox.ini
++++ b/tox.ini
+@@ -29,7 +29,7 @@ setenv =
+     PYTHONWARNINGS = all
+     PYTEST_ADDOPTS = {env:PYTEST_ADDOPTS:} --color yes
+ commands=
+-    python -X dev -X warn_default_encoding -m pytest --durations 25 {posargs}
++    python -X dev -X warn_default_encoding -m pytest -rA --durations 25 {posargs}
+ 
+ [testenv:du-latest]
+ commands =
+2026-12-22 09:26:47,679 - INFO - Git diff changed after running eval script
+2026-12-22 09:26:47,679 - INFO - Attempting to stop container exec.eval.x86_64.77d82541416cab86d0d86a.4f7390334b0751137263dc.140142208440544...
+2026-12-22 09:27:02,902 - INFO - Attempting to remove container exec.eval.x86_64.77d82541416cab86d0d86a.4f7390334b0751137263dc.140142208440544...
+2026-12-22 09:27:03,134 - INFO - Container exec.eval.x86_64.77d82541416cab86d0d86a.4f7390334b0751137263dc.140142208440544 removed.
+2026-12-22 09:27:03,134 - WARNING - End of eval at 1797931623.1346974

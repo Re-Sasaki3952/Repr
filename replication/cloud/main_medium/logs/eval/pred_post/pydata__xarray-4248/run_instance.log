@@ -1,0 +1,27 @@
+2026-12-22 07:35:40,809 - WARNING - Starting evaluation at 1797924940.809117
+2026-12-22 07:35:40,971 - INFO - Creating container for pydata__xarray-4248...
+2026-12-22 07:35:40,987 - INFO - Container for pydata__xarray-4248 created: 3a52acc3bfd933d1aad0c053bcf5b2dbb38693eaec434afb7b8f6151e50cc0a4
+2026-12-22 07:35:41,060 - INFO - Container for pydata__xarray-4248 started: 3a52acc3bfd933d1aad0c053bcf5b2dbb38693eaec434afb7b8f6151e50cc0a4
+2026-12-22 07:35:41,143 - INFO - Git diff before:
+
+2026-12-22 07:35:41,143 - INFO - Eval script for pydata__xarray-4248 written to eval.sh, now applying to container...
+2026-12-22 07:35:49,303 - INFO - Test output for pydata__xarray-4248 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pydata__xarray-4248/test_output.txt
+2026-12-22 07:35:49,360 - INFO - Git diff after:
+diff --git a/xarray/core/formatting.py b/xarray/core/formatting.py
+index 28eaae5f..9aa20f2b 100644
+--- a/xarray/core/formatting.py
++++ b/xarray/core/formatting.py
+@@ -261,6 +261,8 @@ def inline_variable_array_repr(var, max_width):
+         return inline_dask_repr(var.data)
+     elif isinstance(var._data, sparse_array_type):
+         return inline_sparse_repr(var.data)
++    elif hasattr(var._data, "_repr_inline_"):
++        return var._data._repr_inline_(max_width)
+     elif hasattr(var._data, "__array_function__"):
+         return maybe_truncate(repr(var._data).replace("\n", " "), max_width)
+     else:
+2026-12-22 07:35:49,360 - INFO - Git diff changed after running eval script
+2026-12-22 07:35:49,360 - INFO - Attempting to stop container exec.eval.x86_64.bd0581d44706317407e86a.a0feed055be1dbe59dc72c.140142208122848...
+2026-12-22 07:36:04,489 - INFO - Attempting to remove container exec.eval.x86_64.bd0581d44706317407e86a.a0feed055be1dbe59dc72c.140142208122848...
+2026-12-22 07:36:04,511 - INFO - Container exec.eval.x86_64.bd0581d44706317407e86a.a0feed055be1dbe59dc72c.140142208122848 removed.
+2026-12-22 07:36:04,511 - WARNING - End of eval at 1797924964.5112207

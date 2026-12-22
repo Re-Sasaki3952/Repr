@@ -1,0 +1,49 @@
+2026-12-22 06:55:59,208 - WARNING - Starting evaluation at 1797922559.2084982
+2026-12-22 06:55:59,345 - INFO - Creating container for matplotlib__matplotlib-26020...
+2026-12-22 06:55:59,376 - INFO - Container for matplotlib__matplotlib-26020 created: 3631e03b4e92b9e986920b444079d3aec8a46d637b85bf6376ca689dc07d9b3c
+2026-12-22 06:55:59,458 - INFO - Container for matplotlib__matplotlib-26020 started: 3631e03b4e92b9e986920b444079d3aec8a46d637b85bf6376ca689dc07d9b3c
+2026-12-22 06:56:00,352 - INFO - Git diff before:
+
+2026-12-22 06:56:00,352 - INFO - Eval script for matplotlib__matplotlib-26020 written to eval.sh, now applying to container...
+2026-12-22 06:57:00,107 - INFO - Test output for matplotlib__matplotlib-26020 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-26020/test_output.txt
+2026-12-22 06:57:00,160 - INFO - Git diff after:
+diff --git a/lib/mpl_toolkits/axes_grid1/axes_grid.py b/lib/mpl_toolkits/axes_grid1/axes_grid.py
+index 2b1b1d3200..8b947a5836 100644
+--- a/lib/mpl_toolkits/axes_grid1/axes_grid.py
++++ b/lib/mpl_toolkits/axes_grid1/axes_grid.py
+@@ -1,5 +1,6 @@
+ from numbers import Number
+ import functools
++from types import MethodType
+ 
+ import numpy as np
+ 
+@@ -7,14 +8,20 @@ from matplotlib import _api, cbook
+ from matplotlib.gridspec import SubplotSpec
+ 
+ from .axes_divider import Size, SubplotDivider, Divider
+-from .mpl_axes import Axes
++from .mpl_axes import Axes, SimpleAxisArtist
+ 
+ 
+ def _tick_only(ax, bottom_on, left_on):
+     bottom_off = not bottom_on
+     left_off = not left_on
+-    ax.axis["bottom"].toggle(ticklabels=bottom_off, label=bottom_off)
+-    ax.axis["left"].toggle(ticklabels=left_off, label=left_off)
++    if isinstance(ax.axis, MethodType):
++        bottom = SimpleAxisArtist(ax.xaxis, 1, ax.spines["bottom"])
++        left = SimpleAxisArtist(ax.yaxis, 1, ax.spines["left"])
++    else:
++        bottom = ax.axis["bottom"]
++        left = ax.axis["left"]
++    bottom.toggle(ticklabels=bottom_off, label=bottom_off)
++    left.toggle(ticklabels=left_off, label=left_off)
+ 
+ 
+ class CbarAxesBase:
+2026-12-22 06:57:00,160 - INFO - Git diff changed after running eval script
+2026-12-22 06:57:00,160 - INFO - Attempting to stop container exec.eval.x86_64.45d329a5421c635267e2be.ca71609fb958f786f5ce89.140142208107824...
+2026-12-22 06:57:15,306 - INFO - Attempting to remove container exec.eval.x86_64.45d329a5421c635267e2be.ca71609fb958f786f5ce89.140142208107824...
+2026-12-22 06:57:15,345 - INFO - Container exec.eval.x86_64.45d329a5421c635267e2be.ca71609fb958f786f5ce89.140142208107824 removed.
+2026-12-22 06:57:15,345 - WARNING - End of eval at 1797922635.345153

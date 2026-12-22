@@ -1,0 +1,27 @@
+2026-12-22 07:32:49,600 - WARNING - Starting evaluation at 1797924769.6001108
+2026-12-22 07:32:49,754 - INFO - Creating container for pydata__xarray-4094...
+2026-12-22 07:32:49,771 - INFO - Container for pydata__xarray-4094 created: f1a489f7e8a60f6467cc4dcb7dd3115e2f4d348621d2d307409f38506d5fe66f
+2026-12-22 07:32:49,872 - INFO - Container for pydata__xarray-4094 started: f1a489f7e8a60f6467cc4dcb7dd3115e2f4d348621d2d307409f38506d5fe66f
+2026-12-22 07:32:49,967 - INFO - Git diff before:
+
+2026-12-22 07:32:49,968 - INFO - Eval script for pydata__xarray-4094 written to eval.sh, now applying to container...
+2026-12-22 07:32:57,733 - INFO - Test output for pydata__xarray-4094 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pydata__xarray-4094/test_output.txt
+2026-12-22 07:32:57,780 - INFO - Git diff after:
+diff --git a/xarray/core/dataarray.py b/xarray/core/dataarray.py
+index b0df8749..3be9bb79 100644
+--- a/xarray/core/dataarray.py
++++ b/xarray/core/dataarray.py
+@@ -1961,7 +1961,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         # pull variables out of datarray
+         data_dict = {}
+         for k in variables:
+-            data_dict[k] = self.sel({variable_dim: k}).squeeze(drop=True)
++            data_dict[k] = self.sel({variable_dim: k}, drop=True).squeeze(drop=True)
+ 
+         # unstacked dataset
+         return Dataset(data_dict)
+2026-12-22 07:32:57,780 - INFO - Git diff changed after running eval script
+2026-12-22 07:32:57,780 - INFO - Attempting to stop container exec.eval.x86_64.bd0581d44706317407e86a.6135a104e85ef3d2e0b336.140142208122704...
+2026-12-22 07:33:12,900 - INFO - Attempting to remove container exec.eval.x86_64.bd0581d44706317407e86a.6135a104e85ef3d2e0b336.140142208122704...
+2026-12-22 07:33:12,926 - INFO - Container exec.eval.x86_64.bd0581d44706317407e86a.6135a104e85ef3d2e0b336.140142208122704 removed.
+2026-12-22 07:33:12,926 - WARNING - End of eval at 1797924792.9267669

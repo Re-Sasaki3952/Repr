@@ -1,0 +1,48 @@
+2026-12-22 01:34:39,634 - WARNING - Starting evaluation at 1797903279.6345522
+2026-12-22 01:34:39,843 - INFO - Creating container for django__django-11620...
+2026-12-22 01:34:39,866 - INFO - Container for django__django-11620 created: 23d0b20fb693e1e47c11c6bd37dfa8944e2e9269a63e36f577e60fb1b703306d
+2026-12-22 01:34:39,961 - INFO - Container for django__django-11620 started: 23d0b20fb693e1e47c11c6bd37dfa8944e2e9269a63e36f577e60fb1b703306d
+2026-12-22 01:34:40,477 - INFO - Git diff before:
+
+2026-12-22 01:34:40,477 - INFO - Eval script for django__django-11620 written to eval.sh, now applying to container...
+2026-12-22 01:34:47,177 - INFO - Test output for django__django-11620 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-11620/test_output.txt
+2026-12-22 01:34:47,258 - INFO - Git diff after:
+diff --git a/django/views/debug.py b/django/views/debug.py
+index cb3e8c7ec1..86da47ee20 100644
+--- a/django/views/debug.py
++++ b/django/views/debug.py
+@@ -5,10 +5,10 @@ import types
+ from pathlib import Path
+ 
+ from django.conf import settings
+-from django.http import HttpResponse, HttpResponseNotFound
++from django.http import Http404, HttpResponse, HttpResponseNotFound
+ from django.template import Context, Engine, TemplateDoesNotExist
+ from django.template.defaultfilters import pprint
+-from django.urls import Resolver404, resolve
++from django.urls import resolve
+ from django.utils import timezone
+ from django.utils.datastructures import MultiValueDict
+ from django.utils.encoding import force_str
+@@ -483,7 +483,7 @@ def technical_404_response(request, exception):
+     caller = ''
+     try:
+         resolver_match = resolve(request.path)
+-    except Resolver404:
++    except Http404:
+         pass
+     else:
+         obj = resolver_match.func
+2026-12-22 01:34:47,258 - INFO - Git diff changed after running eval script
+2026-12-22 01:34:47,258 - INFO - Attempting to stop container exec.eval.x86_64.ee2ad6945f237e9160354f.f84692a2dda557bb6b9227.140674483844832...
+2026-12-22 01:35:02,436 - INFO - Attempting to remove container exec.eval.x86_64.ee2ad6945f237e9160354f.f84692a2dda557bb6b9227.140674483844832...
+2026-12-22 01:35:02,480 - INFO - Container exec.eval.x86_64.ee2ad6945f237e9160354f.f84692a2dda557bb6b9227.140674483844832 removed.
+2026-12-22 01:35:02,481 - WARNING - End of eval at 1797903302.481082
+2026-12-22 02:35:41,142 - WARNING - Starting evaluation at 1797906941.1422317
+2026-12-22 02:35:41,149 - WARNING - Starting evaluation at 1797906941.1490798
+2026-12-22 02:35:41,155 - WARNING - Starting evaluation at 1797906941.1555653
+2026-12-22 02:35:41,242 - WARNING - Starting evaluation at 1797906941.2427897
+2026-12-22 02:35:41,261 - WARNING - Starting evaluation at 1797906941.261212
+2026-12-22 09:46:22,629 - INFO - Grading answer for django__django-11620...
+2026-12-22 09:46:22,639 - INFO - report: {'django__django-11620': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'coverage_pred': 1.0, 'coverage_gold': 1.0, 'coverage_base': 0.6666666666666666, 'coverage_delta_pred': 0.3333333333333333, 'coverage_delta_gold': 0.3333333333333333, 'added_f2p': 0, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_repro_agent_django__django-11620 (unittest.loader._FailedTest)']}, 'tests_pred': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': ['test_resolve_http404_in_converter_renders_technical_404 (test_repro_agent_django__django-11620.ConversionExceptionHttp404Tests)'], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_technical_404_converter_raise_404 (view_tests.tests.test_debug.DebugViewTests)'], 'PASS_TO_PASS': ['test_request_and_message (view_tests.tests.test_debug.PlainTextReportTests)', 'test_no_request (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_callable_settings (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_handle_db_exception (view_tests.tests.test_debug.DebugViewQueriesAllowedTests)', 'test_unprintable_values_handling (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_sensitive_method (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_encoding_error (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_template_loader_postmortem (view_tests.tests.test_debug.DebugViewTests)', 'test_request_with_items_key (view_tests.tests.test_debug.PlainTextReportTests)', 'test_ajax_response_encoding (view_tests.tests.test_debug.AjaxResponseExceptionReporterFilter)', 'test_exception_fetching_user (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_sensitive_settings (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_non_utf8_values_handling (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_files (view_tests.tests.test_debug.DebugViewTests)', 'test_message_only (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_settings_with_sensitive_keys (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_sensitive_function_keyword_arguments (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_no_exception (view_tests.tests.test_debug.PlainTextReportTests)', 'test_reporting_frames_for_cyclic_reference (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_non_sensitive_request (view_tests.tests.test_debug.AjaxResponseExceptionReporterFilter)', 'test_400 (view_tests.tests.test_debug.DebugViewTests)', 'test_reporting_of_nested_exceptions (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_request_with_items_key (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_technical_404 (view_tests.tests.test_debug.DebugViewTests)', 'test_reporting_frames_without_source (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_403 (view_tests.tests.test_debug.DebugViewTests)', 'test_message_only (view_tests.tests.test_debug.PlainTextReportTests)', 'test_repr (view_tests.tests.test_debug.CallableSettingWrapperTests)', 'test_403_template (view_tests.tests.test_debug.DebugViewTests)', 'test_default_urlconf_template (view_tests.tests.test_debug.DebugViewTests)', 'test_regression_21530 (view_tests.tests.test_debug.DebugViewTests)', 'test_404 (view_tests.tests.test_debug.NonDjangoTemplatesDebugViewTests)', 'test_ignore_traceback_evaluation_exceptions (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_disallowed_host (view_tests.tests.test_debug.PlainTextReportTests)', 'test_custom_exception_reporter_filter (view_tests.tests.test_debug.AjaxResponseExceptionReporterFilter)', 'test_no_request (view_tests.tests.test_debug.PlainTextReportTests)', 'test_disallowed_host (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_non_l10ned_numeric_ids (view_tests.tests.test_debug.DebugViewTests)', 'test_request_and_exception (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_multivalue_dict_key_error (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_unfrozen_importlib (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_no_template_source_loaders (view_tests.tests.test_debug.DebugViewTests)', 'test_paranoid_request (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_local_variable_escaping (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_sensitive_request (view_tests.tests.test_debug.AjaxResponseExceptionReporterFilter)', 'test_template_encoding (view_tests.tests.test_debug.DebugViewTests)', 'test_sensitive_function_arguments (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_custom_exception_reporter_filter (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_too_large_values_handling (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_cleanse_setting_ignore_case (view_tests.tests.test_debug.HelperFunctionTests)', 'test_request_and_message (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_cleanse_setting_recurses_in_dictionary (view_tests.tests.test_debug.HelperFunctionTests)', 'test_sensitive_request (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_paranoid_request (view_tests.tests.test_debug.AjaxResponseExceptionReporterFilter)', 'test_404 (view_tests.tests.test_debug.DebugViewTests)', 'test_template_not_found_error (view_tests.tests.test_debug.NonDjangoTemplatesDebugViewTests)', 'test_400 (view_tests.tests.test_debug.NonDjangoTemplatesDebugViewTests)', 'test_template_exceptions (view_tests.tests.test_debug.DebugViewTests)', 'test_non_sensitive_request (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_404_not_in_urls (view_tests.tests.test_debug.DebugViewTests)', 'test_cleanse_setting_basic (view_tests.tests.test_debug.HelperFunctionTests)', 'test_404_empty_path_not_in_urls (view_tests.tests.test_debug.DebugViewTests)', 'test_classbased_technical_404 (view_tests.tests.test_debug.DebugViewTests)', 'test_eol_support (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_template_encoding (view_tests.tests.test_debug.ExceptionReporterTests)', 'test_dict_setting_with_non_str_key (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_callable_settings_forbidding_to_set_attributes (view_tests.tests.test_debug.ExceptionReporterFilterTests)', 'test_request_and_exception (view_tests.tests.test_debug.PlainTextReportTests)', 'test_403 (view_tests.tests.test_debug.NonDjangoTemplatesDebugViewTests)', 'test_no_exception (view_tests.tests.test_debug.ExceptionReporterTests)'], 'FAIL_TO_FAIL': ['test_template_exception (view_tests.tests.test_debug.PlainTextReportTests)'], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for django__django-11620: resolved: False

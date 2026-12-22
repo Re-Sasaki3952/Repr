@@ -1,0 +1,30 @@
+2026-12-22 08:40:39,292 - WARNING - Starting evaluation at 1797928839.2925293
+2026-12-22 08:40:39,494 - INFO - Creating container for scikit-learn__scikit-learn-13439...
+2026-12-22 08:40:39,515 - INFO - Container for scikit-learn__scikit-learn-13439 created: abefda9c2c78fa57c458cb2d12caaab8ded572ab1de65f2c274227fc04062374
+2026-12-22 08:40:39,607 - INFO - Container for scikit-learn__scikit-learn-13439 started: abefda9c2c78fa57c458cb2d12caaab8ded572ab1de65f2c274227fc04062374
+2026-12-22 08:40:39,803 - INFO - Git diff before:
+
+2026-12-22 08:40:39,804 - INFO - Eval script for scikit-learn__scikit-learn-13439 written to eval.sh, now applying to container...
+2026-12-22 08:40:42,764 - INFO - Test output for scikit-learn__scikit-learn-13439 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/scikit-learn__scikit-learn-13439/test_output.txt
+2026-12-22 08:40:42,819 - INFO - Git diff after:
+diff --git a/sklearn/pipeline.py b/sklearn/pipeline.py
+index 7eaf9a46f0..d1d03656d2 100644
+--- a/sklearn/pipeline.py
++++ b/sklearn/pipeline.py
+@@ -199,6 +199,12 @@ class Pipeline(_BaseComposition):
+             if trans is not None and trans != 'passthrough':
+                 yield idx, name, trans
+ 
++    def __len__(self):
++        """
++        Returns the length of the Pipeline
++        """
++        return len(self.steps)
++
+     def __getitem__(self, ind):
+         """Returns a sub-pipeline or a single esimtator in the pipeline
+2026-12-22 08:40:42,819 - INFO - Git diff changed after running eval script
+2026-12-22 08:40:42,819 - INFO - Attempting to stop container exec.eval.x86_64.437918b9cd24690e5e9c56.6696b735fc54c36e1ee0d2.140142208438240...
+2026-12-22 08:40:57,936 - INFO - Attempting to remove container exec.eval.x86_64.437918b9cd24690e5e9c56.6696b735fc54c36e1ee0d2.140142208438240...
+2026-12-22 08:40:57,960 - INFO - Container exec.eval.x86_64.437918b9cd24690e5e9c56.6696b735fc54c36e1ee0d2.140142208438240 removed.
+2026-12-22 08:40:57,960 - WARNING - End of eval at 1797928857.9607825

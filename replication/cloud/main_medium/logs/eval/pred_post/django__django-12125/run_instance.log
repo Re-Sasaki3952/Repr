@@ -1,0 +1,35 @@
+2026-12-22 01:48:23,813 - WARNING - Starting evaluation at 1797904103.8130162
+2026-12-22 01:48:23,934 - INFO - Creating container for django__django-12125...
+2026-12-22 01:48:23,953 - INFO - Container for django__django-12125 created: 02b114da9f67ae4fb47431ff9a8db6c0020fa1fb3b54ac3748d5af24942264f2
+2026-12-22 01:48:24,034 - INFO - Container for django__django-12125 started: 02b114da9f67ae4fb47431ff9a8db6c0020fa1fb3b54ac3748d5af24942264f2
+2026-12-22 01:48:24,517 - INFO - Git diff before:
+
+2026-12-22 01:48:24,517 - INFO - Eval script for django__django-12125 written to eval.sh, now applying to container...
+2026-12-22 01:48:29,244 - INFO - Test output for django__django-12125 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-12125/test_output.txt
+2026-12-22 01:48:29,299 - INFO - Git diff after:
+diff --git a/django/db/migrations/serializer.py b/django/db/migrations/serializer.py
+index 7d226955d5..ead81c398a 100644
+--- a/django/db/migrations/serializer.py
++++ b/django/db/migrations/serializer.py
+@@ -269,7 +269,7 @@ class TypeSerializer(BaseSerializer):
+             if module == builtins.__name__:
+                 return self.value.__name__, set()
+             else:
+-                return "%s.%s" % (module, self.value.__name__), {"import %s" % module}
++                return "%s.%s" % (module, self.value.__qualname__), {"import %s" % module}
+ 
+ 
+ class UUIDSerializer(BaseSerializer):
+2026-12-22 01:48:29,300 - INFO - Git diff changed after running eval script
+2026-12-22 01:48:29,300 - INFO - Attempting to stop container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.e625ea2aa4c03ffc9b8798.140674483844256...
+2026-12-22 01:48:44,449 - INFO - Attempting to remove container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.e625ea2aa4c03ffc9b8798.140674483844256...
+2026-12-22 01:48:44,498 - INFO - Container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.e625ea2aa4c03ffc9b8798.140674483844256 removed.
+2026-12-22 01:48:44,498 - WARNING - End of eval at 1797904124.498373
+2026-12-22 02:35:41,839 - WARNING - Starting evaluation at 1797906941.8395088
+2026-12-22 02:35:41,892 - WARNING - Starting evaluation at 1797906941.8923593
+2026-12-22 02:35:41,900 - WARNING - Starting evaluation at 1797906941.9006875
+2026-12-22 02:35:41,908 - WARNING - Starting evaluation at 1797906941.9086094
+2026-12-22 02:35:41,916 - WARNING - Starting evaluation at 1797906941.9168024
+2026-12-22 09:46:22,697 - INFO - Grading answer for django__django-12125...
+2026-12-22 09:46:22,700 - INFO - report: {'django__django-12125': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 1.0, 'coverage_gold': 1.0, 'coverage_base': 0.0, 'coverage_delta_pred': 1.0, 'coverage_delta_gold': 1.0, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_repro_agent_django__django-12125 (unittest.loader._FailedTest)']}, 'tests_pred': {'FAIL_TO_PASS': ['test_serialize_nested_class_reference (test_repro_agent_django__django-12125.WriterTests)'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_serialize_numbers (migrations.test_writer.WriterTests)', 'test_serialize_nested_class (migrations.test_writer.WriterTests)'], 'PASS_TO_PASS': ['test_serialize_constants (migrations.test_writer.WriterTests)', 'test_serialize_functools_partialmethod (migrations.test_writer.WriterTests)', 'test_serialize_functions (migrations.test_writer.WriterTests)', 'test_models_import_omitted (migrations.test_writer.WriterTests)', 'test_serialize_iterators (migrations.test_writer.WriterTests)', 'test_serialize_settings (migrations.test_writer.WriterTests)', 'test_expand_args_signature (migrations.test_writer.OperationWriterTests)', 'test_kwargs_signature (migrations.test_writer.OperationWriterTests)', 'test_serialize_fields (migrations.test_writer.WriterTests)', 'test_args_signature (migrations.test_writer.OperationWriterTests)', 'test_serialize_multiline_strings (migrations.test_writer.WriterTests)', 'test_serialize_unbound_method_reference (migrations.test_writer.WriterTests)', 'test_serialize_compiled_regex (migrations.test_writer.WriterTests)', 'test_multiline_args_signature (migrations.test_writer.OperationWriterTests)', 'test_serialize_class_based_validators (migrations.test_writer.WriterTests)', 'test_nested_operation_expand_args_signature (migrations.test_writer.OperationWriterTests)', 'test_serialize_local_function_reference (migrations.test_writer.WriterTests)', 'test_serialize_type_none (migrations.test_writer.WriterTests)', 'test_migration_path (migrations.test_writer.WriterTests)', 'test_serialize_uuid (migrations.test_writer.WriterTests)', 'test_custom_operation (migrations.test_writer.WriterTests)', 'test_empty_signature (migrations.test_writer.OperationWriterTests)', 'test_serialize_datetime (migrations.test_writer.WriterTests)', 'test_serialize_enums (migrations.test_writer.WriterTests)', 'test_serialize_collections (migrations.test_writer.WriterTests)', 'test_serialize_managers (migrations.test_writer.WriterTests)', 'test_migration_file_header_comments (migrations.test_writer.WriterTests)', 'test_serialize_choices (migrations.test_writer.WriterTests)', 'test_register_non_serializer (migrations.test_writer.WriterTests)', 'test_serialize_frozensets (migrations.test_writer.WriterTests)', 'test_serialize_range (migrations.test_writer.WriterTests)', 'test_simple_migration (migrations.test_writer.WriterTests)', 'test_serialize_set (migrations.test_writer.WriterTests)', 'test_args_kwargs_signature (migrations.test_writer.OperationWriterTests)', 'test_serialize_builtin_types (migrations.test_writer.WriterTests)', 'test_register_serializer (migrations.test_writer.WriterTests)', 'test_serialize_functools_partial (migrations.test_writer.WriterTests)', 'test_nested_args_signature (migrations.test_writer.OperationWriterTests)', 'test_deconstruct_class_arguments (migrations.test_writer.WriterTests)', 'test_sorted_imports (migrations.test_writer.WriterTests)', 'test_serialize_strings (migrations.test_writer.WriterTests)', 'test_serialize_timedelta (migrations.test_writer.WriterTests)', 'test_serialize_lazy_objects (migrations.test_writer.WriterTests)', 'test_serialize_empty_nonempty_tuple (migrations.test_writer.WriterTests)', 'test_serialize_builtins (migrations.test_writer.WriterTests)'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for django__django-12125: resolved: True

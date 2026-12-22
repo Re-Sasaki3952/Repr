@@ -2944,30 +2944,41 @@ index 0000000..e69de29
 +        '{ ""Category"": ""convention"" }\n'
 +    )
 "
-scikit-learn__scikit-learn-25638,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25638.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25638.py
+scikit-learn__scikit-learn-25570,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25570.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25570.py
 new file mode 100644
 index 0000000..e69de29
 --- /dev/null
-+++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25638.py
-@@ -0,0 +1,20 @@
-+import numpy as np
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25570.py
+@@ -0,0 +1,31 @@
++""""""Regression test for ColumnTransformer pandas output with empty feature selection.""""""
++
 +import pytest
 +
++from sklearn.compose import ColumnTransformer
++from sklearn.preprocessing import StandardScaler
 +from sklearn.utils._testing import assert_array_equal
-+from sklearn.utils.multiclass import unique_labels
 +
 +
-+def test_unique_labels_support_nullable_pandas_dtypes():
++def test_column_transformer_pandas_output_ignores_empty_transformer():
 +    pd = pytest.importorskip(""pandas"")
 +
-+    y_pred = np.array([0, 0, 1, 1, 0, 1, 1, 1, 1], dtype=np.int64)
-+    expected = np.array([0, 1])
++    X = pd.DataFrame(
++        data=[[1.0, 2.0, 3.0, 4.0], [4.0, 2.0, 2.0, 5.0]],
++        columns=[""a"", ""b"", ""c"", ""d""],
++        index=[10, 20],
++    )
 +
-+    for dtype, values in [
-+        (""Int64"", [1, 0, 0, 1, 0, 1, 1, 0, 1]),
-+        (""Float64"", [1.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0]),
-+        (""boolean"", [True, False, False, True, False, True, True, False, True]),
-+    ]:
-+        y_true = pd.Series(values, dtype=dtype)
-+        assert_array_equal(unique_labels(y_true, y_pred), expected)
++    ct = ColumnTransformer(
++        [
++            (""empty"", ""passthrough"", []),
++            (""numerical"", StandardScaler(), [""a"", ""b"", ""c""]),
++        ]
++    ).set_output(transform=""pandas"")
++
++    X_trans = ct.fit_transform(X)
++
++    assert isinstance(X_trans, pd.DataFrame)
++    assert X_trans.shape == (2, 3)
++    assert_array_equal(X_trans.columns, ct.get_feature_names_out())
++    assert_array_equal(X_trans.index, X.index)
 "

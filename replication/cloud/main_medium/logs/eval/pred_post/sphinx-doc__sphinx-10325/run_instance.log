@@ -1,0 +1,74 @@
+2026-12-22 09:26:36,340 - WARNING - Starting evaluation at 1797931596.3407075
+2026-12-22 09:26:36,501 - INFO - Creating container for sphinx-doc__sphinx-10325...
+2026-12-22 09:26:36,521 - INFO - Container for sphinx-doc__sphinx-10325 created: dde1c61b3e7e4ce8f69cfc79857f63e553430ec4045cdb082c40350d4c60eec9
+2026-12-22 09:26:36,598 - INFO - Container for sphinx-doc__sphinx-10325 started: dde1c61b3e7e4ce8f69cfc79857f63e553430ec4045cdb082c40350d4c60eec9
+2026-12-22 09:26:36,779 - INFO - Git diff before:
+diff --git a/tox.ini b/tox.ini
+index f0afd779b..30ca90275 100644
+--- a/tox.ini
++++ b/tox.ini
+@@ -28,7 +28,7 @@ setenv =
+     PYTHONWARNINGS = all
+     PYTEST_ADDOPTS = {env:PYTEST_ADDOPTS:} --color yes
+ commands=
+-    python -X dev -m pytest --durations 25 {posargs}
++    python -X dev -m pytest -rA --durations 25 {posargs}
+ 
+ [testenv:du-latest]
+ commands =
+2026-12-22 09:26:36,779 - INFO - Eval script for sphinx-doc__sphinx-10325 written to eval.sh, now applying to container...
+2026-12-22 09:26:47,940 - INFO - Test output for sphinx-doc__sphinx-10325 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/sphinx-doc__sphinx-10325/test_output.txt
+2026-12-22 09:26:48,009 - INFO - Git diff after:
+diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py
+index 62631f7ff..a38e601ba 100644
+--- a/sphinx/ext/autodoc/__init__.py
++++ b/sphinx/ext/autodoc/__init__.py
+@@ -109,12 +109,14 @@ def exclude_members_option(arg: Any) -> Union[object, Set[str]]:
+     return {x.strip() for x in arg.split(',') if x.strip()}
+ 
+ 
+-def inherited_members_option(arg: Any) -> Union[object, Set[str]]:
++def inherited_members_option(arg: Any) -> Set[str]:
+     """Used to convert the :members: option to auto directives."""
+     if arg in (None, True):
+-        return 'object'
++        return {'object'}
++    elif arg:
++        return set(x.strip() for x in arg.split(','))
+     else:
+-        return arg
++        return set()
+ 
+ 
+ def member_order_option(arg: Any) -> Optional[str]:
+@@ -680,9 +682,11 @@ class Documenter:
+         ``autodoc-skip-member`` event.
+         """
+         def is_filtered_inherited_member(name: str, obj: Any) -> bool:
++            inherited_members = self.options.inherited_members or set()
++
+             if inspect.isclass(self.object):
+                 for cls in self.object.__mro__:
+-                    if cls.__name__ == self.options.inherited_members and cls != self.object:
++                    if cls.__name__ in inherited_members and cls != self.object:
+                         # given member is a member of specified *super class*
+                         return True
+                     elif name in cls.__dict__:
+diff --git a/tox.ini b/tox.ini
+index f0afd779b..30ca90275 100644
+--- a/tox.ini
++++ b/tox.ini
+@@ -28,7 +28,7 @@ setenv =
+     PYTHONWARNINGS = all
+     PYTEST_ADDOPTS = {env:PYTEST_ADDOPTS:} --color yes
+ commands=
+-    python -X dev -m pytest --durations 25 {posargs}
++    python -X dev -m pytest -rA --durations 25 {posargs}
+ 
+ [testenv:du-latest]
+ commands =
+2026-12-22 09:26:48,009 - INFO - Git diff changed after running eval script
+2026-12-22 09:26:48,010 - INFO - Attempting to stop container exec.eval.x86_64.77d82541416cab86d0d86a.97af8f50f85cd4da324a3d.140142208440400...
+2026-12-22 09:27:03,139 - INFO - Attempting to remove container exec.eval.x86_64.77d82541416cab86d0d86a.97af8f50f85cd4da324a3d.140142208440400...
+2026-12-22 09:27:03,432 - INFO - Container exec.eval.x86_64.77d82541416cab86d0d86a.97af8f50f85cd4da324a3d.140142208440400 removed.
+2026-12-22 09:27:03,432 - WARNING - End of eval at 1797931623.4321496

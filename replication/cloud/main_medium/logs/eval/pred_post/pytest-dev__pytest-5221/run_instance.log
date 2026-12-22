@@ -1,0 +1,42 @@
+2026-12-22 07:54:04,082 - WARNING - Starting evaluation at 1797926044.0821848
+2026-12-22 07:54:04,248 - INFO - Creating container for pytest-dev__pytest-5221...
+2026-12-22 07:54:04,265 - INFO - Container for pytest-dev__pytest-5221 created: 0274b9b89f2a59dc1f74b6179982c1b52ad3039a462d5618fd5d725ed778b39d
+2026-12-22 07:54:04,361 - INFO - Container for pytest-dev__pytest-5221 started: 0274b9b89f2a59dc1f74b6179982c1b52ad3039a462d5618fd5d725ed778b39d
+2026-12-22 07:54:04,452 - INFO - Git diff before:
+
+2026-12-22 07:54:04,452 - INFO - Eval script for pytest-dev__pytest-5221 written to eval.sh, now applying to container...
+2026-12-22 07:54:07,227 - INFO - Test output for pytest-dev__pytest-5221 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pytest-dev__pytest-5221/test_output.txt
+2026-12-22 07:54:07,276 - INFO - Git diff after:
+diff --git a/src/_pytest/python.py b/src/_pytest/python.py
+index 377357846..18d909855 100644
+--- a/src/_pytest/python.py
++++ b/src/_pytest/python.py
+@@ -1342,17 +1342,19 @@ def _showfixtures_main(config, session):
+                 currentmodule = module
+         if verbose <= 0 and argname[0] == "_":
+             continue
++        tw.write(argname, green=True)
++        if fixturedef.scope != "function":
++            tw.write(" [%s scope]" % fixturedef.scope, cyan=True)
+         if verbose > 0:
+-            funcargspec = "%s -- %s" % (argname, bestrel)
+-        else:
+-            funcargspec = argname
+-        tw.line(funcargspec, green=True)
++            tw.write(" -- %s" % bestrel, yellow=True)
++        tw.write("\n")
+         loc = getlocation(fixturedef.func, curdir)
+         doc = fixturedef.func.__doc__ or ""
+         if doc:
+             write_docstring(tw, doc)
+         else:
+             tw.line("    %s: no docstring available" % (loc,), red=True)
++        tw.line()
+ 
+ 
+ def write_docstring(tw, doc, indent="    "):
+2026-12-22 07:54:07,276 - INFO - Git diff changed after running eval script
+2026-12-22 07:54:07,276 - INFO - Attempting to stop container exec.eval.x86_64.09889d34f5e9cb2bb80279.6c6953be54a58e81ef919c.140142208435504...
+2026-12-22 07:54:22,391 - INFO - Attempting to remove container exec.eval.x86_64.09889d34f5e9cb2bb80279.6c6953be54a58e81ef919c.140142208435504...
+2026-12-22 07:54:22,423 - INFO - Container exec.eval.x86_64.09889d34f5e9cb2bb80279.6c6953be54a58e81ef919c.140142208435504 removed.
+2026-12-22 07:54:22,423 - WARNING - End of eval at 1797926062.4231846

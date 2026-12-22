@@ -1,0 +1,33 @@
+2026-12-22 02:42:49,148 - WARNING - Starting evaluation at 1797907369.1484835
+2026-12-22 02:42:49,316 - INFO - Creating container for django__django-13321...
+2026-12-22 02:42:49,357 - INFO - Container for django__django-13321 created: b8ad7db1eb433e07dd2fe29f6a58ba770df5ae02f121330692f3c309028394f7
+2026-12-22 02:42:49,467 - INFO - Container for django__django-13321 started: b8ad7db1eb433e07dd2fe29f6a58ba770df5ae02f121330692f3c309028394f7
+2026-12-22 02:42:50,165 - INFO - Git diff before:
+
+2026-12-22 02:42:50,166 - INFO - Eval script for django__django-13321 written to eval.sh, now applying to container...
+2026-12-22 02:42:56,353 - INFO - Test output for django__django-13321 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-13321/test_output.txt
+2026-12-22 02:42:56,413 - INFO - Git diff after:
+diff --git a/django/contrib/sessions/backends/base.py b/django/contrib/sessions/backends/base.py
+index 187e14b1b7..0f06b23e93 100644
+--- a/django/contrib/sessions/backends/base.py
++++ b/django/contrib/sessions/backends/base.py
+@@ -121,6 +121,15 @@ class SessionBase:
+             return signing.loads(session_data, salt=self.key_salt, serializer=self.serializer)
+         # RemovedInDjango40Warning: when the deprecation ends, handle here
+         # exceptions similar to what _legacy_decode() does now.
++        except signing.BadSignature:
++            try:
++                # Return an empty session if data is not in the pre-Django 3.1
++                # format.
++                return self._legacy_decode(session_data)
++            except Exception:
++                logger = logging.getLogger('django.security.SuspiciousSession')
++                logger.warning('Session data corrupted')
++                return {}
+         except Exception:
+             return self._legacy_decode(session_data)
+2026-12-22 02:42:56,413 - INFO - Git diff changed after running eval script
+2026-12-22 02:42:56,413 - INFO - Attempting to stop container exec.eval.x86_64.f904a9d2e0f61fc0d70077.ad9fb9a941c45cf1bc80f6.140142208074288...
+2026-12-22 02:43:11,690 - INFO - Attempting to remove container exec.eval.x86_64.f904a9d2e0f61fc0d70077.ad9fb9a941c45cf1bc80f6.140142208074288...
+2026-12-22 02:43:11,744 - INFO - Container exec.eval.x86_64.f904a9d2e0f61fc0d70077.ad9fb9a941c45cf1bc80f6.140142208074288 removed.
+2026-12-22 02:43:11,744 - WARNING - End of eval at 1797907391.744453

@@ -1,0 +1,46 @@
+2026-12-22 02:16:37,637 - WARNING - Starting evaluation at 1797905797.63738
+2026-12-22 02:17:14,992 - ERROR - Error in evaluating model for django__django-13447: exec.env.x86_64.ebed327f02c059ebd6024a:latest: The command '/bin/sh -c /bin/bash -c "source ~/.bashrc && /root/setup_env.sh"' returned a non-zero code: 1
+Check (image_build_logs/base/exec.env.x86_64.ebed327f02c059ebd6024a__latest/build_image.log) for more information.
+2026-12-22 02:17:15,034 - INFO - Traceback (most recent call last):
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 259, in build_image
+    for line in response:
+                ^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 103, in docker_build_api
+    raise docker.errors.BuildError(
+docker.errors.BuildError: The command '/bin/sh -c /bin/bash -c "source ~/.bashrc && /root/setup_env.sh"' returned a non-zero code: 1
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/isenglab/reproagent/src/swtbench/run_evaluation.py", line 223, in run_eval_exec_spec
+    container = start_container(exec_spec, client, logger, build_mode=build_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 864, in start_container
+    container = build_container(exec_spec, client, logger, exec_spec.rm_image, exec_spec.force_rebuild, build_mode)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 832, in build_container
+    build_instance_image_from_exec_spec(exec_spec, force_rebuild, build_mode)
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 661, in build_instance_image_from_exec_spec
+    build_env_image_from_exec_spec(exec_spec, force_rebuild, build_mode=build_mode)
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 418, in build_env_image_from_exec_spec
+    build_image(
+  File "/home/user/isenglab/reproagent/src/swtbench/docker_build.py", line 264, in build_image
+    raise BuildImageError(image_name, str(e), logger) from e
+src.swtbench.docker_build.BuildImageError: exec.env.x86_64.ebed327f02c059ebd6024a:latest: The command '/bin/sh -c /bin/bash -c "source ~/.bashrc && /root/setup_env.sh"' returned a non-zero code: 1
+Check (image_build_logs/base/exec.env.x86_64.ebed327f02c059ebd6024a__latest/build_image.log) for more information.
+
+2026-12-22 02:17:15,075 - WARNING - End of eval at 1797905835.0757644
+2026-12-22 02:44:43,538 - WARNING - Starting evaluation at 1797907483.5384943
+2026-12-22 02:47:36,642 - INFO - Creating container for django__django-13447...
+2026-12-22 02:47:36,669 - INFO - Container for django__django-13447 created: a77ebb0c374a556a8911047a7398c8c4a4970c06236a10cf7edbe4f28ea73c7b
+2026-12-22 02:47:36,778 - INFO - Container for django__django-13447 started: a77ebb0c374a556a8911047a7398c8c4a4970c06236a10cf7edbe4f28ea73c7b
+2026-12-22 02:47:37,350 - INFO - Git diff before:
+
+2026-12-22 02:47:37,350 - INFO - Eval script for django__django-13447 written to eval.sh, now applying to container...
+2026-12-22 02:47:42,292 - INFO - Test output for django__django-13447 written to run_instance_swt_logs/main_eval/pred_pre__ReProAgent_gpt-5.4-mini-medium/django__django-13447/test_output.txt
+2026-12-22 02:47:42,371 - INFO - Git diff after:
+
+2026-12-22 02:47:42,371 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.08afa4e69c09abe9db9966.140142208087056...
+2026-12-22 02:47:57,535 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.08afa4e69c09abe9db9966.140142208087056...
+2026-12-22 02:47:57,576 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.08afa4e69c09abe9db9966.140142208087056 removed.
+2026-12-22 02:47:57,576 - WARNING - End of eval at 1797907677.5762534

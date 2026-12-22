@@ -1,0 +1,27 @@
+2026-12-22 03:24:44,640 - WARNING - Starting evaluation at 1797909884.640348
+2026-12-22 03:24:44,775 - INFO - Creating container for django__django-14787...
+2026-12-22 03:24:44,793 - INFO - Container for django__django-14787 created: 843c877944203de2e4bc53cd4752040580819b122e7f3da04258c72eba4c08b0
+2026-12-22 03:24:44,881 - INFO - Container for django__django-14787 started: 843c877944203de2e4bc53cd4752040580819b122e7f3da04258c72eba4c08b0
+2026-12-22 03:24:45,372 - INFO - Git diff before:
+
+2026-12-22 03:24:45,372 - INFO - Eval script for django__django-14787 written to eval.sh, now applying to container...
+2026-12-22 03:24:49,878 - INFO - Test output for django__django-14787 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14787/test_output.txt
+2026-12-22 03:24:49,945 - INFO - Git diff after:
+diff --git a/django/utils/decorators.py b/django/utils/decorators.py
+index 5c9a5d01c7..69aca10a4d 100644
+--- a/django/utils/decorators.py
++++ b/django/utils/decorators.py
+@@ -37,7 +37,7 @@ def _multi_decorate(decorators, method):
+         # 'self' argument, but it's a closure over self so it can call
+         # 'func'. Also, wrap method.__get__() in a function because new
+         # attributes can't be set on bound method objects, only on functions.
+-        bound_method = partial(method.__get__(self, type(self)))
++        bound_method = wraps(method)(partial(method.__get__(self, type(self))))
+         for dec in decorators:
+             bound_method = dec(bound_method)
+         return bound_method(*args, **kwargs)
+2026-12-22 03:24:49,946 - INFO - Git diff changed after running eval script
+2026-12-22 03:24:49,946 - INFO - Attempting to stop container exec.eval.x86_64.6b24dca158642bd6288384.aaee91805c6f50f77a21a5.140142209244704...
+2026-12-22 03:25:05,092 - INFO - Attempting to remove container exec.eval.x86_64.6b24dca158642bd6288384.aaee91805c6f50f77a21a5.140142209244704...
+2026-12-22 03:25:05,132 - INFO - Container exec.eval.x86_64.6b24dca158642bd6288384.aaee91805c6f50f77a21a5.140142209244704 removed.
+2026-12-22 03:25:05,132 - WARNING - End of eval at 1797909905.132151

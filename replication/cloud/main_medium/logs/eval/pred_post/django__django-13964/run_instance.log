@@ -1,0 +1,27 @@
+2026-12-22 03:02:32,542 - WARNING - Starting evaluation at 1797908552.5421712
+2026-12-22 03:02:32,703 - INFO - Creating container for django__django-13964...
+2026-12-22 03:02:32,728 - INFO - Container for django__django-13964 created: fdbeab75bdfb39905416161174674df87fb8b024d2895e17ef95beecb38e6344
+2026-12-22 03:02:32,826 - INFO - Container for django__django-13964 started: fdbeab75bdfb39905416161174674df87fb8b024d2895e17ef95beecb38e6344
+2026-12-22 03:02:33,363 - INFO - Git diff before:
+
+2026-12-22 03:02:33,363 - INFO - Eval script for django__django-13964 written to eval.sh, now applying to container...
+2026-12-22 03:02:36,170 - INFO - Test output for django__django-13964 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-13964/test_output.txt
+2026-12-22 03:02:36,224 - INFO - Git diff after:
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 2428218696..fd8e0806b1 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -933,7 +933,7 @@ class Model(metaclass=ModelBase):
+                         "%s() prohibited to prevent data loss due to unsaved "
+                         "related object '%s'." % (operation_name, field.name)
+                     )
+-                elif getattr(self, field.attname) is None:
++                elif getattr(self, field.attname) in field.empty_values:
+                     # Use pk from related object if it has been saved after
+                     # an assignment.
+                     setattr(self, field.attname, obj.pk)
+2026-12-22 03:02:36,224 - INFO - Git diff changed after running eval script
+2026-12-22 03:02:36,224 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.5791e2c9123643bfa1ab81.140142209647008...
+2026-12-22 03:02:51,517 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.5791e2c9123643bfa1ab81.140142209647008...
+2026-12-22 03:02:51,575 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.5791e2c9123643bfa1ab81.140142209647008 removed.
+2026-12-22 03:02:51,575 - WARNING - End of eval at 1797908571.5759304

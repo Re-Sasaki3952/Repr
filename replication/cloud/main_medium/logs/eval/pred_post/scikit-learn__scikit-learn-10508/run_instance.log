@@ -1,0 +1,39 @@
+2026-12-22 08:19:57,582 - WARNING - Starting evaluation at 1797927597.5825434
+2026-12-22 08:19:57,844 - INFO - Creating container for scikit-learn__scikit-learn-10508...
+2026-12-22 08:19:57,871 - INFO - Container for scikit-learn__scikit-learn-10508 created: a72f8b585dea0e424be805c0a525042a58fed77d848dd640a8eade44504aafd2
+2026-12-22 08:19:57,998 - INFO - Container for scikit-learn__scikit-learn-10508 started: a72f8b585dea0e424be805c0a525042a58fed77d848dd640a8eade44504aafd2
+2026-12-22 08:19:58,271 - INFO - Git diff before:
+
+2026-12-22 08:19:58,271 - INFO - Eval script for scikit-learn__scikit-learn-10508 written to eval.sh, now applying to container...
+2026-12-22 08:20:01,504 - INFO - Test output for scikit-learn__scikit-learn-10508 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/scikit-learn__scikit-learn-10508/test_output.txt
+2026-12-22 08:20:01,574 - INFO - Git diff after:
+diff --git a/sklearn/preprocessing/label.py b/sklearn/preprocessing/label.py
+index 61b8d4a21a..11b52280f8 100644
+--- a/sklearn/preprocessing/label.py
++++ b/sklearn/preprocessing/label.py
+@@ -126,6 +126,9 @@ class LabelEncoder(BaseEstimator, TransformerMixin):
+         """
+         check_is_fitted(self, 'classes_')
+         y = column_or_1d(y, warn=True)
++        # transform of empty array is empty array
++        if _num_samples(y) == 0:
++            return np.array([])
+ 
+         classes = np.unique(y)
+         if len(np.intersect1d(classes, self.classes_)) < len(classes):
+@@ -147,6 +150,10 @@ class LabelEncoder(BaseEstimator, TransformerMixin):
+         y : numpy array of shape [n_samples]
+         """
+         check_is_fitted(self, 'classes_')
++        y = column_or_1d(y, warn=True)
++        # inverse transform of empty array is empty array
++        if _num_samples(y) == 0:
++            return np.array([])
+ 
+         diff = np.setdiff1d(y, np.arange(len(self.classes_)))
+         if len(diff):
+2026-12-22 08:20:01,574 - INFO - Git diff changed after running eval script
+2026-12-22 08:20:01,574 - INFO - Attempting to stop container exec.eval.x86_64.437918b9cd24690e5e9c56.e851baadf64195312c0f0a.140142208437232...
+2026-12-22 08:20:16,722 - INFO - Attempting to remove container exec.eval.x86_64.437918b9cd24690e5e9c56.e851baadf64195312c0f0a.140142208437232...
+2026-12-22 08:20:16,753 - INFO - Container exec.eval.x86_64.437918b9cd24690e5e9c56.e851baadf64195312c0f0a.140142208437232 removed.
+2026-12-22 08:20:16,753 - WARNING - End of eval at 1797927616.7538993

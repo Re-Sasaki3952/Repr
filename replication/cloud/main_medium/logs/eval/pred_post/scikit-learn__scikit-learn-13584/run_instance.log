@@ -1,0 +1,27 @@
+2026-12-22 08:46:41,103 - WARNING - Starting evaluation at 1797929201.1030684
+2026-12-22 08:46:41,380 - INFO - Creating container for scikit-learn__scikit-learn-13584...
+2026-12-22 08:46:41,407 - INFO - Container for scikit-learn__scikit-learn-13584 created: 9f1807ec02c6ead781dc733a1ec6a7049a9920c9e19a65eb081d1e071585ae6d
+2026-12-22 08:46:41,549 - INFO - Container for scikit-learn__scikit-learn-13584 started: 9f1807ec02c6ead781dc733a1ec6a7049a9920c9e19a65eb081d1e071585ae6d
+2026-12-22 08:46:41,826 - INFO - Git diff before:
+
+2026-12-22 08:46:41,827 - INFO - Eval script for scikit-learn__scikit-learn-13584 written to eval.sh, now applying to container...
+2026-12-22 08:46:44,749 - INFO - Test output for scikit-learn__scikit-learn-13584 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/scikit-learn__scikit-learn-13584/test_output.txt
+2026-12-22 08:46:44,803 - INFO - Git diff after:
+diff --git a/sklearn/utils/_pprint.py b/sklearn/utils/_pprint.py
+index b8686dba5b..91e4abd8f7 100644
+--- a/sklearn/utils/_pprint.py
++++ b/sklearn/utils/_pprint.py
+@@ -95,7 +95,7 @@ def _changed_params(estimator):
+     init_params = signature(init_func).parameters
+     init_params = {name: param.default for name, param in init_params.items()}
+     for k, v in params.items():
+-        if (v != init_params[k] and
++        if (repr(v) != repr(init_params[k]) and
+                 not (is_scalar_nan(init_params[k]) and is_scalar_nan(v))):
+             filtered_params[k] = v
+     return filtered_params
+2026-12-22 08:46:44,803 - INFO - Git diff changed after running eval script
+2026-12-22 08:46:44,803 - INFO - Attempting to stop container exec.eval.x86_64.437918b9cd24690e5e9c56.8f1d384bb5dba015a98ba1.140142208438672...
+2026-12-22 08:46:59,948 - INFO - Attempting to remove container exec.eval.x86_64.437918b9cd24690e5e9c56.8f1d384bb5dba015a98ba1.140142208438672...
+2026-12-22 08:46:59,968 - INFO - Container exec.eval.x86_64.437918b9cd24690e5e9c56.8f1d384bb5dba015a98ba1.140142208438672 removed.
+2026-12-22 08:46:59,968 - WARNING - End of eval at 1797929219.9686177

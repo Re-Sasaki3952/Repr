@@ -1,0 +1,31 @@
+2026-12-22 03:01:02,923 - WARNING - Starting evaluation at 1797908462.9230692
+2026-12-22 03:01:03,058 - INFO - Creating container for django__django-13933...
+2026-12-22 03:01:03,085 - INFO - Container for django__django-13933 created: c54098759ee71b6768f1dcbc4d6042bf906ec715a32b1d6c451cc366e52cd9f5
+2026-12-22 03:01:03,189 - INFO - Container for django__django-13933 started: c54098759ee71b6768f1dcbc4d6042bf906ec715a32b1d6c451cc366e52cd9f5
+2026-12-22 03:01:03,865 - INFO - Git diff before:
+
+2026-12-22 03:01:03,865 - INFO - Eval script for django__django-13933 written to eval.sh, now applying to container...
+2026-12-22 03:01:06,911 - INFO - Test output for django__django-13933 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-13933/test_output.txt
+2026-12-22 03:01:06,980 - INFO - Git diff after:
+diff --git a/django/forms/models.py b/django/forms/models.py
+index 422bc5d178..a88c384841 100644
+--- a/django/forms/models.py
++++ b/django/forms/models.py
+@@ -1284,7 +1284,11 @@ class ModelChoiceField(ChoiceField):
+                 value = getattr(value, key)
+             value = self.queryset.get(**{key: value})
+         except (ValueError, TypeError, self.queryset.model.DoesNotExist):
+-            raise ValidationError(self.error_messages['invalid_choice'], code='invalid_choice')
++            raise ValidationError(
++                self.error_messages['invalid_choice'],
++                code='invalid_choice',
++                params={'value': value},
++            )
+         return value
+ 
+     def validate(self, value):
+2026-12-22 03:01:06,980 - INFO - Git diff changed after running eval script
+2026-12-22 03:01:06,980 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.d9368bf13837c9f70ac20d.140142209650848...
+2026-12-22 03:01:22,150 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.d9368bf13837c9f70ac20d.140142209650848...
+2026-12-22 03:01:22,747 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.d9368bf13837c9f70ac20d.140142209650848 removed.
+2026-12-22 03:01:22,747 - WARNING - End of eval at 1797908482.7470784

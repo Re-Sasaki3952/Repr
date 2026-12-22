@@ -1,0 +1,29 @@
+2026-12-22 05:29:07,788 - WARNING - Starting evaluation at 1797917347.7889473
+2026-12-22 05:29:07,934 - INFO - Creating container for matplotlib__matplotlib-23964...
+2026-12-22 05:29:07,950 - INFO - Container for matplotlib__matplotlib-23964 created: 274c9d592865a05be30bf849aefcb8842687ddaac0cd8a6476c49a8f867a3e1e
+2026-12-22 05:29:08,032 - INFO - Container for matplotlib__matplotlib-23964 started: 274c9d592865a05be30bf849aefcb8842687ddaac0cd8a6476c49a8f867a3e1e
+2026-12-22 05:29:08,903 - INFO - Git diff before:
+
+2026-12-22 05:29:08,904 - INFO - Eval script for matplotlib__matplotlib-23964 written to eval.sh, now applying to container...
+2026-12-22 05:29:52,197 - INFO - Test output for matplotlib__matplotlib-23964 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-23964/test_output.txt
+2026-12-22 05:29:52,248 - INFO - Git diff after:
+diff --git a/lib/matplotlib/backends/backend_ps.py b/lib/matplotlib/backends/backend_ps.py
+index f209e811f1..67829c216f 100644
+--- a/lib/matplotlib/backends/backend_ps.py
++++ b/lib/matplotlib/backends/backend_ps.py
+@@ -665,8 +665,9 @@ grestore
+                 curr_stream[1].append(
+                     (item.x, item.ft_object.get_glyph_name(item.glyph_idx))
+                 )
+-            # append the last entry
+-            stream.append(curr_stream)
++            # append the last entry if exists
++            if curr_stream:
++                stream.append(curr_stream)
+ 
+         self.set_color(*gc.get_rgb())
+2026-12-22 05:29:52,248 - INFO - Git diff changed after running eval script
+2026-12-22 05:29:52,248 - INFO - Attempting to stop container exec.eval.x86_64.219abcdbde4f8378e57f0d.758afe88af347cab20d2e7.140142208111520...
+2026-12-22 05:30:07,408 - INFO - Attempting to remove container exec.eval.x86_64.219abcdbde4f8378e57f0d.758afe88af347cab20d2e7.140142208111520...
+2026-12-22 05:30:07,435 - INFO - Container exec.eval.x86_64.219abcdbde4f8378e57f0d.758afe88af347cab20d2e7.140142208111520 removed.
+2026-12-22 05:30:07,435 - WARNING - End of eval at 1797917407.435447

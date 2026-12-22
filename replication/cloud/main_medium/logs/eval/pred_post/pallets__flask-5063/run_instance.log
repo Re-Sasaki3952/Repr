@@ -1,0 +1,115 @@
+2026-12-22 07:09:21,371 - WARNING - Starting evaluation at 1797923361.3717232
+2026-12-22 07:09:21,520 - INFO - Creating container for pallets__flask-5063...
+2026-12-22 07:09:21,543 - INFO - Container for pallets__flask-5063 created: 1821530e9a2848d3d2d46f093772dc9482ba65ba13f42334e57b425e0e3583b4
+2026-12-22 07:09:21,635 - INFO - Container for pallets__flask-5063 started: 1821530e9a2848d3d2d46f093772dc9482ba65ba13f42334e57b425e0e3583b4
+2026-12-22 07:09:21,719 - INFO - Git diff before:
+
+2026-12-22 07:09:21,719 - INFO - Eval script for pallets__flask-5063 written to eval.sh, now applying to container...
+2026-12-22 07:09:24,763 - INFO - Test output for pallets__flask-5063 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pallets__flask-5063/test_output.txt
+2026-12-22 07:09:24,823 - INFO - Git diff after:
+diff --git a/src/flask/cli.py b/src/flask/cli.py
+index 37a15ff2..6cc36219 100644
+--- a/src/flask/cli.py
++++ b/src/flask/cli.py
+@@ -9,7 +9,7 @@ import sys
+ import traceback
+ import typing as t
+ from functools import update_wrapper
+-from operator import attrgetter
++from operator import itemgetter
+ 
+ import click
+ from click.core import ParameterSource
+@@ -989,49 +989,62 @@ def shell_command() -> None:
+ @click.option(
+     "--sort",
+     "-s",
+-    type=click.Choice(("endpoint", "methods", "rule", "match")),
++    type=click.Choice(("endpoint", "methods", "domain", "rule", "match")),
+     default="endpoint",
+     help=(
+-        'Method to sort routes by. "match" is the order that Flask will match '
+-        "routes when dispatching a request."
++        "Method to sort routes by. 'match' is the order that Flask will match routes"
++        " when dispatching a request."
+     ),
+ )
+ @click.option("--all-methods", is_flag=True, help="Show HEAD and OPTIONS methods.")
+ @with_appcontext
+ def routes_command(sort: str, all_methods: bool) -> None:
+     """Show all registered routes with endpoints and methods."""
+-
+     rules = list(current_app.url_map.iter_rules())
++
+     if not rules:
+         click.echo("No routes were registered.")
+         return
+ 
+-    ignored_methods = set(() if all_methods else ("HEAD", "OPTIONS"))
++    ignored_methods = set() if all_methods else {"HEAD", "OPTIONS"}
++    host_matching = current_app.url_map.host_matching
++    has_domain = any(rule.host if host_matching else rule.subdomain for rule in rules)
++    rows = []
+ 
+-    if sort in ("endpoint", "rule"):
+-        rules = sorted(rules, key=attrgetter(sort))
+-    elif sort == "methods":
+-        rules = sorted(rules, key=lambda rule: sorted(rule.methods))  # type: ignore
++    for rule in rules:
++        row = [
++            rule.endpoint,
++            ", ".join(sorted((rule.methods or set()) - ignored_methods)),
++        ]
+ 
+-    rule_methods = [
+-        ", ".join(sorted(rule.methods - ignored_methods))  # type: ignore
+-        for rule in rules
+-    ]
++        if has_domain:
++            row.append((rule.host if host_matching else rule.subdomain) or "")
+ 
+-    headers = ("Endpoint", "Methods", "Rule")
+-    widths = (
+-        max(len(rule.endpoint) for rule in rules),
+-        max(len(methods) for methods in rule_methods),
+-        max(len(rule.rule) for rule in rules),
+-    )
+-    widths = [max(len(h), w) for h, w in zip(headers, widths)]
+-    row = "{{0:<{0}}}  {{1:<{1}}}  {{2:<{2}}}".format(*widths)
++        row.append(rule.rule)
++        rows.append(row)
++
++    headers = ["Endpoint", "Methods"]
++    sorts = ["endpoint", "methods"]
++
++    if has_domain:
++        headers.append("Host" if host_matching else "Subdomain")
++        sorts.append("domain")
++
++    headers.append("Rule")
++    sorts.append("rule")
++
++    try:
++        rows.sort(key=itemgetter(sorts.index(sort)))
++    except ValueError:
++        pass
+ 
+-    click.echo(row.format(*headers).strip())
+-    click.echo(row.format(*("-" * width for width in widths)))
++    rows.insert(0, headers)
++    widths = [max(len(row[i]) for row in rows) for i in range(len(headers))]
++    rows.insert(1, ["-" * w for w in widths])
++    template = "  ".join(f"{{{i}:<{w}}}" for i, w in enumerate(widths))
+ 
+-    for rule, methods in zip(rules, rule_methods):
+-        click.echo(row.format(rule.endpoint, methods, rule.rule).rstrip())
++    for row in rows:
++        click.echo(template.format(*row))
+ 
+ 
+ cli = FlaskGroup(
+2026-12-22 07:09:24,823 - INFO - Git diff changed after running eval script
+2026-12-22 07:09:24,823 - INFO - Attempting to stop container exec.eval.x86_64.3a033ae49dc50aea84d1f4.fd6d5ba059a3867b7e54c4.140142208113248...
+2026-12-22 07:09:40,084 - INFO - Attempting to remove container exec.eval.x86_64.3a033ae49dc50aea84d1f4.fd6d5ba059a3867b7e54c4.140142208113248...
+2026-12-22 07:09:40,101 - INFO - Container exec.eval.x86_64.3a033ae49dc50aea84d1f4.fd6d5ba059a3867b7e54c4.140142208113248 removed.
+2026-12-22 07:09:40,101 - WARNING - End of eval at 1797923380.1011274

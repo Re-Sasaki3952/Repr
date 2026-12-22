@@ -1,0 +1,53 @@
+2026-12-22 01:54:13,393 - WARNING - Starting evaluation at 1797904453.3935063
+2026-12-22 01:54:13,550 - INFO - Creating container for django__django-12453...
+2026-12-22 01:54:13,572 - INFO - Container for django__django-12453 created: c85d6d7d88a6f1ca10d6e910c673c2eff87239fddf4423f381d39b56ec66326d
+2026-12-22 01:54:13,677 - INFO - Container for django__django-12453 started: c85d6d7d88a6f1ca10d6e910c673c2eff87239fddf4423f381d39b56ec66326d
+2026-12-22 01:54:14,186 - INFO - Git diff before:
+
+2026-12-22 01:54:14,186 - INFO - Eval script for django__django-12453 written to eval.sh, now applying to container...
+2026-12-22 01:54:19,379 - INFO - Test output for django__django-12453 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-12453/test_output.txt
+2026-12-22 01:54:19,459 - INFO - Git diff after:
+diff --git a/django/db/backends/base/creation.py b/django/db/backends/base/creation.py
+index c50fc90171..230954ddfc 100644
+--- a/django/db/backends/base/creation.py
++++ b/django/db/backends/base/creation.py
+@@ -6,6 +6,7 @@ from django.apps import apps
+ from django.conf import settings
+ from django.core import serializers
+ from django.db import router
++from django.db.transaction import atomic
+ 
+ # The prefix to put on the default database name when creating
+ # the test database.
+@@ -126,8 +127,16 @@ class BaseDatabaseCreation:
+         the serialize_db_to_string() method.
+         """
+         data = StringIO(data)
+-        for obj in serializers.deserialize("json", data, using=self.connection.alias):
+-            obj.save()
++        # Load data in a transaction to handle forward references and cycles.
++        with atomic(using=self.connection.alias):
++            # Disable constraint checks, because some databases (MySQL) doesn't
++            # support deferred checks.
++            with self.connection.constraint_checks_disabled():
++                for obj in serializers.deserialize('json', data, using=self.connection.alias):
++                    obj.save()
++            # Manually check for any invalid keys that might have been added,
++            # because constraint checks were disabled.
++            self.connection.check_constraints()
+ 
+     def _get_database_display_str(self, verbosity, database_name):
+         """
+2026-12-22 01:54:19,460 - INFO - Git diff changed after running eval script
+2026-12-22 01:54:19,460 - INFO - Attempting to stop container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.44d923b1ca4a8eabb0cede.140674483684896...
+2026-12-22 01:54:34,624 - INFO - Attempting to remove container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.44d923b1ca4a8eabb0cede.140674483684896...
+2026-12-22 01:54:34,668 - INFO - Container exec.eval.x86_64.8d48ddaf97462eaa0fa9d9.44d923b1ca4a8eabb0cede.140674483684896 removed.
+2026-12-22 01:54:34,668 - WARNING - End of eval at 1797904474.6685646
+2026-12-22 02:35:42,162 - WARNING - Starting evaluation at 1797906942.1627703
+2026-12-22 02:35:42,170 - WARNING - Starting evaluation at 1797906942.1707542
+2026-12-22 02:35:42,177 - WARNING - Starting evaluation at 1797906942.177709
+2026-12-22 02:35:42,184 - WARNING - Starting evaluation at 1797906942.184487
+2026-12-22 02:35:42,192 - WARNING - Starting evaluation at 1797906942.1923513
+2026-12-22 09:46:22,721 - INFO - Grading answer for django__django-12453...
+2026-12-22 09:46:22,725 - INFO - report: {'django__django-12453': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'coverage_pred': 1.0, 'coverage_gold': 1.0, 'coverage_base': 0.125, 'coverage_delta_pred': 0.875, 'coverage_delta_gold': 0.875, 'added_f2p': 1, 'tests_base': {'FAIL_TO_PASS': [], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': ['test_repro_agent_django__django-12453 (unittest.loader._FailedTest)']}, 'tests_pred': {'FAIL_TO_PASS': ['test_serialized_rollback_restores_fk_related_rows (test_repro_agent_django__django-12453.SerializedRollbackOrderingTests)'], 'PASS_TO_PASS': [], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}, 'tests_gold': {'FAIL_TO_PASS': ['test_circular_reference (backends.base.test_creation.TestDeserializeDbFromString)'], 'PASS_TO_PASS': ['test_migrate_test_setting_true (backends.base.test_creation.TestDbCreationTests)', 'test_migrate_test_setting_false (backends.base.test_creation.TestDbCreationTests)', 'test_default_name (backends.base.test_creation.TestDbSignatureTests)', 'test_custom_test_name (backends.base.test_creation.TestDbSignatureTests)', 'test_custom_test_name_with_test_prefix (backends.base.test_creation.TestDbSignatureTests)'], 'FAIL_TO_FAIL': [], 'PASS_TO_FAIL': [], 'UNMATCHED': []}}}
+Result for django__django-12453: resolved: True

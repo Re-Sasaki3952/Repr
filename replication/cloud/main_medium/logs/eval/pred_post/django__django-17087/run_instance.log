@@ -1,0 +1,27 @@
+2026-12-22 04:21:09,827 - WARNING - Starting evaluation at 1797913269.8277202
+2026-12-22 04:21:09,969 - INFO - Creating container for django__django-17087...
+2026-12-22 04:21:09,985 - INFO - Container for django__django-17087 created: c431351e7b088d72dc908edc42f68bc48b2774064b81f8ad52f900189453f513
+2026-12-22 04:21:10,068 - INFO - Container for django__django-17087 started: c431351e7b088d72dc908edc42f68bc48b2774064b81f8ad52f900189453f513
+2026-12-22 04:21:10,613 - INFO - Git diff before:
+
+2026-12-22 04:21:10,613 - INFO - Eval script for django__django-17087 written to eval.sh, now applying to container...
+2026-12-22 04:21:14,124 - INFO - Test output for django__django-17087 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-17087/test_output.txt
+2026-12-22 04:21:14,179 - INFO - Git diff after:
+diff --git a/django/db/migrations/serializer.py b/django/db/migrations/serializer.py
+index d88cda6e20..06657ebaab 100644
+--- a/django/db/migrations/serializer.py
++++ b/django/db/migrations/serializer.py
+@@ -168,7 +168,7 @@ class FunctionTypeSerializer(BaseSerializer):
+         ):
+             klass = self.value.__self__
+             module = klass.__module__
+-            return "%s.%s.%s" % (module, klass.__name__, self.value.__name__), {
++            return "%s.%s.%s" % (module, klass.__qualname__, self.value.__name__), {
+                 "import %s" % module
+             }
+         # Further error checking
+2026-12-22 04:21:14,179 - INFO - Git diff changed after running eval script
+2026-12-22 04:21:14,179 - INFO - Attempting to stop container exec.eval.x86_64.9097b18874f4d0ac315ef2.2702ec80f61c982481c23c.140142208114160...
+2026-12-22 04:21:29,390 - INFO - Attempting to remove container exec.eval.x86_64.9097b18874f4d0ac315ef2.2702ec80f61c982481c23c.140142208114160...
+2026-12-22 04:21:29,438 - INFO - Container exec.eval.x86_64.9097b18874f4d0ac315ef2.2702ec80f61c982481c23c.140142208114160 removed.
+2026-12-22 04:21:29,438 - WARNING - End of eval at 1797913289.4387987

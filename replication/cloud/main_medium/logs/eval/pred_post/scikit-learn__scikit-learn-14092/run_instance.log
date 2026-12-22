@@ -1,0 +1,49 @@
+2026-12-22 08:58:30,708 - WARNING - Starting evaluation at 1797929910.7083874
+2026-12-22 08:58:30,820 - INFO - Creating container for scikit-learn__scikit-learn-14092...
+2026-12-22 08:58:30,834 - INFO - Container for scikit-learn__scikit-learn-14092 created: 8ed88d0be0ec092fc1db6622386f24e9e6666e6759786167fcd0ad7ac0c37933
+2026-12-22 08:58:30,903 - INFO - Container for scikit-learn__scikit-learn-14092 started: 8ed88d0be0ec092fc1db6622386f24e9e6666e6759786167fcd0ad7ac0c37933
+2026-12-22 08:58:31,079 - INFO - Git diff before:
+
+2026-12-22 08:58:31,079 - INFO - Eval script for scikit-learn__scikit-learn-14092 written to eval.sh, now applying to container...
+2026-12-22 08:58:33,524 - INFO - Test output for scikit-learn__scikit-learn-14092 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/scikit-learn__scikit-learn-14092/test_output.txt
+2026-12-22 08:58:33,588 - INFO - Git diff after:
+diff --git a/sklearn/neighbors/nca.py b/sklearn/neighbors/nca.py
+index 1d278b6e1e..513e95c1ca 100644
+--- a/sklearn/neighbors/nca.py
++++ b/sklearn/neighbors/nca.py
+@@ -13,6 +13,7 @@ from warnings import warn
+ import numpy as np
+ import sys
+ import time
++import numbers
+ from scipy.optimize import minimize
+ from ..utils.extmath import softmax
+ from ..metrics import pairwise_distances
+@@ -299,7 +300,8 @@ class NeighborhoodComponentsAnalysis(BaseEstimator, TransformerMixin):
+ 
+         # Check the preferred dimensionality of the projected space
+         if self.n_components is not None:
+-            check_scalar(self.n_components, 'n_components', int, 1)
++            check_scalar(
++                self.n_components, 'n_components', numbers.Integral, 1)
+ 
+             if self.n_components > X.shape[1]:
+                 raise ValueError('The preferred dimensionality of the '
+@@ -318,9 +320,9 @@ class NeighborhoodComponentsAnalysis(BaseEstimator, TransformerMixin):
+                                  .format(X.shape[1],
+                                          self.components_.shape[1]))
+ 
+-        check_scalar(self.max_iter, 'max_iter', int, 1)
+-        check_scalar(self.tol, 'tol', float, 0.)
+-        check_scalar(self.verbose, 'verbose', int, 0)
++        check_scalar(self.max_iter, 'max_iter', numbers.Integral, 1)
++        check_scalar(self.tol, 'tol', numbers.Real, 0.)
++        check_scalar(self.verbose, 'verbose', numbers.Integral, 0)
+ 
+         if self.callback is not None:
+             if not callable(self.callback):
+2026-12-22 08:58:33,588 - INFO - Git diff changed after running eval script
+2026-12-22 08:58:33,588 - INFO - Attempting to stop container exec.eval.x86_64.437918b9cd24690e5e9c56.a245912e1aef6e6a1e35f6.140142208439104...
+2026-12-22 08:58:48,745 - INFO - Attempting to remove container exec.eval.x86_64.437918b9cd24690e5e9c56.a245912e1aef6e6a1e35f6.140142208439104...
+2026-12-22 08:58:48,776 - INFO - Container exec.eval.x86_64.437918b9cd24690e5e9c56.a245912e1aef6e6a1e35f6.140142208439104 removed.
+2026-12-22 08:58:48,776 - WARNING - End of eval at 1797929928.776197

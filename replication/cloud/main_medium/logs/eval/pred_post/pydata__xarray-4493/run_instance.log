@@ -1,0 +1,35 @@
+2026-12-22 07:36:31,509 - WARNING - Starting evaluation at 1797924991.509024
+2026-12-22 07:36:31,624 - INFO - Creating container for pydata__xarray-4493...
+2026-12-22 07:36:31,638 - INFO - Container for pydata__xarray-4493 created: 518af967da1ad3cdb62fde6b18e28f9ec09003a64f9eb11c0dac5fbbef0d6417
+2026-12-22 07:36:31,753 - INFO - Container for pydata__xarray-4493 started: 518af967da1ad3cdb62fde6b18e28f9ec09003a64f9eb11c0dac5fbbef0d6417
+2026-12-22 07:36:31,854 - INFO - Git diff before:
+
+2026-12-22 07:36:31,855 - INFO - Eval script for pydata__xarray-4493 written to eval.sh, now applying to container...
+2026-12-22 07:36:39,882 - INFO - Test output for pydata__xarray-4493 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pydata__xarray-4493/test_output.txt
+2026-12-22 07:36:39,937 - INFO - Git diff after:
+diff --git a/xarray/core/variable.py b/xarray/core/variable.py
+index 64c1895d..9c371ee9 100644
+--- a/xarray/core/variable.py
++++ b/xarray/core/variable.py
+@@ -120,6 +120,16 @@ def as_variable(obj, name=None) -> "Union[Variable, IndexVariable]":
+     if isinstance(obj, Variable):
+         obj = obj.copy(deep=False)
+     elif isinstance(obj, tuple):
++        if isinstance(obj[1], DataArray):
++            # TODO: change into TypeError
++            warnings.warn(
++                (
++                    "Using a DataArray object to construct a variable is"
++                    " ambiguous, please extract the data using the .data property."
++                    " This will raise a TypeError in 0.19.0."
++                ),
++                DeprecationWarning,
++            )
+         try:
+             obj = Variable(*obj)
+         except (TypeError, ValueError) as error:
+2026-12-22 07:36:39,937 - INFO - Git diff changed after running eval script
+2026-12-22 07:36:39,937 - INFO - Attempting to stop container exec.eval.x86_64.bd0581d44706317407e86a.9b3c38dbd283bdd2d31ee8.140142208434352...
+2026-12-22 07:36:55,074 - INFO - Attempting to remove container exec.eval.x86_64.bd0581d44706317407e86a.9b3c38dbd283bdd2d31ee8.140142208434352...
+2026-12-22 07:36:55,102 - INFO - Container exec.eval.x86_64.bd0581d44706317407e86a.9b3c38dbd283bdd2d31ee8.140142208434352 removed.
+2026-12-22 07:36:55,102 - WARNING - End of eval at 1797925015.102378

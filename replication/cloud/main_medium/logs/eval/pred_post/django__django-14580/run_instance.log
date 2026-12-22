@@ -1,0 +1,27 @@
+2026-12-22 03:13:39,651 - WARNING - Starting evaluation at 1797909219.6511428
+2026-12-22 03:13:39,811 - INFO - Creating container for django__django-14580...
+2026-12-22 03:13:39,829 - INFO - Container for django__django-14580 created: f82df8cbef03ecff2c2968433f2b0c8cd7cfd2448e5b81c3bd1c933f7dd647b1
+2026-12-22 03:13:39,933 - INFO - Container for django__django-14580 started: f82df8cbef03ecff2c2968433f2b0c8cd7cfd2448e5b81c3bd1c933f7dd647b1
+2026-12-22 03:13:40,577 - INFO - Git diff before:
+
+2026-12-22 03:13:40,577 - INFO - Eval script for django__django-14580 written to eval.sh, now applying to container...
+2026-12-22 03:13:45,286 - INFO - Test output for django__django-14580 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-14580/test_output.txt
+2026-12-22 03:13:45,362 - INFO - Git diff after:
+diff --git a/django/db/migrations/serializer.py b/django/db/migrations/serializer.py
+index e19c881cda..6e78462e95 100644
+--- a/django/db/migrations/serializer.py
++++ b/django/db/migrations/serializer.py
+@@ -273,7 +273,7 @@ class TupleSerializer(BaseSequenceSerializer):
+ class TypeSerializer(BaseSerializer):
+     def serialize(self):
+         special_cases = [
+-            (models.Model, "models.Model", []),
++            (models.Model, "models.Model", ['from django.db import models']),
+             (type(None), 'type(None)', []),
+         ]
+         for case, string, imports in special_cases:
+2026-12-22 03:13:45,362 - INFO - Git diff changed after running eval script
+2026-12-22 03:13:45,362 - INFO - Attempting to stop container exec.eval.x86_64.ebed327f02c059ebd6024a.a720d822d486177a15327c.140142209660976...
+2026-12-22 03:14:00,536 - INFO - Attempting to remove container exec.eval.x86_64.ebed327f02c059ebd6024a.a720d822d486177a15327c.140142209660976...
+2026-12-22 03:14:00,603 - INFO - Container exec.eval.x86_64.ebed327f02c059ebd6024a.a720d822d486177a15327c.140142209660976 removed.
+2026-12-22 03:14:00,603 - WARNING - End of eval at 1797909240.6031003

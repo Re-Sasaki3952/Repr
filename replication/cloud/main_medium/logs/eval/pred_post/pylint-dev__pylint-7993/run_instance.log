@@ -1,0 +1,27 @@
+2026-12-22 07:50:34,457 - WARNING - Starting evaluation at 1797925834.4577897
+2026-12-22 07:50:34,592 - INFO - Creating container for pylint-dev__pylint-7993...
+2026-12-22 07:50:34,608 - INFO - Container for pylint-dev__pylint-7993 created: 57c0eb7c26ecb94f8e291e7d4b31d2dd895dfe34091e2a7c3a7c8c3237859448
+2026-12-22 07:50:34,699 - INFO - Container for pylint-dev__pylint-7993 started: 57c0eb7c26ecb94f8e291e7d4b31d2dd895dfe34091e2a7c3a7c8c3237859448
+2026-12-22 07:50:34,850 - INFO - Git diff before:
+
+2026-12-22 07:50:34,850 - INFO - Eval script for pylint-dev__pylint-7993 written to eval.sh, now applying to container...
+2026-12-22 07:50:40,520 - INFO - Test output for pylint-dev__pylint-7993 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/pylint-dev__pylint-7993/test_output.txt
+2026-12-22 07:50:40,569 - INFO - Git diff after:
+diff --git a/pylint/reporters/text.py b/pylint/reporters/text.py
+index 29bd46798..e8584e3b3 100644
+--- a/pylint/reporters/text.py
++++ b/pylint/reporters/text.py
+@@ -175,7 +175,7 @@ class TextReporter(BaseReporter):
+         self._template = template
+ 
+         # Check to see if all parameters in the template are attributes of the Message
+-        arguments = re.findall(r"\{(.+?)(:.*)?\}", template)
++        arguments = re.findall(r"\{(\w+?)(:.*)?\}", template)
+         for argument in arguments:
+             if argument[0] not in MESSAGE_FIELDS:
+                 warnings.warn(
+2026-12-22 07:50:40,569 - INFO - Git diff changed after running eval script
+2026-12-22 07:50:40,569 - INFO - Attempting to stop container exec.eval.x86_64.fc8235bb41fea90b41065e.e14bb519809850e4ee5958.140142208435360...
+2026-12-22 07:50:55,703 - INFO - Attempting to remove container exec.eval.x86_64.fc8235bb41fea90b41065e.e14bb519809850e4ee5958.140142208435360...
+2026-12-22 07:50:55,725 - INFO - Container exec.eval.x86_64.fc8235bb41fea90b41065e.e14bb519809850e4ee5958.140142208435360 removed.
+2026-12-22 07:50:55,725 - WARNING - End of eval at 1797925855.7258828

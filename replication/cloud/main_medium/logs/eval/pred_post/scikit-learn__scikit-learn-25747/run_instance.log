@@ -1,0 +1,36 @@
+2026-12-22 12:58:28,110 - WARNING - Starting evaluation at 1797944308.1107316
+2026-12-22 12:58:28,250 - INFO - Creating container for scikit-learn__scikit-learn-25747...
+2026-12-22 12:58:28,265 - INFO - Container for scikit-learn__scikit-learn-25747 created: 368e4ebb80126068d12056614329f637ce29ce2b7736fe3cc3a51c2859b66931
+2026-12-22 12:58:28,348 - INFO - Container for scikit-learn__scikit-learn-25747 started: 368e4ebb80126068d12056614329f637ce29ce2b7736fe3cc3a51c2859b66931
+2026-12-22 12:58:28,608 - INFO - Git diff before:
+
+2026-12-22 12:58:28,608 - INFO - Eval script for scikit-learn__scikit-learn-25747 written to eval.sh, now applying to container...
+2026-12-22 12:58:33,685 - INFO - Test output for scikit-learn__scikit-learn-25747 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/scikit-learn__scikit-learn-25747/test_output.txt
+2026-12-22 12:58:33,750 - INFO - Git diff after:
+diff --git a/sklearn/utils/_set_output.py b/sklearn/utils/_set_output.py
+index 335773c6af..0a07ee77b9 100644
+--- a/sklearn/utils/_set_output.py
++++ b/sklearn/utils/_set_output.py
+@@ -34,7 +34,7 @@ def _wrap_in_pandas_container(
+         `range(n_features)`.
+ 
+     index : array-like, default=None
+-        Index for data.
++        Index for data. `index` is ignored if `data_to_wrap` is already a DataFrame.
+ 
+     Returns
+     -------
+@@ -55,8 +55,6 @@ def _wrap_in_pandas_container(
+     if isinstance(data_to_wrap, pd.DataFrame):
+         if columns is not None:
+             data_to_wrap.columns = columns
+-        if index is not None:
+-            data_to_wrap.index = index
+         return data_to_wrap
+ 
+     return pd.DataFrame(data_to_wrap, index=index, columns=columns)
+2026-12-22 12:58:33,750 - INFO - Git diff changed after running eval script
+2026-12-22 12:58:33,750 - INFO - Attempting to stop container exec.eval.x86_64.047fc5e6316acbe3027f27.bb2b0b55a178157c2eca4f.139803612640704...
+2026-12-22 12:58:48,887 - INFO - Attempting to remove container exec.eval.x86_64.047fc5e6316acbe3027f27.bb2b0b55a178157c2eca4f.139803612640704...
+2026-12-22 12:58:48,916 - INFO - Container exec.eval.x86_64.047fc5e6316acbe3027f27.bb2b0b55a178157c2eca4f.139803612640704 removed.
+2026-12-22 12:58:48,916 - WARNING - End of eval at 1797944328.916917

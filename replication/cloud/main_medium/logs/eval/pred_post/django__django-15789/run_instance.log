@@ -1,0 +1,38 @@
+2026-12-22 03:49:09,260 - WARNING - Starting evaluation at 1797911349.260661
+2026-12-22 03:49:09,406 - INFO - Creating container for django__django-15789...
+2026-12-22 03:49:09,429 - INFO - Container for django__django-15789 created: f1dbaac0767890c595e0d3d891352faa2517ef32c589b3fdb2f9f5f4e638a567
+2026-12-22 03:49:09,516 - INFO - Container for django__django-15789 started: f1dbaac0767890c595e0d3d891352faa2517ef32c589b3fdb2f9f5f4e638a567
+2026-12-22 03:49:10,019 - INFO - Git diff before:
+
+2026-12-22 03:49:10,020 - INFO - Eval script for django__django-15789 written to eval.sh, now applying to container...
+2026-12-22 03:49:14,318 - INFO - Test output for django__django-15789 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-15789/test_output.txt
+2026-12-22 03:49:14,389 - INFO - Git diff after:
+diff --git a/django/utils/html.py b/django/utils/html.py
+index d0bc97be80..007602a14a 100644
+--- a/django/utils/html.py
++++ b/django/utils/html.py
+@@ -59,7 +59,7 @@ _json_script_escapes = {
+ }
+ 
+ 
+-def json_script(value, element_id=None):
++def json_script(value, element_id=None, encoder=None):
+     """
+     Escape all the HTML/XML special characters with their unicode escapes, so
+     value is safe to be output anywhere except for inside a tag attribute. Wrap
+@@ -67,7 +67,9 @@ def json_script(value, element_id=None):
+     """
+     from django.core.serializers.json import DjangoJSONEncoder
+ 
+-    json_str = json.dumps(value, cls=DjangoJSONEncoder).translate(_json_script_escapes)
++    json_str = json.dumps(value, cls=encoder or DjangoJSONEncoder).translate(
++        _json_script_escapes
++    )
+     if element_id:
+         template = '<script id="{}" type="application/json">{}</script>'
+         args = (element_id, mark_safe(json_str))
+2026-12-22 03:49:14,389 - INFO - Git diff changed after running eval script
+2026-12-22 03:49:14,389 - INFO - Attempting to stop container exec.eval.x86_64.8985b3936436978ec949e1.a32357f9a05065139fcb49.140142208111136...
+2026-12-22 03:49:29,539 - INFO - Attempting to remove container exec.eval.x86_64.8985b3936436978ec949e1.a32357f9a05065139fcb49.140142208111136...
+2026-12-22 03:49:29,581 - INFO - Container exec.eval.x86_64.8985b3936436978ec949e1.a32357f9a05065139fcb49.140142208111136 removed.
+2026-12-22 03:49:29,581 - WARNING - End of eval at 1797911369.5816271

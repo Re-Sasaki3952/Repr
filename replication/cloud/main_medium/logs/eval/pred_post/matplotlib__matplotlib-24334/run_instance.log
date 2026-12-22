@@ -1,0 +1,28 @@
+2026-12-22 05:54:16,938 - WARNING - Starting evaluation at 1797918856.938285
+2026-12-22 05:54:17,117 - INFO - Creating container for matplotlib__matplotlib-24334...
+2026-12-22 05:54:17,157 - INFO - Container for matplotlib__matplotlib-24334 created: 99c9603365bd38f93f7bda1d5b7cb6dc2c5fe24aaa6b279a57c33b77a6d86ab3
+2026-12-22 05:54:17,279 - INFO - Container for matplotlib__matplotlib-24334 started: 99c9603365bd38f93f7bda1d5b7cb6dc2c5fe24aaa6b279a57c33b77a6d86ab3
+2026-12-22 05:54:18,274 - INFO - Git diff before:
+
+2026-12-22 05:54:18,274 - INFO - Eval script for matplotlib__matplotlib-24334 written to eval.sh, now applying to container...
+2026-12-22 05:55:06,211 - INFO - Test output for matplotlib__matplotlib-24334 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/matplotlib__matplotlib-24334/test_output.txt
+2026-12-22 05:55:06,268 - INFO - Git diff after:
+diff --git a/lib/matplotlib/axis.py b/lib/matplotlib/axis.py
+index af0815d41d..09b541b4b1 100644
+--- a/lib/matplotlib/axis.py
++++ b/lib/matplotlib/axis.py
+@@ -2021,6 +2021,9 @@ class Axis(martist.Artist):
+         other limits, you should set the limits explicitly after setting the
+         ticks.
+         """
++        if labels is None and kwargs:
++            raise ValueError('labels argument cannot be None when '
++                             'kwargs are passed')
+         result = self._set_tick_locations(ticks, minor=minor)
+         if labels is not None:
+             self.set_ticklabels(labels, minor=minor, **kwargs)
+2026-12-22 05:55:06,268 - INFO - Git diff changed after running eval script
+2026-12-22 05:55:06,268 - INFO - Attempting to stop container exec.eval.x86_64.219abcdbde4f8378e57f0d.0d636dcd37658fa9450408.140142208109408...
+2026-12-22 05:55:21,412 - INFO - Attempting to remove container exec.eval.x86_64.219abcdbde4f8378e57f0d.0d636dcd37658fa9450408.140142208109408...
+2026-12-22 05:55:21,449 - INFO - Container exec.eval.x86_64.219abcdbde4f8378e57f0d.0d636dcd37658fa9450408.140142208109408 removed.
+2026-12-22 05:55:21,449 - WARNING - End of eval at 1797918921.4497268

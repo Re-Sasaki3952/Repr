@@ -1,0 +1,55 @@
+2026-12-22 03:33:01,433 - WARNING - Starting evaluation at 1797910381.4336543
+2026-12-22 03:33:01,616 - INFO - Creating container for django__django-15202...
+2026-12-22 03:33:01,637 - INFO - Container for django__django-15202 created: 5249b2475bf1dcf9c311e2b9d9451adb80b473c4c6f9b6f2acf846e876995c68
+2026-12-22 03:33:01,746 - INFO - Container for django__django-15202 started: 5249b2475bf1dcf9c311e2b9d9451adb80b473c4c6f9b6f2acf846e876995c68
+2026-12-22 03:33:02,251 - INFO - Git diff before:
+
+2026-12-22 03:33:02,251 - INFO - Eval script for django__django-15202 written to eval.sh, now applying to container...
+2026-12-22 03:33:06,382 - INFO - Test output for django__django-15202 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-15202/test_output.txt
+2026-12-22 03:33:06,454 - INFO - Git diff after:
+diff --git a/django/core/validators.py b/django/core/validators.py
+index 72fbe15551..eec7803714 100644
+--- a/django/core/validators.py
++++ b/django/core/validators.py
+@@ -108,15 +108,16 @@ class URLValidator(RegexValidator):
+             raise ValidationError(self.message, code=self.code, params={'value': value})
+ 
+         # Then check full URL
++        try:
++            splitted_url = urlsplit(value)
++        except ValueError:
++            raise ValidationError(self.message, code=self.code, params={'value': value})
+         try:
+             super().__call__(value)
+         except ValidationError as e:
+             # Trivial case failed. Try for possible IDN domain
+             if value:
+-                try:
+-                    scheme, netloc, path, query, fragment = urlsplit(value)
+-                except ValueError:  # for example, "Invalid IPv6 URL"
+-                    raise ValidationError(self.message, code=self.code, params={'value': value})
++                scheme, netloc, path, query, fragment = splitted_url
+                 try:
+                     netloc = punycode(netloc)  # IDN -> ACE
+                 except UnicodeError:  # invalid domain part
+@@ -127,7 +128,7 @@ class URLValidator(RegexValidator):
+                 raise
+         else:
+             # Now verify IPv6 in the netloc part
+-            host_match = re.search(r'^\[(.+)\](?::\d{1,5})?$', urlsplit(value).netloc)
++            host_match = re.search(r'^\[(.+)\](?::\d{1,5})?$', splitted_url.netloc)
+             if host_match:
+                 potential_ip = host_match[1]
+                 try:
+@@ -139,7 +140,7 @@ class URLValidator(RegexValidator):
+         # section 3.1. It's defined to be 255 bytes or less, but this includes
+         # one byte for the length of the name and one byte for the trailing dot
+         # that's used to indicate absolute names in DNS.
+-        if len(urlsplit(value).hostname) > 253:
++        if splitted_url.hostname is None or len(splitted_url.hostname) > 253:
+             raise ValidationError(self.message, code=self.code, params={'value': value})
+2026-12-22 03:33:06,454 - INFO - Git diff changed after running eval script
+2026-12-22 03:33:06,454 - INFO - Attempting to stop container exec.eval.x86_64.6b24dca158642bd6288384.2f5beb0fda77cd708aa157.140142209250320...
+2026-12-22 03:33:21,615 - INFO - Attempting to remove container exec.eval.x86_64.6b24dca158642bd6288384.2f5beb0fda77cd708aa157.140142209250320...
+2026-12-22 03:33:21,665 - INFO - Container exec.eval.x86_64.6b24dca158642bd6288384.2f5beb0fda77cd708aa157.140142209250320 removed.
+2026-12-22 03:33:21,665 - WARNING - End of eval at 1797910401.6655214

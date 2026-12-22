@@ -1,0 +1,30 @@
+2026-12-22 03:46:43,763 - WARNING - Starting evaluation at 1797911203.7636416
+2026-12-22 03:46:43,913 - INFO - Creating container for django__django-15781...
+2026-12-22 03:46:43,931 - INFO - Container for django__django-15781 created: 62264049e3898e638b0d26f330d37e59b96d7956915d8bb48457176992084c30
+2026-12-22 03:46:44,042 - INFO - Container for django__django-15781 started: 62264049e3898e638b0d26f330d37e59b96d7956915d8bb48457176992084c30
+2026-12-22 03:46:44,593 - INFO - Git diff before:
+
+2026-12-22 03:46:44,593 - INFO - Eval script for django__django-15781 written to eval.sh, now applying to container...
+2026-12-22 03:46:49,614 - INFO - Test output for django__django-15781 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/django__django-15781/test_output.txt
+2026-12-22 03:46:49,712 - INFO - Git diff after:
+diff --git a/django/core/management/base.py b/django/core/management/base.py
+index d37d43d5c5..abc6f79a15 100644
+--- a/django/core/management/base.py
++++ b/django/core/management/base.py
+@@ -286,10 +286,10 @@ class BaseCommand:
+         Create and return the ``ArgumentParser`` which will be used to
+         parse the arguments to this command.
+         """
++        kwargs.setdefault("formatter_class", DjangoHelpFormatter)
+         parser = CommandParser(
+             prog="%s %s" % (os.path.basename(prog_name), subcommand),
+             description=self.help or None,
+-            formatter_class=DjangoHelpFormatter,
+             missing_args_message=getattr(self, "missing_args_message", None),
+             called_from_command_line=getattr(self, "_called_from_command_line", None),
+             **kwargs,
+2026-12-22 03:46:49,712 - INFO - Git diff changed after running eval script
+2026-12-22 03:46:49,712 - INFO - Attempting to stop container exec.eval.x86_64.8985b3936436978ec949e1.de74bba7d0de312d817330.140142209513952...
+2026-12-22 03:47:04,886 - INFO - Attempting to remove container exec.eval.x86_64.8985b3936436978ec949e1.de74bba7d0de312d817330.140142209513952...
+2026-12-22 03:47:04,938 - INFO - Container exec.eval.x86_64.8985b3936436978ec949e1.de74bba7d0de312d817330.140142209513952 removed.
+2026-12-22 03:47:04,938 - WARNING - End of eval at 1797911224.9383774

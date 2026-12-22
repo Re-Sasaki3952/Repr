@@ -1,0 +1,49 @@
+2026-12-22 08:25:07,250 - WARNING - Starting evaluation at 1797927907.250084
+2026-12-22 08:25:07,442 - INFO - Creating container for scikit-learn__scikit-learn-11040...
+2026-12-22 08:25:07,464 - INFO - Container for scikit-learn__scikit-learn-11040 created: 2b4552b22f84e61ee9e465ba8d97fed2f388c5404202a44929c25efeeab3a700
+2026-12-22 08:25:07,560 - INFO - Container for scikit-learn__scikit-learn-11040 started: 2b4552b22f84e61ee9e465ba8d97fed2f388c5404202a44929c25efeeab3a700
+2026-12-22 08:25:07,819 - INFO - Git diff before:
+
+2026-12-22 08:25:07,819 - INFO - Eval script for scikit-learn__scikit-learn-11040 written to eval.sh, now applying to container...
+2026-12-22 08:25:11,290 - INFO - Test output for scikit-learn__scikit-learn-11040 written to run_instance_swt_logs/main_eval/pred_post__ReProAgent_gpt-5.4-mini-medium/scikit-learn__scikit-learn-11040/test_output.txt
+2026-12-22 08:25:11,358 - INFO - Git diff after:
+diff --git a/sklearn/neighbors/base.py b/sklearn/neighbors/base.py
+index 3e5e729c27..d983c12467 100644
+--- a/sklearn/neighbors/base.py
++++ b/sklearn/neighbors/base.py
+@@ -258,6 +258,12 @@ class NeighborsBase(six.with_metaclass(ABCMeta, BaseEstimator)):
+                     "Expected n_neighbors > 0. Got %d" %
+                     self.n_neighbors
+                 )
++            else:
++                if not np.issubdtype(type(self.n_neighbors), np.integer):
++                    raise TypeError(
++                        "n_neighbors does not take %s value, "
++                        "enter integer value" %
++                        type(self.n_neighbors))
+ 
+         return self
+ 
+@@ -327,6 +333,17 @@ class KNeighborsMixin(object):
+ 
+         if n_neighbors is None:
+             n_neighbors = self.n_neighbors
++        elif n_neighbors <= 0:
++            raise ValueError(
++                "Expected n_neighbors > 0. Got %d" %
++                n_neighbors
++            )
++        else:
++            if not np.issubdtype(type(n_neighbors), np.integer):
++                raise TypeError(
++                    "n_neighbors does not take %s value, "
++                    "enter integer value" %
++                    type(n_neighbors))
+ 
+         if X is not None:
+             query_is_train = False
+2026-12-22 08:25:11,358 - INFO - Git diff changed after running eval script
+2026-12-22 08:25:11,358 - INFO - Attempting to stop container exec.eval.x86_64.437918b9cd24690e5e9c56.86d8f5427420763886df52.140142208437520...
+2026-12-22 08:25:26,485 - INFO - Attempting to remove container exec.eval.x86_64.437918b9cd24690e5e9c56.86d8f5427420763886df52.140142208437520...
+2026-12-22 08:25:26,507 - INFO - Container exec.eval.x86_64.437918b9cd24690e5e9c56.86d8f5427420763886df52.140142208437520 removed.
+2026-12-22 08:25:26,507 - WARNING - End of eval at 1797927926.507554
