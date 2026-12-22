@@ -2662,3 +2662,71 @@ index 0000000..e69de29
 +        == plt.style.library[""seaborn-v0_8-colorblind""]
 +    )
 "
+matplotlib__matplotlib-25079,0,Issue Reproduced,Issue Resolved,True,False,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25079.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25079.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25079.py
+@@ -0,0 +1,25 @@
++import numpy as np
++
++import matplotlib.pyplot as plt
++from matplotlib.colors import LogNorm
++
++
++def test_colorbar_set_norm_after_creation_autoscale_and_draw():
++    fig, ax = plt.subplots(layout=""constrained"")
++
++    # Use positive data with exact bounds so autoscaling is deterministic.
++    img = np.linspace(1, 5, 25 * 25).reshape(25, 25)
++
++    pcm = ax.pcolormesh(img)
++    cbar = fig.colorbar(pcm, ax=ax)
++
++    # Reassign the norm after the colorbar already exists, then autoscale.
++    pcm.set_norm(LogNorm(vmin=1, vmax=5))
++    pcm.autoscale()
++
++    # Force the redraw path that used to fail with ""Invalid vmin or vmax"".
++    fig.canvas.draw()
++
++    assert cbar.ax.yaxis.get_scale() == ""log""
++    assert np.isclose(cbar.norm.vmin, 1)
++    assert np.isclose(cbar.norm.vmax, 5)
+"
+pylint-dev__pylint-7228,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_pylint-dev__pylint-7228.py b/tests/test_repro_agent_pylint-dev__pylint-7228.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_pylint-dev__pylint-7228.py
+@@ -0,0 +1,29 @@
++# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
++# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
++# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
++
++from __future__ import annotations
++
++from pathlib import Path
++
++import pytest
++
++from pylint.testutils._run import _Run as Run
++
++
++def test_function_rgx_with_unicode_property_escape_in_rcfile(tmp_path: Path) -> None:
++    """"""Pylint should accept Unicode property escapes in naming regex config.""""""
++    rcfile = tmp_path / ""pylintrc""
++    rcfile.write_text(
++        """"""[BASIC]
++function-rgx=[\\p{Han}a-z_][\\p{Han}a-z0-9_]{2,30}$
++"""""",
++        encoding=""utf-8"",
++    )
++
++    empty_module = Path(__file__).parent / ""regrtest_data"" / ""empty.py""
++
++    with pytest.raises(SystemExit) as excinfo:
++        Run([f""--rcfile={rcfile}"", str(empty_module)])
++
++    assert excinfo.value.code == 0
+"

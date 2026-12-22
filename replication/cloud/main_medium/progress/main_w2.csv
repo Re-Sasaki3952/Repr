@@ -2464,3 +2464,39 @@ index 0000000..e69de29
 +    assert np.isfinite(proba).all()
 +    assert_allclose(proba.sum(axis=1), 1.0)
 "
+scikit-learn__scikit-learn-25747,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25747.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25747.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25747.py
+@@ -0,0 +1,29 @@
++import pytest
++
++from sklearn import config_context
++from sklearn.base import BaseEstimator, TransformerMixin
++from sklearn.pipeline import make_union
++
++
++def test_feature_union_pandas_output_with_aggregating_transformer():
++    pd = pytest.importorskip(""pandas"")
++
++    index = pd.date_range(start=""2020-01-01"", periods=96, freq=""H"")
++    X = pd.DataFrame({""value"": [10] * len(index)}, index=index)
++    X[""date""] = X.index.date
++
++    class MyTransformer(BaseEstimator, TransformerMixin):
++        def fit(self, X, y=None, **kwargs):
++            return self
++
++        def transform(self, X, y=None):
++            # Aggregate the 96 hourly rows into 4 daily rows.
++            return X[""value""].groupby(X[""date""]).sum()
++
++    expected = X[""value""].groupby(X[""date""]).sum().to_frame()
++
++    with config_context(transform_output=""pandas""):
++        result = make_union(MyTransformer()).fit_transform(X)
++
++    assert isinstance(result, pd.DataFrame)
++    pd.testing.assert_frame_equal(result, expected)
+"
