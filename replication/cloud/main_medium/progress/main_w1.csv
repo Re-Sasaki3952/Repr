@@ -2866,3 +2866,81 @@ index 0000000..e69de29
 +    finally:
 +        plt.close(fig)
 "
+matplotlib__matplotlib-25311,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25311.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25311.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-25311.py
+@@ -0,0 +1,27 @@
++import pickle
++
++import pytest
++from matplotlib.figure import Figure
++
++
++def test_pickle_draggable_legend():
++    backend_qtagg = pytest.importorskip(""matplotlib.backends.backend_qtagg"")
++    qt_compat = pytest.importorskip(""matplotlib.backends.qt_compat"")
++
++    # Create a Qt canvas explicitly so the figure carries a FigureCanvasQTAgg,
++    # which is the backend object that becomes reachable through the draggable
++    # legend helper in the reported bug.
++    qt_compat._create_qApp()
++    fig = Figure()
++    backend_qtagg.FigureCanvasQTAgg(fig)
++
++    ax = fig.add_subplot(111)
++    ax.plot([0, 1, 2, 3, 4], [40, 43, 45, 47, 48], label=""speed"")
++
++    leg = ax.legend()
++    leg.set_draggable(True)
++
++    loaded = pickle.loads(pickle.dumps(fig))
++
++    assert loaded.axes[0].get_legend() is not None
++    assert loaded.axes[0].get_legend().get_texts()[0].get_text() == ""speed""
+"
+pylint-dev__pylint-7993,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/tests/test_repro_agent_pylint-dev__pylint-7993.py b/tests/test_repro_agent_pylint-dev__pylint-7993.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/tests/test_repro_agent_pylint-dev__pylint-7993.py
+@@ -0,0 +1,37 @@
++# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
++# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
++# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
++
++# pylint: disable=redefined-outer-name
++
++from __future__ import annotations
++
++import warnings
++from io import StringIO
++
++import pytest
++
++from pylint.reporters.text import TextReporter
++
++
++@pytest.fixture(scope=""module"")
++def reporter():
++    return TextReporter
++
++
++def test_custom_braces_in_msg_template_preserved(linter) -> None:
++    output = StringIO()
++    linter.reporter.out = output
++    linter.config.msg_template = '{{ ""Category"": ""{category}"" }}'
++
++    with warnings.catch_warnings(record=True) as caught:
++        warnings.simplefilter(""always"")
++        linter.open()
++        linter.set_current_module(""my_mod"")
++        linter.add_message(""C0114"", line=1)
++
++    assert not caught, [str(item.message) for item in caught]
++    assert output.getvalue() == (
++        ""************* Module my_mod\n""
++        '{ ""Category"": ""convention"" }\n'
++    )
+"

@@ -2647,3 +2647,18 @@ index 0000000..e69de29
 +
 +    assert proc.returncode == 0, f""stdout:\\n{proc.stdout}\\nstderr:\\n{proc.stderr}""
 "
+matplotlib__matplotlib-24265,0,Issue Reproduced,Issue Reproduced,False,True,False,"diff --git a/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-24265.py b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-24265.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/lib/matplotlib/tests/test_repro_agent_matplotlib__matplotlib-24265.py
+@@ -0,0 +1,8 @@
++import matplotlib.pyplot as plt
++
++
++def test_seaborn_colorblind_style_library_alias():
++    assert (
++        plt.style.library[""seaborn-colorblind""]
++        == plt.style.library[""seaborn-v0_8-colorblind""]
++    )
+"
