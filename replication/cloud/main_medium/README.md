@@ -63,10 +63,34 @@ sklearn の 4 件は、最初の本番では上の修正が不十分で、生成
 - sphinx 8435 / 8474 / 8506 / 8595 / 8721 / 8801、pylint 6506 / 7080: 依存パッケージの更新などで、この環境では正解テストも通らない。論文でも 8 件すべて失敗しており、手を加えていない。
 - matplotlib 23299: 正解テストのファイルが新しい pytest で読み込めない。生成テストは F2P になり、成功と判定された。
 
+## 工程ごとの実行回数（全 274 件、`stage_counts_all274.csv`）
+
+「回数」は LLM の呼び出し回数。テスト実行と作り直しだけは、その回数。
+
+| 工程 | 列名 | 合計 | 平均 | 中央値 | 範囲 |
+|---|---|---|---|---|---|
+| バグ箇所の特定 | `bug_localization` | 2,963 | 10.8 | 10 | 3〜28 |
+| 根本原因の分析 | `root_cause` | 1,579 | 5.8 | 5 | 2〜26 |
+| テスト方針の作成 | `test_hints` | 1,348 | 4.9 | 4 | 1〜25 |
+| テスト生成（初回） | `test_generation` | 1,999 | 7.3 | 6 | 1〜40 |
+| フィードバックによる修正 | `feedback_generation` | 1,531 | 5.6 | 0 | 0〜165 |
+| 実行結果の判定（LLM） | `review_llm` | 491 | 1.8 | 1 | 0〜19 |
+| **LLM 呼び出しの合計** | `llm_total` | **9,911** | **36.2** | 30 | 12〜249 |
+| 作り直しの回数（上限 19） | `feedback_rounds` | 495 | 1.8 | 0 | 0〜19 |
+| テストの実行 | `test_executions` | 769 | 2.8 | 1 | 1〜20 |
+| LLM を使わない判定 | `review_rule_based` | 278 | 1.0 | 0 | 0〜20 |
+| ツールの使用 | `tool_total`（内訳は `tool_*`） | 15,518 | 56.6 | 48.5 | 12〜262 |
+
+- 作り直し 0 回が 165 件。上限の 19 回に達したのは 12 件（sphinx 8、django 3、sympy 1）
+- SequentialThinking ツールは一度も呼び出されていない（`tool_other` = 0）
+- sklearn のやり直した 4 件は、採用した最後の実行だけを数えている
+- 再集計: `python3 replication/cloud/scripts/stage_counts.py`
+
 ## ファイル
 
 - `comparison.csv`: 203 件の論文 / クラウドの成否、フィードバック回数、正解テストの F2P 数
 - `comparison_all274.csv`: sympy を含む 274 件の同じ表（`paper_resolved` が空の 7 件は論文の集計対象外）
+- `stage_counts_all274.csv`: 274 件の工程ごとの実行回数
 - `main_eval.csv`, `preds_main_eval.jsonl`: 生成テスト
 - `ReProAgent_gpt-5.4-mini-medium.main_eval.json`: 評価サマリ
 - `reports/`: 件ごとの評価レポート
