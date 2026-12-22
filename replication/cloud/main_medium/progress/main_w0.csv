@@ -2730,3 +2730,37 @@ index 0000000..e69de29
 +
 +    assert excinfo.value.code == 0
 "
+scikit-learn__scikit-learn-25570,0,Issue Resolved,Issue Resolved,False,False,True,"diff --git a/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25570.py b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25570.py
+new file mode 100644
+index 0000000..e69de29
+--- /dev/null
++++ b/sklearn/tests/test_repro_agent_scikit-learn__scikit-learn-25570.py
+@@ -0,0 +1,27 @@
++import pytest
++
++from sklearn.compose import ColumnTransformer
++from sklearn.preprocessing import StandardScaler
++
++
++def test_column_transformer_pandas_output_ignores_empty_passthrough_step():
++    pd = pytest.importorskip(""pandas"")
++
++    X = pd.DataFrame(
++        [[1.0, 2.0, 3.0, 4.0], [4.0, 2.0, 2.0, 5.0]],
++        columns=[""a"", ""b"", ""c"", ""d""],
++    )
++
++    ct = ColumnTransformer(
++        [
++            (""categorical"", ""passthrough"", []),
++            (""numerical"", StandardScaler(), [""a"", ""b"", ""c""]),
++        ],
++        remainder=""drop"",
++    ).set_output(transform=""pandas"")
++
++    X_trans = ct.fit_transform(X)
++
++    assert isinstance(X_trans, pd.DataFrame)
++    assert X_trans.shape == (2, 3)
++    assert list(X_trans.columns) == list(ct.get_feature_names_out())
+"
