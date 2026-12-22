@@ -171,7 +171,9 @@ def _inject_compat_fixes(dockerfile: str, image_name: str) -> str:
     """Work around upstream package drift for the env hashes listed in
     REPRO_COMPAT_ENVS (comma separated). Other images are left unchanged.
     - qt-main's conda activate script reads QT_XCB_GL_INTEGRATION under
-      `set -u`; define it (empty) so activation does not abort.
+      `set -u`; define it so activation does not abort. The value must not be
+      empty: the deactivate script unsets the variable when its backup is empty,
+      and the second activation in eval.sh then aborts before any test runs.
     - pip>=25.3 dropped the legacy `setup.py develop` fallback, which breaks
       `pip install -e .` for old setuptools backends; pin pip<25.3.
     """
@@ -181,7 +183,7 @@ def _inject_compat_fixes(dockerfile: str, image_name: str) -> str:
     lines = dockerfile.lstrip("\n").split("\n")
     if not lines or not lines[0].startswith("FROM"):
         return dockerfile
-    extra = ['ENV QT_XCB_GL_INTEGRATION=""']
+    extra = ['ENV QT_XCB_GL_INTEGRATION=none']
     if image_name.startswith("exec.eval."):
         extra.append('RUN /opt/miniconda3/envs/testbed/bin/python -m pip install "pip<25.3"')
     return "\n".join([lines[0]] + extra + lines[1:])
